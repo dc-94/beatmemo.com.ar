@@ -31,7 +31,7 @@ export async function updateSiteContent(formData: FormData): Promise<ActionRespo
 
     // Los checkbox llegan como 'true'/'on'/ausente.
     const raw = Object.fromEntries(formData.entries()) as Record<string, unknown>;
-    raw.cta_mostrar = raw.cta_mostrar === "true" || raw.cta_mostrar === "on";
+    raw.cta_mostrar = raw.cta_mostrar === "true" || raw.cta_mostrar === "on"; raw.imagen_bn = raw.imagen_bn === "true" || raw.imagen_bn === "on";
 
     const validated = siteContentSchema.safeParse(raw);
     if (!validated.success) {

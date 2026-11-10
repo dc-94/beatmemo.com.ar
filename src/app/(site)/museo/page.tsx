@@ -1,7 +1,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import MuseoTimeline from "@/components/museo/MuseoTimeline";
+import MuseoGaleria from "@/components/museo/MuseoGaleria";
+import { getMuseoGaleria } from "@/lib/museo-galeria";
 import { whatsappLink } from "@/lib/config";
 import { Metadata } from 'next';
 import { getSiteContent } from "@/lib/site-content";
@@ -23,36 +24,11 @@ export const metadata: Metadata = {
 export default async function MuseoPage() {
   const contenido = await getSiteContent("museo");  
   const config = await getSiteConfig();
-  const timelineEvents = [
-    {
-      year: "1940s",
-      title: "Los Orígenes",
-      desc: "Liverpool bajo las sombras de la posguerra. Las infancias de John, Paul, George y Ringo se forjaron en calles obreras, donde el rock and roll americano llegó por el puerto para cambiar sus destinos para siempre.",
-    },
-    {
-      year: "1957",
-      title: "La Formación",
-      desc: "El Big Bang ocurrió el 6 de julio en la fiesta de Woolton Parish Church. John Lennon conoció a Paul McCartney. Nacen The Quarrymen y se siembra el germen de la dupla de compositores más grande del siglo.",
-    },
-    {
-      year: "1963",
-      title: "La Beatlemanía",
-      desc: "Estalla el fenómeno. Giras extenuantes, trajes a medida, gritos ensordecedores y discos que rompieron todos los récords. El mundo entero sucumbe ante el encanto de los cuatro de Liverpool.",
-    },
-    {
-      year: "1966",
-      title: "La Era del Estudio",
-      desc: "Agotados de los gritos que no los dejaban escucharse, abandonan los escenarios para revolucionar la grabación. Llega 'Sgt. Pepper''s', la psicodelia y la cúspide creativa de la banda.",
-    },
-    {
-      year: "1970",
-      title: "Los Caminos Solistas",
-      desc: "El sueño terminó, pero la música no. La separación marcó el inicio de cuatro legados individuales inmortales que continuaron dando forma a la cultura pop mundial.",
-    }
-  ];
+  const fotos = await getMuseoGaleria();
+
 
   return (
-    <main className="min-h-screen bg-brand-black-200 text-brand-white-100 overflow-hidden font-sans">
+<main className="min-h-screen bg-brand-black-200 text-brand-white-100 overflow-x-clip font-sans">
       
       {/* 1. HERO */}
       <section className="relative h-[60vh] lg:h-[70vh] w-full">
@@ -61,7 +37,7 @@ export default async function MuseoPage() {
             src={getOptimizedImageUrl(contenido.imagen_url, 1920, 1080)}
             alt={contenido.alt_texto || "Museo Beatmemo"}
             fill
-            className="object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-1000"
+            className={`object-cover opacity-60 transition-all duration-1000 ${contenido?.imagen_bn !== false ? "grayscale hover:grayscale-0" : ""}`}
             priority
             sizes="100vw"
           />
@@ -114,12 +90,6 @@ export default async function MuseoPage() {
         </div>
       </section>
 
-     <section className="py-24 px-4 max-w-6xl mx-auto relative">
-        <div className="absolute left-8 lg:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-brand-black-200 via-[#C5A059]/40 to-brand-black-200 transform lg:-translate-x-1/2" />
-        
-        {/* Aquí pasamos los datos al componente animado */}
-        <MuseoTimeline events={timelineEvents} />
-      </section>
       {/* 5. AUDIOGUÍAS */}
       <section className="w-full bg-[#111111] border-y border-[#8B6D3B]/20 py-16 lg:py-20 px-4">
         <div className="max-w-2xl mx-auto flex flex-col items-center text-center gap-4">
@@ -130,6 +100,8 @@ export default async function MuseoPage() {
           </p>
         </div>
       </section>
+
+<MuseoGaleria fotos={fotos} />
 
       {/* 6. BANNER INFERIOR GRANDE (Opciones de Visita) */}
       <section id="visitas" className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -186,7 +158,6 @@ export default async function MuseoPage() {
           </div>
         </div>
       </section>
-
 
     </main>
   );

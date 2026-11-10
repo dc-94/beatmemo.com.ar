@@ -7,6 +7,7 @@ import { publicClient } from "@/lib/supabase/public";
 export interface SiteContent {
   clave: string;
   imagen_url: string | null;
+  imagen_bn: boolean;
   alt_texto: string | null;
   titulo: string | null;
   subtitulo: string | null;
@@ -21,7 +22,7 @@ export interface SiteContent {
 export async function getSiteContent(clave: string): Promise<SiteContent | null> {
   const { data } = await publicClient
     .from("site_content")
-    .select("clave, imagen_url, alt_texto, titulo, subtitulo, cuerpo, cta_mostrar, cta_texto, cta_link, slides, lista")
+    .select("clave, imagen_url, imagen_bn, alt_texto, titulo, subtitulo, cuerpo, cta_mostrar, cta_texto, cta_link, slides, lista")
     .eq("clave", clave)
     .maybeSingle(); // maybeSingle: no explota si no hay fila, devuelve null
 

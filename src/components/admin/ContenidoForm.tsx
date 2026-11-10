@@ -10,6 +10,7 @@ import Button from "../ui/Button";
 export interface SeccionData {
   clave: string;
   imagen_url: string | null;
+  imagen_bn: boolean;
   alt_texto: string | null;
   titulo: string | null;
   subtitulo: string | null;
@@ -21,10 +22,13 @@ export interface SeccionData {
   lista?: string[];
 }
 
+const CLAVES_CON_BN = ["museo"];
+
 export default function ContenidoForm({ seccion }: { seccion: SeccionData }) {
   // useState, no RHF: es un form chico de campos simples + un upload.
   // Mismo criterio que MenuDrawer (documentado en AGENTS).
   const [imagenUrl, setImagenUrl] = useState(seccion.imagen_url ?? "");
+  const [imagenBn, setImagenBn] = useState(seccion.imagen_bn ?? true);
   const [ctaMostrar, setCtaMostrar] = useState(seccion.cta_mostrar);
   const [guardando, setGuardando] = useState(false);
 
@@ -34,6 +38,7 @@ export default function ContenidoForm({ seccion }: { seccion: SeccionData }) {
       // Inyectamos los valores controlados por estado (no vienen del form nativo).
       formData.set("clave", seccion.clave);
       formData.set("imagen_url", imagenUrl);
+      formData.set("imagen_bn", imagenBn ? "true" : "false");
       formData.set("cta_mostrar", ctaMostrar ? "true" : "false");
 
       const res = await updateSiteContent(formData);
@@ -73,6 +78,12 @@ export default function ContenidoForm({ seccion }: { seccion: SeccionData }) {
           </div>
         ) : (
           <CloudinaryWidget folder="beatmemo/hero" label="Subir imagen" onSuccess={(url) => setImagenUrl(url)} />
+        )}
+        {CLAVES_CON_BN.includes(seccion.clave) && imagenUrl && (
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={imagenBn} onChange={(e) => setImagenBn(e.target.checked)} className="w-4 h-4 accent-brand-red" />
+            <span className="text-sm text-white font-medium">Mostrar la imagen en blanco y negro</span>
+          </label>
         )}
       </div>
 

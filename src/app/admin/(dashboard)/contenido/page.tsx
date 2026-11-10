@@ -9,7 +9,7 @@ export default async function ContenidoPage() {
 
   const { data } = await supabase
     .from("site_content")
-    .select("clave, imagen_url, alt_texto, titulo, subtitulo, cuerpo, cta_mostrar, cta_texto, cta_link, slides")
+    .select("clave, imagen_url, imagen_bn, alt_texto, titulo, subtitulo, cuerpo, cta_mostrar, cta_texto, cta_link, slides")
     .in("clave", [
       "home_hero", "home_pub", "home_museo", "home_espacio",
       "pub", "museo", "agenda",
