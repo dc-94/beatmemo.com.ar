@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { UploadCloud, FileCheck, AlertTriangle } from "lucide-react";
 import { upsertMenu, deleteMenu } from "@/actions/menus";
 
+import CompresorModal from "./CompresorModal";
+
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
@@ -36,6 +38,7 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [compresorOpen, setCompresorOpen] = useState(false);
 
   useEffect(() => {
     setNombre(menuToEdit?.nombre ?? "");
@@ -76,7 +79,17 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
     if (file.size > 3 * 1024 * 1024) {
       toast.warning(`Este PDF pesa ${(file.size/1024/1024).toFixed(1)}MB. Lo ideal es menos de 1,5MB: comprimilo para que cargue rápido en el celular.`);
     }
-
+    // Anti-JPEG2000: pdf.js no renderiza JPX y la carta sale "sin fotos".
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const tieneJPX = new TextDecoder("latin1").decode(bytes).includes("JPXDecode");
+    if (tieneJPX) {
+      toast.error(
+        "Este PDF tiene imágenes en JPEG2000 y no se verán en el visor. Reexportá desde Corel con compresión de imagen JPEG (no JPEG2000) y volvé a subir.",
+        { duration: 10000 }
+      );
+      e.target.value = "";
+      return;
+    }
     const setUp = variante === "movil" ? setUploadingMovil : setUploadingDesktop;
     setUp(true);
     try {
@@ -206,7 +219,13 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
               <input type="file" accept="application/pdf" onChange={(e) => handleFileChange(e, "desktop")} className="hidden" disabled={uploadingDesktop} />
             </label>
           </div>
-
+         <button
+            type="button"
+            onClick={() => setCompresorOpen(true)}
+            className="mt-2 text-xs text-[#C5A059] hover:text-[#E6C987] underline underline-offset-2"
+          >
+            ¿La carta pesa mucho? Comprimí el PDF acá
+          </button>
           {/* --- UPLOAD VERSIÓN MÓVIL — DESACTIVADO (modelo único de carta, sep-2026) ---
                No se borró: si el equipo vuelve a querer 2 versiones, descomentar
                este bloque y el selector en MenuView / MenuVersionPicker.
@@ -268,6 +287,7 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
           </Button>
         </div>
       </div>
+     <CompresorModal open={compresorOpen} onClose={() => setCompresorOpen(false)} />
       <ConfirmDialog
         open={confirmOpen} danger loading={deleting}
         title="¿Eliminar esta Carta?"
