@@ -76,7 +76,19 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
     if (file.size > 3 * 1024 * 1024) {
       toast.warning(`Este PDF pesa ${(file.size/1024/1024).toFixed(1)}MB. Lo ideal es menos de 1,5MB: comprimilo para que cargue rápido en el celular.`);
     }
-
+    // Anti-JPEG2000: pdf.js (el visor) no renderiza imágenes JPX y la carta
+    // saldría "sin fotos" en todos los navegadores. Lo frenamos acá.
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const tieneJPX = new TextDecoder("latin1").decode(bytes).includes("JPXDecode");
+    if (tieneJPX) {
+      toast.error(
+        "Este PDF tiene imágenes en JPEG2000 y no se verán en el visor. Reexportá desde Corel con compresión de imagen JPEG (no JPEG2000) y volvé a subir.",
+        { duration: 10000 }
+      );
+      e.target.value = "";
+      return;
+    }
+    
     const setUp = variante === "movil" ? setUploadingMovil : setUploadingDesktop;
     setUp(true);
     try {
