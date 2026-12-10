@@ -13,6 +13,7 @@ export default async function ErroresPage() {
     table: "system_errors",
     roles: ["SUPERADMIN", "CM"],
     limit: "none",
+    
   });
 
   if (!guard.ok) redirect("/admin");
@@ -21,8 +22,9 @@ export default async function ErroresPage() {
 
   const { data: errores } = await supabase
     .from("system_errors")
-    .select("id, error_message, stack_trace, dedup_key, resolved, resolved_at, created_at")
+    .select("id, error_message, stack_trace, dedup_key, resolved, resolved_at, created_at, veces, ultimo_visto, url")
     .order("resolved", { ascending: true })
+    .order("ultimo_visto", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(100);
 

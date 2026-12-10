@@ -12,6 +12,9 @@ interface SystemError {
   error_message: string;
   stack_trace: string | null;
   dedup_key: string | null;
+  veces: number;
+  ultimo_visto: string;
+  url: string | null;
   resolved: boolean;
   resolved_at: string | null;
   created_at: string;
@@ -66,11 +69,16 @@ export default function ErroresClient({ errores, rol }: { errores: SystemError[]
               <span className="font-semibold text-white">{info.titulo}</span>
               <span className="text-[10px] uppercase tracking-wider text-neutral-500 border border-neutral-700 px-1.5 py-0.5 rounded">
                 {origen}
+                {err.veces > 1 && (
+                  <span className="text-[10px] font-bold text-amber-400 bg-amber-950/40 border border-amber-900/40 px-1.5 py-0.5 rounded">
+                    ×{err.veces}
+                  </span>
+                )}
               </span>
             </div>
             <p className="text-neutral-400 text-sm mt-1">{info.causa}</p>
             <p className="text-neutral-600 text-xs mt-1.5">
-              Apareció: {fmt(err.created_at)}
+              Visto {err.veces} {err.veces === 1 ? "vez" : "veces"} · última: {fmt(err.ultimo_visto)}
               {err.resolved_at && ` · Resuelto: ${fmt(err.resolved_at)}`}
             </p>
           </div>
@@ -98,6 +106,14 @@ export default function ErroresClient({ errores, rol }: { errores: SystemError[]
               >
                 {resolviendo === err.id ? "Marcando…" : "Marcar como resuelto"}
               </button>
+            )}
+            {err.url && (
+              <div>
+                <p className="text-xs uppercase tracking-wider text-neutral-500 mb-1">Ubicación</p>
+                <a href={err.url} target="_blank" rel="noopener noreferrer" className="text-neutral-300 text-sm break-all underline decoration-neutral-600 hover:text-white">
+                  {err.url}
+                </a>
+              </div>
             )}
             {!err.resolved && !esSuperadmin && (
               <p className="text-neutral-500 text-xs italic">

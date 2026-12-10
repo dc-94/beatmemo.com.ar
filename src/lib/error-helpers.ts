@@ -93,6 +93,24 @@ const PATRONES: Array<{ match: RegExp; info: ErrorExplicado }> = [
       severidad: "baja",
     },
   },
+  {
+  match: /render-en-blanco|\[CLIENT\].*\brender:/i,
+  info: {
+    titulo: "La carta no se mostró en el dispositivo de un cliente",
+    causa: "El visor descargó la carta pero el celular no pudo dibujarla. Pasa en algunos modelos o navegadores viejos, no en todos.",
+    accion: "Si es aislado, ignorar: el cliente igual ve el botón para pedir la carta por WhatsApp. Si el contador sube mucho, conviene aligerar el PDF.",
+    severidad: "media",
+  },
+},
+{
+  match: /\[CLIENT\].*\bload:|No pudimos cargar la carta/i,
+  info: {
+    titulo: "No se pudo cargar la carta en un dispositivo",
+    causa: "Falló la descarga o apertura del PDF: suele ser la conexión del cliente, o que el archivo no está disponible.",
+    accion: "Si es masivo, revisar que el PDF esté subido. Si es aislado, es la red del cliente.",
+    severidad: "media",
+  },
+},
 ];
 
 const DESCONOCIDO: ErrorExplicado = {

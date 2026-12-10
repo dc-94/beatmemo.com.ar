@@ -22,9 +22,9 @@ export default async function AdminDashboardPage() {
 // Además del count, traé los últimos sin resolver para la lista compacta.
   const { data: erroresPendientes } = await supabase
     .from("system_errors")
-    .select("id, error_message, created_at")
+    .select("id, error_message, veces, ultimo_visto")
     .eq("resolved", false)
-    .order("created_at", { ascending: false })
+    .order("ultimo_visto", { ascending: false })
     .limit(4);
 
   return (
@@ -83,12 +83,13 @@ export default async function AdminDashboardPage() {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-white text-sm font-medium truncate">{info.titulo}</span>
-                    <span className="text-[10px] uppercase tracking-wider text-neutral-500 border border-neutral-700 px-1.5 py-0.5 rounded shrink-0">
-                      {origen}
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {err.veces > 1 && <span className="text-[10px] font-bold text-amber-400">×{err.veces}</span>}
+                      <span className="text-[10px] uppercase tracking-wider text-neutral-500 border border-neutral-700 px-1.5 py-0.5 rounded">{origen}</span>
+                    </div>
                   </div>
                   <p className="text-neutral-500 text-xs mt-0.5">
-                    {new Date(err.created_at).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}
+                    {new Date(err.ultimo_visto).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}
                   </p>
                 </Link>
               );
