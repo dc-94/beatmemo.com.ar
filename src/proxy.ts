@@ -25,7 +25,7 @@ function noIndex(res: NextResponse): NextResponse {
   res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return res;
 }
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   const hostname = request.headers.get('host') ?? '';
   const { pathname } = url;
