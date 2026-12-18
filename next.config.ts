@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 // esta lista es el primer lugar donde mirar cuando algo "no carga".
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const isDev = process.env.NODE_ENV === "development";
+const COMPRESOR_URL = process.env.NEXT_PUBLIC_COMPRESOR_URL ?? "";
 
 const csp = [
   // Base: todo lo no especificado abajo, solo del propio origen.
@@ -15,7 +16,7 @@ const csp = [
 
    `connect-src 'self' ${SUPABASE_URL} wss://${SUPABASE_URL.replace("https://", "")} https://api.cloudinary.com https://res.cloudinary.com https://www.google-analytics.com https://region1.google-analytics.com https://calendly.com`,
 
-  `frame-src 'self' https://upload-widget.cloudinary.com https://widget.cloudinary.com https://accounts.google.com https://calendly.com https://assets.calendly.com`,
+  `frame-src 'self' https://upload-widget.cloudinary.com https://widget.cloudinary.com https://accounts.google.com https://calendly.com https://assets.calendly.com ${COMPRESOR_URL}`,
   
     // ESTILOS. Tailwind y styled-jsx inyectan <style> inline.
   `style-src 'self' 'unsafe-inline'`,
