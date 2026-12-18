@@ -39,10 +39,7 @@ export const ADMIN_NAV: NavItem[] = [
   { name: "Menú QR", short: "Menú QR", href: "/admin/menus", icon: FileText },
   { name: "Agenda", short: "Agenda", href: "/admin/shows", icon: Calendar },
   { name: "Promociones", short: "Promos", href: "/admin/promociones", icon: Megaphone },
-  // ── Rooftop entra ACÁ al mergear feat/rooftop-crud: ──
-    { name: "Rooftop", href: "/admin/rooftop", icon: Glasses, desktopOnly: true },
-  //   subItems: [ /* hero, galería, marcas, servicios, tipos de evento + su contenido fijo */ ],
-  // },
+  { name: "Rooftop", href: "/admin/rooftop", icon: Glasses, desktopOnly: true },
   { name: "Audioguía", href: "/admin/audioguia", icon: Headphones },
   { name: "Configuración de página", href: "/admin/config", icon: Settings },
   {
