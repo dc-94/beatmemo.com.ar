@@ -174,7 +174,8 @@ export default function PdfViewer({ url }: Props) {
           };
         }
 
-        const pdfjs = await import("pdfjs-dist");
+        // Build legacy: trae polyfills (toHex, URL.parse…) para iOS viejo y navegadores in-app de IG/FB/WhatsApp.
+        const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
         loadingTask = pdfjs.getDocument({
