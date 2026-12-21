@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { siteContentSchema } from "@/lib/validations/site-content";
 import { logAdminAction } from "@/lib/admin-logger";
 import { guardAction, type ActionResponse } from "@/lib/guard";
-import { heroSlidesSchema } from "@/lib/validations/hero-slides";
+import { homeHeroSchema } from "@/lib/validations/home-hero";
 import { listaSchema } from "@/lib/validations/hh-lista";
 
 // Mapea cada clave a la ruta que hay que revalidar tras editarla.
@@ -79,37 +79,6 @@ export async function updateSiteContent(formData: FormData): Promise<ActionRespo
 }
 
 
-export async function updateHeroSlides(slidesRaw: unknown): Promise<ActionResponse> {
-  try {
-    const guard = await guardAction({ intent: "UPDATE_HERO_SLIDES", table: "site_content" });
-    if (!guard.ok) return guard.response;
-    const { supabase, user } = guard;
-
-    const parsed = heroSlidesSchema.safeParse(slidesRaw);
-    if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0]?.message ?? "Slides inválidos" };
-    }
-
-    const { data, error } = await supabase
-      .from("site_content")
-      .update({ slides: parsed.data })
-      .eq("clave", "home_hero")
-      .select("clave")
-      .single();
-
-    if (error || !data) {
-      console.error("[HERO_SLIDES]", error);
-      return { success: false, error: "No se pudieron guardar los slides." };
-    }
-
-    await logAdminAction("UPDATE_HERO_SLIDES", "site_content", user.id, { count: parsed.data.length }, "home_hero");
-    revalidatePath("/");
-    return { success: true };
-  } catch (e) {
-    console.error("[HERO_SLIDES FATAL]", e);
-    return { success: false, error: "Error inesperado." };
-  }
-}
 
 export async function updateLista(clave: string, listaRaw: unknown): Promise<ActionResponse> {
   try {
@@ -140,6 +109,46 @@ export async function updateLista(clave: string, listaRaw: unknown): Promise<Act
     return { success: true };
   } catch (e) {
     console.error("[LISTA FATAL]", e);
+    return { success: false, error: "Error inesperado." };
+  }
+}
+// Hero del home: textos + slides en UNA escritura. Reemplaza a usar
+// updateSiteContent + updateHeroSlides por separado desde el editor visual.
+export async function updateHomeHero(raw: unknown): Promise<ActionResponse> {
+  try {
+    const guard = await guardAction({ intent: "UPDATE_HOME_HERO", table: "site_content" });
+    if (!guard.ok) return guard.response;
+    const { supabase, user } = guard;
+
+    const parsed = homeHeroSchema.safeParse(raw);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: parsed.error.issues[0]?.message ?? "Revisá los campos.",
+        fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]>,
+      };
+    }
+
+    const { data, error } = await supabase
+      .from("site_content")
+      .update(parsed.data)
+      .eq("clave", "home_hero")
+      .select("clave")
+      .single();
+
+    if (error || !data) {
+      console.error("[HOME_HERO]", error);
+      return { success: false, error: "No se pudo guardar la portada." };
+    }
+
+    await logAdminAction(
+      "UPDATE_HOME_HERO", "site_content", user.id,
+      { email: user.email, slides: parsed.data.slides.length }, "home_hero"
+    );
+    revalidatePath("/");
+    return { success: true };
+  } catch (e) {
+    console.error("[HOME_HERO FATAL]", e);
     return { success: false, error: "Error inesperado." };
   }
 }

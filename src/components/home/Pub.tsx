@@ -1,6 +1,7 @@
 // src/components/home/Pub.tsx
 import { publicClient } from "@/lib/supabase/public";
 import { getSiteContent } from "@/lib/site-content";
+import type { ComponentProps } from "react";
 import PubUI, { type PubItem } from "./PubUI";
 
 // Shuffle determinístico por ventana horaria.
@@ -20,7 +21,8 @@ function seededShuffle<T>(arr: T[], seed: number): T[] {
   return a;
 }
 
-export default async function Pub() {
+// Props del bloque Pub del home con datos publicados. La usa también el espejo.
+export async function getPubHomeProps(): Promise<ComponentProps<typeof PubUI>> {
   const [pubRes, contenido] = await Promise.all([
     publicClient
       .from("pub")
@@ -55,5 +57,9 @@ export default async function Pub() {
   const windowSeed = Math.floor(Date.now() / (1000 * 60 * 60)); // rota por hora al revalidar
   const rest = seededShuffle(others, windowSeed);
 
-  return <PubUI hero={heroItem} rest={rest} contenido={contenido} />;
+  return { hero: heroItem, rest, contenido };
+}
+
+export default async function Pub() {
+  return <PubUI {...await getPubHomeProps()} />;
 }

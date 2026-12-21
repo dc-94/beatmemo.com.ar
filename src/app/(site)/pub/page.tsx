@@ -1,11 +1,9 @@
 // src/app/(site)/pub/page.tsx
-import Image from "next/image";
 import { Metadata } from "next";
 import { getSiteContent } from "@/lib/site-content";
 import { getPubFacetas, getWhiskies, getEspacioFotos } from "@/lib/pub-data";
-import { getOptimizedImageUrl } from "@/lib/utils";
 import CTALink from "@/components/shared/CTALink";
-
+import PubHero from "@/components/heroes/PubHero";
 import RevealSection from "@/components/pub/RevealSection";
 import PubSubnav from "@/components/pub/PubSubnav";
 import FacetaCafe from "@/components/pub/FacetaCafe";
@@ -65,27 +63,7 @@ export default async function PubPage() {
 
   return (
     <main className="min-h-screen bg-[#FAF7F2] text-[#2C2924] scroll-smooth">
-      {/* HERO — conservado, editable desde site_content. Sin id (espacio es la galería). */}
-      <section className="relative h-[70vh] w-full">
-        {hero?.imagen_url ? (
-          <Image src={getOptimizedImageUrl(hero.imagen_url, 1920, 1080)} alt={hero.alt_texto || "Ambiente del pub Beatmemo"} fill className="object-cover" priority sizes="100vw" />
-        ) : (
-          <div className="absolute inset-0 bg-[#141414]" />
-        )}
-        <div className="absolute inset-0 bg-black/40" />
-        <div className="absolute bottom-16 left-4 lg:left-16 right-4 lg:right-16 text-white">
-          <span className="text-[#E6C987] uppercase tracking-[0.4em] text-[10px] font-bold mb-4 block">
-            {hero?.subtitulo || "Gastronomía & Barra"}
-          </span>
-          <h1 className="font-serif text-5xl lg:text-7xl font-bold mb-6">{hero?.titulo || "Classic Pub."}</h1>
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            {hero?.cuerpo && <p className="text-white/80 text-sm lg:text-base leading-relaxed max-w-xl">{hero.cuerpo}</p>}
-            {hero?.cta_mostrar && hero.cta_texto && hero.cta_link && (
-              <div className="shrink-0"><CTALink href={hero.cta_link} texto={hero.cta_texto} /></div>
-            )}
-          </div>
-        </div>
-      </section>
+      <PubHero c={hero} />
 
       <PubSubnav secciones={secciones} />
 

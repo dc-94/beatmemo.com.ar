@@ -11,7 +11,7 @@ export default async function ContenidoPage() {
     .from("site_content")
     .select("clave, imagen_url, alt_texto, titulo, subtitulo, cuerpo, cta_mostrar, cta_texto, cta_link, slides")
     .in("clave", [
-      "home_hero", "home_pub", "home_museo", "home_espacio",
+      "home_hero", "home_pub", "home_museo",
       "pub", "museo", "agenda",
       "pub_cafe", "pub_ejecutivo", "pub_cocina", "pub_variedades",
       "pub_sello_1", "pub_sello_2", "pub_hh", "pub_barra", "pub_whisky", "pub_espacio"

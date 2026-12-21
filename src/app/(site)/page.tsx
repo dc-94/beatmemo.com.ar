@@ -8,11 +8,8 @@ import SellosAccesibilidad from "@/components/shared/SellosAccesibilidad";
 import Pub from "@/components/home/Pub";
 import MuseoEspacioWrapper from "@/components/home/MuseoEspacioWrapper";
 import RooftopSection from "@/components/home/RooftopSection";
-import { getEspacioFotos } from "@/lib/pub-data";
 import { SITE_URL } from "@/lib/config";
 import { Metadata } from "next";
-import { getSiteContent } from "@/lib/site-content";
-import { getSiteConfig } from "@/lib/site-config";
 import ScrollCue from "@/components/home/ScrollCue";
 
 
@@ -30,12 +27,6 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [museoContent, config, espacioContent, espacioFotos] = await Promise.all([
-    getSiteContent("home_museo"),
-    getSiteConfig(),
-    getSiteContent("home_espacio"),
-    getEspacioFotos(),  
-  ]);
 
   return (
     <div className="flex flex-col min-h-screen bg-brand-black-100 pb-32">

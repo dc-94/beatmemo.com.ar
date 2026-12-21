@@ -55,8 +55,11 @@ export default function PubUI({
             className="relative w-full aspect-[5/4] lg:aspect-[3/4] rounded-sm overflow-hidden shadow-xl"
           >
             <Image
-              src="https://res.cloudinary.com/djmbcrliu/image/upload/v1781528975/DSC_0168_qcrypi.jpg"
-              alt="Ambiente Gastronómico Beatmemo"
+                            // Foto editable desde el admin; la histórica queda de respaldo.
+              src={contenido?.imagen_url
+                ? getOptimizedImageUrl(contenido.imagen_url, 1200, 1500)
+                : "https://res.cloudinary.com/djmbcrliu/image/upload/v1781528975/DSC_0168_qcrypi.jpg"}
+              alt={contenido?.alt_texto || "Ambiente Gastronómico Beatmemo"}
               fill className="object-cover object-center"
               sizes="(max-width: 768px) 100vw, 50vw"
             />

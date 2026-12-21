@@ -1,12 +1,9 @@
-
-import Image from "next/image";
 import Link from "next/link";
 import MuseoTimeline from "@/components/museo/MuseoTimeline";
 import { whatsappLink } from "@/lib/config";
 import { Metadata } from 'next';
 import { getSiteContent } from "@/lib/site-content";
-import { getOptimizedImageUrl } from "@/lib/utils";
-import CTALink from "@/components/shared/CTALink";
+import MuseoHero from "@/components/heroes/MuseoHero";
 import { getSiteConfig } from "@/lib/site-config";
 import EscuelasAviso from "@/components/museo/EscuelasAviso";
 
@@ -53,56 +50,7 @@ export default async function MuseoPage() {
 
   return (
     <main className="min-h-screen bg-brand-black-200 text-brand-white-100 overflow-hidden font-sans">
-      
-      {/* 1. HERO */}
-      <section className="relative h-[60vh] lg:h-[70vh] w-full">
-        {contenido?.imagen_url ? (
-          <Image
-            src={getOptimizedImageUrl(contenido.imagen_url, 1920, 1080)}
-            alt={contenido.alt_texto || "Museo Beatmemo"}
-            fill
-            className="object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-1000"
-            priority
-            sizes="100vw"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-brand-black-100" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-brand-black-200 via-brand-black-200/40 to-transparent" />
-        <div className="absolute bottom-0 left-0 w-full p-6 lg:p-16 max-w-7xl mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            <div className="max-w-3xl">
-              <span className="text-[#f9e12e] drop-shadow-[0_4px_6px_rgba(0,0,0,0.6)] uppercase tracking-[0.4em] text-[14px] font-bold mb-4 block">
-                {contenido?.subtitulo || "Espacio Cultural Temático"}
-              </span>
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-7xl font-bold leading-tight drop-shadow-lg text-brand-white-100">
-                {contenido?.titulo || "Más que un bar, una cápsula del tiempo."}
-              </h1>
-            </div>
-
-            {/* CTA paralelo al título en desktop, debajo en móvil */}
-            {contenido?.cta_mostrar && contenido.cta_texto && contenido.cta_link && (
-              <div className="shrink-0">
-                <CTALink href={contenido.cta_link} texto={contenido.cta_texto} />
-              </div>
-            )}
-          </div>
-        </div>
-        
-      </section>
-
-      {/* 2. INTRODUCCIÓN EDITORIAL CON DROP CAP */}
-      {contenido?.cuerpo && (
-        <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-          <p className="text-base lg:text-xl text-brand-white-300 leading-relaxed font-light">
-            <span className="first-letter:float-left first-letter:text-5xl lg:first-letter:text-7xl first-letter:font-serif first-letter:text-[#C5A059] first-letter:pr-3 first-letter:pt-1 first-letter:leading-none">
-              {contenido.cuerpo}
-            </span>
-          </p>
-          
-        </section>
-      )}
-
+    <MuseoHero c={contenido} />
       {/* 3. BANNER SUTIL SUPERIOR */}
       <section className="border-y border-[#8B6D3B]/20 bg-brand-black-100/50 backdrop-blur-sm py-4">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap justify-center items-center gap-x-8 gap-y-2 text-[10px] tracking-[0.2em] uppercase font-bold text-brand-white-300">

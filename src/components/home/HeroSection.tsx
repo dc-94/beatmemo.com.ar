@@ -4,6 +4,7 @@ import { getUpcomingShows } from "@/lib/shows-data";
 import { getSiteConfig } from "@/lib/site-config";
 import { publicClient } from "@/lib/supabase/public";
 import { isPromoVigente, type PromoData } from "@/lib/promo-helpers";
+import type { ComponentProps } from "react";
 import HeroSectionView, { type TickerItem } from "./HeroSectionView";
 
 function hoyAr(): string {
@@ -20,7 +21,9 @@ function formatWhen(fecha: string, hora: string, hoy: string): string {
   return `${dia} · ${hh}`;
 }
 
-export default async function HeroSection() {
+// Arma las props del hero con datos publicados. La usa también el espejo
+// del editor (/admin/preview), así el preview y el sitio no divergen.
+export async function getHeroProps(): Promise<ComponentProps<typeof HeroSectionView>> {
   const [c, showsRes, config, promosRes] = await Promise.all([
     getSiteContent("home_hero"),
     getUpcomingShows(),
@@ -60,13 +63,15 @@ export default async function HeroSection() {
   for (const p of promos) {
     if (isPromoVigente(p)) items.push({ when: p.entidad ?? "Beneficio", text: p.titulo });
   }
-  return (
-    <HeroSectionView
-      titulo={c?.titulo ?? "El lugar Beatle en Rosario."}
-      eyebrow={c?.subtitulo ?? "Rosario · Bv. Oroño 107 bis"}
-      bajada={c?.cuerpo ?? "Museo, pub y escenario. Un homenaje a The Beatles en el corazón de Rosario."}
-      tickerItems={items}
-      slides={slides}
-    />
-  );
+    return {
+    titulo: c?.titulo ?? "El lugar Beatle en Rosario.",
+    eyebrow: c?.subtitulo ?? "Rosario · Bv. Oroño 107 bis",
+    bajada: c?.cuerpo ?? "Museo, pub y escenario. Un homenaje a The Beatles en el corazón de Rosario.",
+    tickerItems: items,
+    slides,
+  };
+}
+
+export default async function HeroSection() {
+  return <HeroSectionView {...await getHeroProps()} />;
 }

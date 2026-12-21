@@ -4,53 +4,21 @@
 import { useState } from "react";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import ContenidoForm, { type SeccionData } from "./ContenidoForm";
-import HeroSlidesEditor from "./HeroSlidesEditor";
+import HeroEditor from "./editor/HeroEditor";
+import BloqueEditor from "./editor/BloqueEditor";
+import { isBloqueClave } from "@/lib/preview/protocol";
+import {
+  CONTENIDO,
+  CLAVES_EN_CONTENIDO,
+  GRUPOS_CONTENIDO,
+} from "@/lib/contenido-registro";
 
-interface MetaClave {
-  clave: string;
-  nombre: string;
-  donde: string;  
-  ruta: string;    
-}
-
-const GRUPOS: { grupo: string; claves: MetaClave[] }[] = [
-  {
-    grupo: "Home",
-    claves: [
-      { clave: "home_hero", nombre: "Portada (hero)", donde: "El título grande al entrar al sitio", ruta: "/" },
-      { clave: "home_pub", nombre: "Bloque Pub", donde: "Sección crema con la foto y el texto del pub", ruta: "/#pub" },
-      { clave: "home_museo", nombre: "Bloque Museo", donde: "Sección oscura del museo", ruta: "/#museo" },
-      { clave: "home_espacio", nombre: "Bloque Espacio", donde: "Las 3 fotos del espacio con texto", ruta: "/" },
-    ],
-  },
-  {
-    grupo: "Pub",
-    claves: [
-      { clave: "pub", nombre: "Encabezado de la página", donde: "La foto grande al entrar a /pub", ruta: "/pub" },
-      { clave: "pub_espacio", nombre: "Nuestro espacio", donde: "Galería de fotos del local", ruta: "/pub#espacio" },
-      { clave: "pub_cafe", nombre: "Café", donde: "Sección de café y desayunos", ruta: "/pub#cafe" },
-      { clave: "pub_ejecutivo", nombre: "Mediodía", donde: "Menú ejecutivo (banda oscura)", ruta: "/pub#ejecutivo" },
-      { clave: "pub_cocina", nombre: "La cocina", donde: "Mosaico de platos principales", ruta: "/pub#cocina" },
-      { clave: "pub_variedades", nombre: "Variedades (wraps)", donde: "Título de la fila de wraps", ruta: "/pub#cocina" },
-      { clave: "pub_sello_1", nombre: "Sello 1", donde: "Franja de sellos bajo la cocina", ruta: "/pub#cocina" },
-      { clave: "pub_sello_2", nombre: "Sello 2", donde: "Franja de sellos bajo la cocina", ruta: "/pub#cocina" },
-      { clave: "pub_barra", nombre: "Barra de autor", donde: "Sección de cócteles", ruta: "/pub#barra" },
-      { clave: "pub_whisky", nombre: "Colección de whisky", donde: "Carrusel de logos de whisky", ruta: "/pub#whisky" },
-    ],
-  },
-  {
-    grupo: "Museo",
-    claves: [
-      { clave: "museo", nombre: "Encabezado de la página", donde: "La portada de /museo", ruta: "/museo" },
-    ],
-  },
-  {
-    grupo: "Agenda",
-    claves: [
-      { clave: "agenda", nombre: "Encabezado de la página", donde: "El título de la cartelera", ruta: "/agenda" },
-    ],
-  },
-];
+// Derivado del registro: el orden de las claves dentro de cada grupo es el
+// orden en que están declaradas en contenido-registro.ts.
+const GRUPOS = GRUPOS_CONTENIDO.map((grupo) => ({
+  grupo,
+  claves: CLAVES_EN_CONTENIDO.filter((c) => CONTENIDO[c].grupo === grupo),
+}));
 
 export default function ContenidoClient({ secciones }: { secciones: SeccionData[] }) {
   const [abierta, setAbierta] = useState<string | null>(null);
@@ -59,7 +27,7 @@ export default function ContenidoClient({ secciones }: { secciones: SeccionData[
   const porClave = new Map(secciones.map((s) => [s.clave, s]));
 
   return (
-    <div className="space-y-8 max-w-3xl">
+    <div className="space-y-8 max-w-6xl">
       <div>
         <h1 className="text-xl md:text-2xl font-serif text-white">Contenido del Sitio</h1>
         <p className="text-neutral-400 text-sm">
@@ -68,7 +36,7 @@ export default function ContenidoClient({ secciones }: { secciones: SeccionData[
       </div>
 
       {GRUPOS.map(({ grupo, claves }) => {
-        const disponibles = claves.filter((c) => porClave.has(c.clave));
+        const disponibles = claves.filter((c) => porClave.has(c));
         if (disponibles.length === 0) return null;
 
         return (
@@ -78,14 +46,15 @@ export default function ContenidoClient({ secciones }: { secciones: SeccionData[
             </h2>
 
             <div className="space-y-2">
-              {disponibles.map((meta) => {
-                const sec = porClave.get(meta.clave)!;
-                const expandida = abierta === meta.clave;
+              {disponibles.map((clave) => {
+                const meta = CONTENIDO[clave];
+                const sec = porClave.get(clave)!;
+                const expandida = abierta === clave;
 
                 return (
-                  <div key={meta.clave} className="border border-white/10 rounded-lg overflow-hidden">
+                  <div key={clave} className="border border-white/10 rounded-lg overflow-hidden">
                     <button
-                      onClick={() => setAbierta(expandida ? null : meta.clave)}
+                      onClick={() => setAbierta(expandida ? null : clave)}
                       className="w-full flex items-center justify-between gap-3 px-4 py-3.5 bg-neutral-900 hover:bg-neutral-800 transition text-left"
                     >
                       <span className="min-w-0">
@@ -108,13 +77,13 @@ export default function ContenidoClient({ secciones }: { secciones: SeccionData[
                         >
                           <ExternalLink size={13} /> Ver esta sección en el sitio
                         </a>
-                        {meta.clave === "home_hero" && (
-                          <div className="mb-6 pb-6 border-b border-white/10">
-                            <h3 className="text-sm font-bold text-white mb-3">Slides de la portada</h3>
-                            <HeroSlidesEditor initial={sec.slides ?? []} />
-                          </div>
+                        {clave === "home_hero" ? (
+                          <HeroEditor seccion={sec} />
+                        ) : isBloqueClave(clave) ? (
+                          <BloqueEditor clave={clave} seccion={sec} />
+                        ) : (
+                          <ContenidoForm seccion={sec} />
                         )}
-                        <ContenidoForm seccion={sec} />
                       </div>
                     )}
                   </div>
