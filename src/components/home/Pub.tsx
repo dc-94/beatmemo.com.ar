@@ -3,6 +3,7 @@ import { publicClient } from "@/lib/supabase/public";
 import { getSiteContent } from "@/lib/site-content";
 import type { ComponentProps } from "react";
 import PubUI, { type PubItem } from "./PubUI";
+import { MAX_DESTACADOS_HOME } from "@/lib/contenido-registro";
 
 // Shuffle determinístico por ventana horaria.
 function seededShuffle<T>(arr: T[], seed: number): T[] {
@@ -34,7 +35,7 @@ export async function getPubHomeProps(): Promise<ComponentProps<typeof PubUI>> {
       .eq("destacado_home", true)
       .order("orden", { ascending: true })
       .order("id", { ascending: true }) 
-      .limit(7),
+      .limit(MAX_DESTACADOS_HOME), // mismo tope que avisa el admin
     getSiteContent("home_pub"),
   ]);
 

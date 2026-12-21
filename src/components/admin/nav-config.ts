@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import {
   Calendar, LayoutDashboard, FileText, Megaphone, ShieldAlert, Headphones,
-  AlertTriangle, LayoutTemplate, Images, Star, UtensilsCrossed, Wine, Settings, UserCog,
+  AlertTriangle, LayoutTemplate, Settings, UserCog,
   // Glasses, Landmark, // ← Rooftop / Museo: descomentar al mergear feat/rooftop-crud
 } from "lucide-react";
 
@@ -24,17 +24,10 @@ export type NavItem = {
 // Orden por frecuencia de uso: lo diario arriba, lo esporádico (config/sistema) abajo.
 export const ADMIN_NAV: NavItem[] = [
   { name: "Dashboard", short: "Inicio", href: "/admin", icon: LayoutDashboard },
-  {
-    name: "Editor visual", href: "/admin/contenido", icon: LayoutTemplate, desktopOnly: true,
-    // Fase 1: las pantallas actuales. En la Fase 5 se funden en un solo editor con espejo.
-    subItems: [
-      { name: "Contenido (heros)", href: "/admin/contenido", icon: LayoutTemplate },
-      { name: "Nuestro espacio", href: "/admin/pub/espacio", icon: Images },
-      { name: "Destacado home", href: "/admin/pub/destacados", icon: Star },
-      { name: "Whiskies", href: "/admin/pub/whiskies", icon: Wine },
-      { name: "Gastronomía", href: "/admin/pub/gastronomia", icon: UtensilsCrossed },
-    ],
-  },
+  // Textos, fotos, platos y etiquetas de cada página, en mosaicos. Reemplaza al
+  // grupo "Pub" (Gastronomía, Whiskies, Espacio, Destacados): las rutas viejas
+  // redirigen a la sección correspondiente.
+  { name: "Contenido web", short: "Contenido", href: "/admin/contenido", icon: LayoutTemplate },
   { name: "Menú QR", short: "Menú QR", href: "/admin/menus", icon: FileText },
   { name: "Agenda", short: "Agenda", href: "/admin/shows", icon: Calendar },
   { name: "Promociones", short: "Promos", href: "/admin/promociones", icon: Megaphone },

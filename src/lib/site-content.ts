@@ -3,6 +3,7 @@
 // para no romper el ISR. Devuelve null si la fila no existe — la página
 // debe tener fallbacks para ese caso.
 import { publicClient } from "@/lib/supabase/public";
+import type { ContenidoClave } from "@/lib/contenido-registro";
 
 export interface SiteContent {
   clave: string;
@@ -18,7 +19,7 @@ export interface SiteContent {
   lista?: string[];
 }
 
-export async function getSiteContent(clave: string): Promise<SiteContent | null> {
+export async function getSiteContent(clave: ContenidoClave): Promise<SiteContent | null> {
   const { data } = await publicClient
     .from("site_content")
     .select("clave, imagen_url, alt_texto, titulo, subtitulo, cuerpo, cta_mostrar, cta_texto, cta_link, slides, lista")

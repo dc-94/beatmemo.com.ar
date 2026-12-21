@@ -1,17 +1,8 @@
-// src/app/admin/(dashboard)/whiskies/page.tsx
-import { createClient } from "@/lib/supabase/server";
-import WhiskiesClient from "@/components/admin/WhiskiesClient";
+// src/app/admin/(dashboard)/pub/whiskies/page.tsx
+// Esta pantalla se unificó en Contenido web: las etiquetas están en Pub › Colección de whisky.
+// Redirige (temporal, 307) para no romper marcadores ni links viejos.
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function WhiskiesPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("whiskies")
-    .select("id, marca, expresion, coleccion, logo_url, tiene_hh, orden, disponible")
-    .eq("is_deleted", false)
-    .order("coleccion", { ascending: true })
-    .order("orden", { ascending: true });
-
-  return <WhiskiesClient whiskies={data ?? []} />;
+export default function Page() {
+  redirect("/admin/contenido?grupo=pub&seccion=pub_whisky&vista=contenido");
 }

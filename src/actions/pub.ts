@@ -74,7 +74,7 @@ export async function upsertPubItem(formData: FormData, id?: string): Promise<Ac
     );
 
     // 6. REVALIDACIÓN
-    revalidatePath("/admin/gastronomia");
+    revalidatePath("/admin/contenido"); // la lista embebida se actualiza sola
     revalidatePath("/pub");
     revalidatePath("/");
     return { success: true };
@@ -119,7 +119,7 @@ export async function deletePubItem(itemId: string): Promise<ActionResponse> {
     );
 
     // 4. REVALIDACIÓN
-    revalidatePath("/admin/gastronomia");
+    revalidatePath("/admin/contenido"); // la lista embebida se actualiza sola
     revalidatePath("/pub");
     revalidatePath("/");
     return { success: true };

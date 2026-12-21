@@ -5,19 +5,10 @@ import { revalidatePath } from "next/cache";
 import { siteContentSchema } from "@/lib/validations/site-content";
 import { logAdminAction } from "@/lib/admin-logger";
 import { guardAction, type ActionResponse } from "@/lib/guard";
-import { homeHeroSchema } from "@/lib/validations/home-hero";
 import { listaSchema } from "@/lib/validations/hh-lista";
+import { isContenidoClave, rutaRevalidar } from "@/lib/contenido-registro";
+import { homeHeroSchema } from "@/lib/validations/home-hero";
 
-// Mapea cada clave a la ruta que hay que revalidar tras editarla.
-// Son páginas cacheadas (ISR): sin revalidate, el cambio no se ve hasta
-// que expire el cache.
-const RUTA_POR_CLAVE: Record<string, string> = {
-  home_hero: "/", home_pub: "/", home_museo: "/", home_espacio: "/",
-  pub: "/pub", museo: "/museo", agenda: "/agenda",
-  pub_cafe: "/pub", pub_ejecutivo: "/pub", pub_cocina: "/pub",
-  pub_variedades: "/pub", pub_sello_1: "/pub", pub_sello_2: "/pub",
-  pub_hh: "/pub", pub_barra: "/pub", pub_whisky: "/pub", pub_espacio: "/pub",
-};
 
 export async function updateSiteContent(formData: FormData): Promise<ActionResponse> {
   try {
@@ -67,8 +58,7 @@ export async function updateSiteContent(formData: FormData): Promise<ActionRespo
     );
 
     // Revalida la página editada Y el home (por si muestra algo de esa página).
-    const ruta = RUTA_POR_CLAVE[clave];
-    if (ruta) revalidatePath(ruta);
+    revalidatePath(rutaRevalidar(clave));
     revalidatePath("/");
 
     return { success: true };
@@ -79,9 +69,12 @@ export async function updateSiteContent(formData: FormData): Promise<ActionRespo
 }
 
 
-
 export async function updateLista(clave: string, listaRaw: unknown): Promise<ActionResponse> {
   try {
+    // Parameter tampering: una action es un endpoint público; la clave
+    // llega del cliente y no puede apuntar a una fila arbitraria.
+    if (!isContenidoClave(clave)) return { success: false, error: "Sección inválida." };
+
     const guard = await guardAction({ intent: "UPDATE_LISTA", table: "site_content" });
     if (!guard.ok) return guard.response;
     const { supabase, user } = guard;
@@ -104,8 +97,7 @@ export async function updateLista(clave: string, listaRaw: unknown): Promise<Act
     }
 
     await logAdminAction("UPDATE_LISTA", "site_content", user.id, { clave, count: parsed.data.length }, clave);
-    const ruta = RUTA_POR_CLAVE[clave];
-    if (ruta) revalidatePath(ruta);
+    revalidatePath(rutaRevalidar(clave));
     return { success: true };
   } catch (e) {
     console.error("[LISTA FATAL]", e);

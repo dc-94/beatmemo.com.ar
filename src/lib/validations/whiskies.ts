@@ -1,6 +1,16 @@
 import { z } from "zod";
 
 export const COLECCIONES = ["blended","blended_malts","irish","single_malt","bourbon"] as const;
+export type Coleccion = (typeof COLECCIONES)[number];
+
+// Etiquetas legibles. Fuente única para el drawer y la lista del admin.
+export const COLECCION_LABEL: Record<Coleccion, string> = {
+  blended: "Blended",
+  blended_malts: "Blended Malts",
+  irish: "Irish",
+  single_malt: "Single Malt",
+  bourbon: "Bourbon",
+};
 
 export const whiskySchema = z.object({
   marca: z.string().trim().min(1, "La marca es obligatoria").max(80),

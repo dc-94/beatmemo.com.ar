@@ -1,24 +1,8 @@
 // src/app/admin/(dashboard)/pub/gastronomia/page.tsx
-import { createClient } from "@/lib/supabase/server";
-import GastronomiaFacetasClient from "@/components/admin/GastronomiaFacetasClient";
-import { getSiteContent } from "@/lib/site-content";
+// Esta pantalla se unificó en Contenido web: los platos se editan dentro de cada sección del Pub (Café, Mediodía, La cocina…).
+// Redirige (temporal, 307) para no romper marcadores ni links viejos.
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function GastronomiaPage() {
-  const supabase = await createClient();
-
-  // Solo los ítems con faceta asignada (los que se muestran en /pub).
-  const [{ data: items }, { data: chips }, hh] = await Promise.all([
-    supabase.from("pub").select("*").eq("is_deleted", false)
-      .not("faceta", "is", null)
-      .order("faceta", { ascending: true }).order("orden", { ascending: true }),
-    supabase.from("pub_chips").select("nombre").order("nombre"),
-    getSiteContent("pub_hh"),
-  ]);
-
-  return <GastronomiaFacetasClient items={items ?? []}
-      categorias={(chips ?? []).map((c) => c.nombre)}
-      hh={hh}
- />;
+export default function Page() {
+  redirect("/admin/contenido?grupo=pub");
 }

@@ -1,15 +1,11 @@
 // src/lib/validations/hero-slides.ts
 import { z } from "zod";
+import { imagenUrlSchema } from "./imagen";
 
 // Un slide = imagen + palabra, indivisibles. Ese pareo es lo que garantiza
 // "misma cantidad de imágenes que de palabras": no existen por separado.
 const slideSchema = z.object({
-  imagen: z
-    .string()
-    .trim()
-    .refine((v) => v.startsWith("/") || v.startsWith("https://"), {
-      message: "La imagen debe ser una ruta interna (/) o una URL https://",
-    }),
+  imagen: imagenUrlSchema.refine((v) => v !== "", { message: "Cada slide necesita su imagen" }),
   palabra: z
     .string()
     .trim()

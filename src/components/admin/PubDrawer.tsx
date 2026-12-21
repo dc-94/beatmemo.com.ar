@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import CloudinaryWidget from "./CloudinaryWidget";
 import { upsertPubItem, deletePubItem } from "@/actions/pub";
-import { pubItemSchema } from "@/lib/validations/pub";
+import { pubItemSchema, FACETAS, FACETA_LABEL, type Faceta } from "@/lib/validations/pub";
 import Button from "../ui/Button";
 import ConfirmDialog from "../ui/ConfirmDialog";
 
@@ -17,6 +17,11 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   itemToEdit?: any;
+  /**
+   * Valores para un ítem NUEVO (ej. desde "La cocina" en Contenido: ya va a esa sección).
+   * Pasá un objeto ESTABLE (constante o useMemo): está en las deps del reset.
+   */
+  inicial?: { faceta?: Faceta; destacado_home?: boolean };
 }
 
 // Los 5 atributos dietéticos/marketing + los 2 de visibilidad se renderizan como checkboxes.
@@ -28,7 +33,7 @@ const ATRIBUTOS = [
   { key: "es_recomendado", label: "Recomendado" },
 ];
 
-export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit }: Props) {
+export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit, inicial }: Props) {
   const isEditing = !!itemToEdit;
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -54,10 +59,11 @@ export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit }: P
         es_vegetariano: false, es_vegano: false, es_sin_tacc: false,
         es_nuevo: false, es_recomendado: false,
         destacado_home: false, hero_destacado: false, disponible: true, orden: 0,
-        faceta: "", ingredientes: "", 
+        faceta: "", ingredientes: "",
+        ...inicial,
       });
     }
-  }, [itemToEdit,isOpen ,reset]);
+  }, [itemToEdit, isOpen, reset, inicial]);
 
   if (!isOpen) return null;
 
@@ -128,11 +134,7 @@ export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit }: P
               </label>
               <select {...register("faceta")} className="w-full bg-neutral-950 border border-neutral-800 text-white p-2.5 rounded text-sm focus:border-brand-red outline-none">
                 <option value="">No mostrar</option>
-                <option value="cafe">Café y meriendas</option>
-                <option value="ejecutivo">Menú ejecutivo</option>
-                <option value="cocina">La cocina</option>
-                <option value="variedad">3 platos</option>
-                <option value="barra_autor">Barra de autor (cóctel)</option>
+                {FACETAS.map((f) => <option key={f} value={f}>{FACETA_LABEL[f]}</option>)}
               </select>
             </div>
 

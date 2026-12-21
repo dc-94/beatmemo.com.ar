@@ -8,15 +8,17 @@
 //   3) renderiza los textos vía React (escapado), nunca con innerHTML.
 // Los borradores NUNCA tocan la base: viven en memoria hasta "Guardar".
 import { z } from "zod";
+import type { ContenidoClave } from "@/lib/contenido-registro";
+import { esImagenGuardable, esRutaInterna } from "@/lib/validations/imagen";
 
 export const PREVIEW_CHANNEL = "bm-preview" as const;
 
 /** Encabezados de página (imagen + textos + CTA). */
-export const PAGE_HERO_CLAVES = ["pub", "museo", "agenda"] as const;
+export const PAGE_HERO_CLAVES = ["pub", "museo", "agenda"] as const satisfies readonly ContenidoClave[];
 export type PageHeroClave = (typeof PAGE_HERO_CLAVES)[number];
 
 /** Bloques de contenido del home (textos + foto opcional). */
-export const HOME_BLOCK_CLAVES = ["home_pub", "home_museo"] as const;
+export const HOME_BLOCK_CLAVES = ["home_pub", "home_museo"] as const satisfies readonly ContenidoClave[];
 export type HomeBlockClave = (typeof HOME_BLOCK_CLAVES)[number];
 
 /** Todo lo que se edita con el mismo formulario de site_content. */
@@ -37,16 +39,11 @@ export function isPreviewClave(v: string): v is PreviewClave {
 
 /**
  * Imágenes que el espejo acepta:
- *  - ""                           → sin imagen (el View usa su fallback)
- *  - /ruta-interna                → placeholders propios (no "//host": eso es externo)
- *  - https://res.cloudinary.com/  → imágenes ya subidas
- *  - blob:<mismo origin>/         → archivo local elegido y todavía SIN SUBIR
+ *  - todo lo que se puede guardar (ver validations/imagen.ts)
+ *  - blob:<mismo origin>/  → archivo local elegido y todavía SIN SUBIR (Fase 4)
  */
 export function isSafePreviewImage(v: string, origin: string): boolean {
-  if (v === "") return true;
-  if (v.startsWith("/") && !v.startsWith("//")) return true;
-  if (v.startsWith("https://res.cloudinary.com/")) return true;
-  return v.startsWith(`blob:${origin}/`);
+  return esImagenGuardable(v) || v.startsWith(`blob:${origin}/`);
 }
 
 const texto = (max: number) => z.string().max(max);
@@ -70,7 +67,7 @@ export type HeroDraft = z.infer<ReturnType<typeof heroDraftSchema>>;
 const ctaLink = z
   .string()
   .max(500)
-  .refine((v) => v === "" || (v.startsWith("/") && !v.startsWith("//")) || v.startsWith("https://"));
+  .refine((v) => v === "" || esRutaInterna(v) || v.startsWith("https://"));
 
 function pageHeroDraftSchema(origin: string) {
   return z

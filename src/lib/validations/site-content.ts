@@ -1,23 +1,24 @@
 // src/lib/validations/site-content.ts
 import { z } from "zod";
+import { CONTENIDO_CLAVES } from "@/lib/contenido-registro";
+import { esRutaInterna, imagenUrlSchema } from "./imagen";
 
 // El CTA link acepta interno (/menu) o externo (https://...).
 // Rechaza todo lo demás: un "menu" suelto no navega, y bloquea
 // esquemas peligrosos (javascript:, data:) por no empezar con / o https://.
+// "//host" y "/\host" se rechazan: parecen internos pero llevan a otro dominio.
 const ctaLinkSchema = z
   .string()
   .trim()
+  .max(500)
   .refine(
-    (v) => v === "" || v.startsWith("/") || v.startsWith("https://"),
+    (v) => v === "" || esRutaInterna(v) || v.startsWith("https://"),
     { message: "El link debe empezar con / (interno) o https:// (externo)" }
   );
 
 export const siteContentSchema = z.object({
-  clave: z.enum([
-    "home_hero", "home_pub", "home_museo","home_espacio",
-    "pub", "museo", "agenda",
-    "pub_cafe", "pub_ejecutivo", "pub_cocina", "pub_variedades",
-    "pub_sello_1", "pub_sello_2", "pub_hh", "pub_barra", "pub_whisky", "pub_espacio"]),  imagen_url: z.string().trim().default(""),
+  clave: z.enum(CONTENIDO_CLAVES),
+  imagen_url: imagenUrlSchema.default(""),
   alt_texto: z.string().trim().max(200, "Máximo 200 caracteres").default(""),
   titulo: z.string().trim().max(120).default(""),
   subtitulo: z.string().trim().max(200).default(""),

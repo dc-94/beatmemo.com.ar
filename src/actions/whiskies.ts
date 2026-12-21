@@ -57,6 +57,7 @@ export async function upsertWhisky(formData: FormData): Promise<ActionResponse> 
     );
 
     revalidatePath("/pub");
+    revalidatePath("/admin/contenido");
     return { success: true };
   } catch (e) {
     console.error("[WHISKY FATAL]:", e);
@@ -87,6 +88,7 @@ export async function deleteWhisky(id: string): Promise<ActionResponse> {
 
     await logAdminAction("SOFT_DELETE_WHISKY", "whiskies", user.id, { email: user.email }, id);
     revalidatePath("/pub");
+    revalidatePath("/admin/contenido");
     return { success: true };
   } catch (e) {
     console.error("[DELETE WHISKY FATAL]:", e);

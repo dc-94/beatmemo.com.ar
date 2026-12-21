@@ -44,6 +44,8 @@ export async function upsertEspacio(formData: FormData): Promise<ActionResponse>
 
     await logAdminAction(id ? "UPDATE_ESPACIO" : "CREATE_ESPACIO", "espacio_galeria", user.id, { email: user.email }, saved.id);
     revalidatePath("/pub");
+    revalidatePath("/"); // el bloque Museo del home usa las fotos marcadas
+    revalidatePath("/admin/contenido");
     return { success: true };
   } catch (e) {
     console.error("[ESPACIO FATAL]:", e);
@@ -62,6 +64,8 @@ export async function deleteEspacio(id: string): Promise<ActionResponse> {
 
     await logAdminAction("SOFT_DELETE_ESPACIO", "espacio_galeria", user.id, { email: user.email }, id);
     revalidatePath("/pub");
+    revalidatePath("/"); // el bloque Museo del home usa las fotos marcadas
+    revalidatePath("/admin/contenido");
     return { success: true };
   } catch (e) {
     console.error("[DELETE ESPACIO FATAL]:", e);

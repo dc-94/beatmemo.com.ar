@@ -1,6 +1,19 @@
 // src/lib/validations/pub.ts
 import { z } from "zod";
 
+// Secciones de /pub donde puede aparecer un ítem. Coinciden con el CHECK de la DB.
+export const FACETAS = ["cafe", "ejecutivo", "cocina", "variedad", "barra_autor"] as const;
+export type Faceta = (typeof FACETAS)[number];
+
+// Fuente única de etiquetas (drawer, listas del admin).
+export const FACETA_LABEL: Record<Faceta, string> = {
+  cafe: "Café y meriendas",
+  ejecutivo: "Menú ejecutivo",
+  cocina: "La cocina",
+  variedad: "3 platos",
+  barra_autor: "Barra de autor (cóctel)",
+};
+
 export const pubItemSchema = z.object({
   nombre: z.string().min(2, { message: "El nombre es obligatorio" }),
 
@@ -23,7 +36,7 @@ export const pubItemSchema = z.object({
   disponible: z.boolean().default(true),
   orden: z.coerce.number().int().default(0),
   faceta: z
-    .enum(["cafe", "ejecutivo", "cocina", "variedad", "barra_autor", ""])
+    .enum([...FACETAS, ""])
     .optional()
     .default(""),
 

@@ -1,23 +1,30 @@
 "use client";
 // src/components/admin/editor/HeroEditor.tsx
 // Editor del hero del home con espejo en vivo (opción B: campos + vista previa).
-// Nada se publica hasta "Guardar": el borrador vive en este estado y viaja
-// al espejo por postMessage. Un solo guardado (textos + slides) → updateHomeHero.
+// Nada se publica hasta "Publicar": el borrador vive en este estado y viaja
+// al espejo por postMessage. Las imágenes nuevas quedan locales (blob:) y se
+// suben recién al publicar (Fase 4). Un solo guardado → updateHomeHero.
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react";
-import CloudinaryWidget from "../CloudinaryWidget";
 import EditorShell from "./EditorShell";
+import ImagenCampo from "./ImagenCampo";
+import { useImagenesLocales } from "./useImagenesLocales";
 import { updateHomeHero } from "@/actions/site-content";
-import type { SeccionData } from "../ContenidoForm";
+import type { SiteContent } from "@/lib/site-content";
 
 interface Slide { imagen: string; palabra: string }
 interface HeroState { titulo: string; subtitulo: string; cuerpo: string; slides: Slide[] }
 
 const MAX_SLIDES = 4;
 
-function desdeSeccion(s: SeccionData): HeroState {
+function avisar(msg: string): false {
+  toast.error(msg);
+  return false;
+}
+
+function desdeSeccion(s: SiteContent): HeroState {
   return {
     titulo: s.titulo ?? "",
     subtitulo: s.subtitulo ?? "",
@@ -26,8 +33,9 @@ function desdeSeccion(s: SeccionData): HeroState {
   };
 }
 
-export default function HeroEditor({ seccion }: { seccion: SeccionData }) {
+export default function HeroEditor({ seccion }: { seccion: SiteContent }) {
   const router = useRouter();
+  const imagenes = useImagenesLocales("beatmemo/hero");
   const [publicado, setPublicado] = useState<HeroState>(() => desdeSeccion(seccion));
   const [borrador, setBorrador] = useState<HeroState>(publicado);
   const [guardando, setGuardando] = useState(false);
@@ -45,26 +53,40 @@ export default function HeroEditor({ seccion }: { seccion: SeccionData }) {
     set("slides", next);
   };
 
-  const guardar = async () => {
+  const descartar = () => {
+    setBorrador(publicado);
+    imagenes.liberar();
+  };
+
+  const guardar = async (): Promise<boolean> => {
     // UX: avisamos antes de ir al server (que revalida igual con Zod).
-    if (borrador.slides.length === 0) return toast.error("Agregá al menos 1 slide");
+    if (borrador.slides.length === 0) return avisar("Agregá al menos 1 slide");
     for (const [i, s] of borrador.slides.entries()) {
-      if (!s.imagen) return toast.error(`El slide ${i + 1} no tiene imagen`);
-      if (!s.palabra.trim()) return toast.error(`El slide ${i + 1} no tiene palabra`);
+      if (!s.imagen) return avisar(`El slide ${i + 1} no tiene imagen`);
+      if (!s.palabra.trim()) return avisar(`El slide ${i + 1} no tiene palabra`);
     }
     setGuardando(true);
     try {
-      const res = await updateHomeHero(borrador);
-      if (res.success) {
-        setPublicado(borrador);
-        toast.success("Portada publicada");
-        router.refresh();
-      } else {
+      const subidas = await imagenes.subirPendientes(borrador.slides.map((s) => s.imagen));
+      const final: HeroState = {
+        ...borrador,
+        slides: borrador.slides.map((s) => ({ ...s, imagen: subidas.get(s.imagen) ?? s.imagen })),
+      };
+      const res = await updateHomeHero(final);
+      if (!res.success) {
         toast.error(res.error || "No se pudo guardar");
+        return false;
       }
+      setPublicado(final);
+      setBorrador(final);
+      imagenes.liberar();
+      toast.success("Portada publicada");
+      router.refresh();
+      return true;
     } catch (e) {
       console.error("[HeroEditor]", e);
-      toast.error("Error de conexión. Probá de nuevo.");
+      toast.error(e instanceof Error ? e.message : "Error de conexión. Probá de nuevo.");
+      return false;
     } finally {
       setGuardando(false);
     }
@@ -80,7 +102,7 @@ export default function HeroEditor({ seccion }: { seccion: SeccionData }) {
       draft={borrador}
       sucio={sucio}
       guardando={guardando}
-      onDescartar={() => setBorrador(publicado)}
+      onDescartar={descartar}
       onPublicar={guardar}
     >
       <div>
@@ -111,16 +133,16 @@ export default function HeroEditor({ seccion }: { seccion: SeccionData }) {
             </div>
 
             <div className="w-24 shrink-0">
-              {s.imagen ? (
-                <div className="relative">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.imagen} alt="" className="w-24 h-16 object-cover rounded" />
-                  <button type="button" onClick={() => setSlide(i, { imagen: "" })} className="absolute top-1 right-1 bg-black/70 text-red-400 rounded p-0.5" aria-label={`Quitar imagen del slide ${i + 1}`}><Trash2 size={12} /></button>
-                </div>
-              ) : (
-                // Fase 4: acá la imagen va a quedar como blob local hasta "Guardar".
-                <CloudinaryWidget folder="beatmemo/hero" label="Imagen" onSuccess={(url) => setSlide(i, { imagen: url })} />
-              )}
+              <ImagenCampo
+                compacto
+                etiqueta="Imagen"
+                valor={s.imagen}
+                onElegir={(file) => {
+                  const url = imagenes.elegir(file);
+                  if (url) setSlide(i, { imagen: url });
+                }}
+                onQuitar={() => setSlide(i, { imagen: "" })}
+              />
             </div>
 
             <div className="flex-1 min-w-0">

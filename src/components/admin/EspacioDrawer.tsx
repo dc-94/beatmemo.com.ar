@@ -12,7 +12,15 @@ import { espacioSchema } from "@/lib/validations/espacio";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import Button from "../ui/Button";
 
-export default function EspacioDrawer({ isOpen, onClose, fotoToEdit }: { isOpen: boolean; onClose: () => void; fotoToEdit?: any }) {
+interface Props {
+  isOpen: boolean;
+  onClose: () => void;
+  fotoToEdit?: any;
+  /** Valores para una foto NUEVA. Pasá un objeto ESTABLE: está en las deps del reset. */
+  inicial?: { mostrar_home?: boolean };
+}
+
+export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: Props) {
   const isEditing = !!fotoToEdit;
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -26,7 +34,7 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit }: { isOpen:
       epigrafe: fotoToEdit?.epigrafe ?? "",
       orden: fotoToEdit?.orden ?? 0,
       visible: fotoToEdit?.visible ?? true,
-      mostrar_home: fotoToEdit?.mostrar_home ?? false,
+      mostrar_home: fotoToEdit?.mostrar_home ?? inicial?.mostrar_home ?? false,
       es_museo: fotoToEdit?.es_museo ?? false,
     },
   });
@@ -39,10 +47,10 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit }: { isOpen:
       epigrafe: fotoToEdit?.epigrafe ?? "",
       orden: fotoToEdit?.orden ?? 0,
       visible: fotoToEdit?.visible ?? true,
-      mostrar_home: fotoToEdit?.mostrar_home ?? false,
+      mostrar_home: fotoToEdit?.mostrar_home ?? inicial?.mostrar_home ?? false,
       es_museo: fotoToEdit?.es_museo ?? false,
     });
-  }, [fotoToEdit, isOpen, reset]);
+  }, [fotoToEdit, isOpen, reset, inicial]);
 
   const imagenUrl = watch("imagen_url");
 

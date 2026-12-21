@@ -8,7 +8,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import CloudinaryWidget from "./CloudinaryWidget";
 import { upsertWhisky, deleteWhisky } from "@/actions/whiskies";
-import { whiskySchema, COLECCIONES } from "@/lib/validations/whiskies";
+import { whiskySchema, COLECCIONES, COLECCION_LABEL } from "@/lib/validations/whiskies";
 import Button from "../ui/Button";
 import ConfirmDialog from "../ui/ConfirmDialog";
 
@@ -18,14 +18,6 @@ interface Props {
   whiskyToEdit?: any;
 }
 
-// Etiquetas legibles de las colecciones. Los VALUES son los 5 del enum/CHECK.
-const COL_LABEL: Record<string, string> = {
-  blended: "Blended",
-  blended_malts: "Blended Malts",
-  irish: "Irish",
-  single_malt: "Single Malt",
-  bourbon: "Bourbon",
-};
 
 
   export default function WhiskyDrawer({ isOpen, onClose, whiskyToEdit }: Props) {
@@ -145,7 +137,7 @@ const drawerRef = useDrawerA11y(isOpen, onClose);
               <label className="block text-sm text-neutral-400 mb-1">Colección *</label>
               <select {...register("coleccion")} className={inputCls}>
                 {COLECCIONES.map((c) => (
-                  <option key={c} value={c}>{COL_LABEL[c]}</option>
+                  <option key={c} value={c}>{COLECCION_LABEL[c]}</option>
                 ))}
               </select>
               {errors.coleccion && <p className="text-red-500 text-xs mt-1">{errors.coleccion.message as string}</p>}

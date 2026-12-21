@@ -1,19 +1,8 @@
 // src/app/admin/(dashboard)/pub/destacados/page.tsx
-import { createClient } from "@/lib/supabase/server";
-import DestacadosClient from "@/components/admin/DestacadosClient";
+// Esta pantalla se unificó en Contenido web: los destacados están en Home › Bloque Pub.
+// Redirige (temporal, 307) para no romper marcadores ni links viejos.
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function DestacadosPage() {
-  const supabase = await createClient();
-
-  // Solo los ítems marcados para el home. Misma tabla pub, vista filtrada.
-  const { data: items } = await supabase
-    .from("pub")
-    .select("*")
-    .eq("is_deleted", false)
-    .eq("destacado_home", true)
-    .order("orden", { ascending: true });
-
-    return <DestacadosClient items={items ?? []} categorias={[]} />;
+export default function Page() {
+  redirect("/admin/contenido?grupo=home&seccion=home_pub&vista=contenido");
 }

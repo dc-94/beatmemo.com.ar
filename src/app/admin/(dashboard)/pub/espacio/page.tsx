@@ -1,16 +1,8 @@
 // src/app/admin/(dashboard)/pub/espacio/page.tsx
-import { createClient } from "@/lib/supabase/server";
-import EspacioClient from "@/components/admin/EspacioClient";
+// Esta pantalla se unificó en Contenido web: las fotos están en Pub › Nuestro espacio.
+// Redirige (temporal, 307) para no romper marcadores ni links viejos.
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function EspacioPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("espacio_galeria")
-    .select("id, imagen_url, titulo, epigrafe, orden, visible")
-    .eq("is_deleted", false)
-    .order("orden", { ascending: true });
-
-  return <EspacioClient fotos={data ?? []} />;
+export default function Page() {
+  redirect("/admin/contenido?grupo=pub&seccion=pub_espacio&vista=contenido");
 }
