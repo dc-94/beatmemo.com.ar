@@ -3,11 +3,12 @@
 import { useDrawerA11y } from "@/hooks/useDrawerA11y";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import CloudinaryWidget from "./CloudinaryWidget";
+import ImagenCampo from "./editor/ImagenCampo";
+import { useImagenesLocales } from "./editor/useImagenesLocales";
 import { upsertEvento, deleteEvento } from "@/actions/eventos";
 import { eventSchema } from "@/lib/validations/eventos";
 import { toast } from "sonner"; 
-import { useEffect,useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Button from "../ui/Button";
 import ConfirmDialog from "../ui/ConfirmDialog";
 
@@ -38,10 +39,15 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
     defaultValues: { es_gratuito: false, precio: null, tipo: "SHOW", ciclo_id: "" },
   });
 
-  const drawerRef = useDrawerA11y(isOpen, onClose);
+  // El flyer elegido queda local (blob:) y se sube a Cloudinary recién al guardar.
+  const { elegir, subirSiEsLocal, liberar } = useImagenesLocales("beatmemo/shows");
+  const cerrar = useCallback(() => { liberar(); onClose(); }, [liberar, onClose]);
+
+  const drawerRef = useDrawerA11y(isOpen, cerrar);
 
   const esGratuito = watch("es_gratuito");
   const tipoEvento = watch("tipo");
+  const urlImagen = watch("url_imagen") ?? "";
   const ciclosFiltrados = ciclos.filter((c) => c.tipo === tipoEvento);
  
 
@@ -66,8 +72,12 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
 
   const onSubmit = async (data: any) => {
     try {
-      if (data.url_imagen && !data.url_imagen.includes('?t=')) {
-        data.url_imagen = `${data.url_imagen}?t=${new Date().getTime()}`;
+      // Sin cache-buster "?t=": cada subida a Cloudinary tiene URL propia (nunca se pisa).
+      try {
+        data.url_imagen = await subirSiEsLocal(data.url_imagen);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Falló la subida de la imagen.");
+        return;
       }
 
       if (data.es_gratuito) data.precio = null;
@@ -81,7 +91,7 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
       const response = await upsertEvento(formData, isEditing ? eventToEdit.id : undefined);
       if (response.success) {
         toast.success(isEditing ? "Evento actualizado" : "Evento creado");
-        onClose();
+        cerrar();
       } else {
         if (response.fieldErrors) {
           Object.entries(response.fieldErrors).forEach(([campo, msgs]) => {
@@ -110,7 +120,7 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
       if (response.success) {
         toast.success(borradoPermanente ? "Evento eliminado" : "Evento archivado");
         setConfirmOpen(false);
-        onClose();
+        cerrar();
       } else {
         toast.error(response.error || "No se pudo eliminar el evento");
       }
@@ -125,13 +135,13 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40" onClick={cerrar} />
       
       <div ref={drawerRef} className="fixed top-0 right-0 h-full w-full md:w-[60%] lg:w-[40%] bg-neutral-950 border-l border-neutral-800 z-50 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
         
         <div className="p-6 border-b border-neutral-800 bg-neutral-900 flex justify-between">
           <h2 className="text-xl font-bold text-white">{isEditing ? "Editar Evento" : "Nuevo Evento"}</h2>
-          <button onClick={onClose} className="text-white">✕</button>
+          <button type="button" onClick={cerrar} aria-label="Cerrar" className="text-white">✕</button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
@@ -216,13 +226,17 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
               )}
             </div>
 
-            {/* IMAGEN (Cloudinary) */}
-            <div>
-              <label className="block text-sm text-neutral-400 mb-2">Imagen Promocional *</label>
-              {/* Le agregamos { shouldValidate: true } para que Zod sepa que se llenó */}
-              <CloudinaryWidget folder="beatmemo/shows" onSuccess={(url: string) => setValue("url_imagen", url, { shouldValidate: true })} />
-              {errors.url_imagen && <p className="text-red-500 text-xs mt-1">{errors.url_imagen.message as string}</p>}
-            </div>
+            {/* IMAGEN: local hasta guardar */}
+            <ImagenCampo
+              etiqueta="Imagen promocional *"
+              valor={urlImagen}
+              accion="guardar"
+              error={errors.url_imagen?.message as string | undefined}
+              onElegir={(file) => {
+                const url = elegir(file);
+                if (url) setValue("url_imagen", url, { shouldValidate: true, shouldDirty: true });
+              }}
+            />
 
           </form>    
         </div>

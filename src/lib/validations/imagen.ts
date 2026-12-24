@@ -20,8 +20,22 @@ export function esImagenGuardable(v: string): boolean {
   return CLOUD !== "" && v.startsWith(`https://res.cloudinary.com/${CLOUD}/`);
 }
 
+/**
+ * En el NAVEGADOR también se acepta "blob:": es la imagen elegida que todavía
+ * no se subió (se sube recién al guardar/publicar, ver useImagenesLocales).
+ * En el SERVIDOR nunca: si un blob: llegara a una action, se rechaza.
+ * Se evalúa en cada validación, no al cargar el módulo.
+ */
+const esBorradorLocal = (v: string) => typeof window !== "undefined" && v.startsWith("blob:");
+
 export const imagenUrlSchema = z
   .string()
   .trim()
   .max(2048, "URL de imagen demasiado larga")
-  .refine(esImagenGuardable, { message: "La imagen tiene que estar subida desde el panel" });
+  .refine((v) => esImagenGuardable(v) || esBorradorLocal(v), {
+    message: "La imagen tiene que estar subida desde el panel",
+  });
+
+export const imagenObligatoriaSchema = imagenUrlSchema.refine((v) => v !== "", {
+  message: "La imagen es obligatoria",
+});

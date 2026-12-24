@@ -6,7 +6,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isAdminRole } from "@/lib/auth-roles";
-import { isPreviewClave } from "@/lib/preview/protocol";
+import { isPreviewClave, isPubSeccionClave } from "@/lib/preview/protocol";
+import { getPubSeccionPreview } from "@/lib/preview/pub-seccion";
 import { getHeroProps } from "@/components/home/HeroSection";
 import { getPubHomeProps } from "@/components/home/Pub";
 import { getMuseoEspacioProps } from "@/components/home/MuseoEspacioWrapper";
@@ -35,7 +36,8 @@ export default async function PreviewPage({ params }: { params: Promise<{ clave:
     home_museo: "bg-[#F5F1EA]",
     pub: "bg-[#FAF7F2]",
   };
-  const fondo = FONDOS[clave] ?? "bg-brand-black-200";
+  // Las secciones de /pub heredan el fondo y el color de texto de la página.
+  const fondo = isPubSeccionClave(clave) ? "bg-[#FAF7F2] text-[#2C2924]" : FONDOS[clave] ?? "bg-brand-black-200";
 
   return (
     <main className={`min-h-screen ${fondo}`}>
@@ -45,6 +47,8 @@ export default async function PreviewPage({ params }: { params: Promise<{ clave:
         <PreviewHost clave="home_pub" initial={await getPubHomeProps()} />
       ) : clave === "home_museo" ? (
         <PreviewHost clave="home_museo" initial={await getMuseoEspacioProps()} />
+      ) : isPubSeccionClave(clave) ? (
+        <PreviewHost clave={clave} initial={await getPubSeccionPreview(clave)} />
       ) : (
         <PreviewHost clave={clave} initial={await getSiteContent(clave)} />
       )}

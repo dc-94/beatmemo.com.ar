@@ -19,7 +19,6 @@
     "framer-motion": "^12.40.0",
     "lucide-react": "^1.21.0",
     "next": "^16.3.2",
-    "next-cloudinary": "^6.17.5",
     "nodemailer": "^10.2.1",
     "pdfjs-dist": "^6.1.200",
     "react": "19.2.4",
@@ -45,7 +44,7 @@
   "engines": {
     "node": "22.x"
   },
-    "overrides": {
+  "overrides": {
     "zod": "$zod"
   }
 }

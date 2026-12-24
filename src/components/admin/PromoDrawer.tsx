@@ -4,9 +4,10 @@
 import { useDrawerA11y } from "@/hooks/useDrawerA11y";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import CloudinaryWidget from "./CloudinaryWidget";
+import ImagenCampo from "./editor/ImagenCampo";
+import { useImagenesLocales } from "./editor/useImagenesLocales";
 import { upsertPromocion, deletePromocion } from "@/actions/promociones";
 import { promocionSchema } from "@/lib/validations/promociones";
 import Button from "../ui/Button";
@@ -36,12 +37,16 @@ export default function PromoDrawer({ isOpen, onClose, promoToEdit }: Props) {
   });
 
   const tipo = watch("tipo");
-  const logoUrl = watch("logo_url");
-  const imagenUrl = watch("imagen_url");
-  const drawerRef = useDrawerA11y(isOpen, onClose);
+  const logoUrl = watch("logo_url") ?? "";
+  const imagenUrl = watch("imagen_url") ?? "";
+
+  // Logo / imagen elegidos quedan locales (blob:) y se suben recién al guardar.
+  const { elegir, subirSiEsLocal, liberar } = useImagenesLocales("beatmemo/promos");
+  const cerrar = useCallback(() => { liberar(); onClose(); }, [liberar, onClose]);
+  const drawerRef = useDrawerA11y(isOpen, cerrar);
 
   useEffect(() => {
-
+    if (!isOpen) return;
     if (promoToEdit) {
       const diasArr: number[] = Array.isArray(promoToEdit.dias_semana) ? promoToEdit.dias_semana : [];
       setDias(diasArr);
@@ -64,16 +69,11 @@ export default function PromoDrawer({ isOpen, onClose, promoToEdit }: Props) {
         activo: true, prioridad: 0,
       });
     }
-  }, [promoToEdit,isOpen ,reset]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    if (tipo === "banco") {
-      setValue("imagen_url", "");
-    } else {
-      setValue("logo_url", "");
-    }
-  }, [tipo, isOpen, setValue]);
+  }, [promoToEdit, isOpen, reset]);
+  // Antes un efecto vaciaba el asset del otro tipo al cambiar "tipo". Corría
+  // también al ABRIR, con el tipo del render anterior: podía borrar el logo de
+  // una promo de banco recién cargada. Ahora el descarte se hace al guardar
+  // (ver onSubmit), y cambiar de tipo ida y vuelta no pierde nada.
   // Sincroniza el estado visual de días → el campo del form (CSV).
   const toggleDia = (n: number) => {
     const next = dias.includes(n) ? dias.filter((d) => d !== n) : [...dias, n].sort();
@@ -85,6 +85,16 @@ export default function PromoDrawer({ isOpen, onClose, promoToEdit }: Props) {
 
   const onSubmit = async (data: any) => {
     try {
+      // Cada tipo usa UN asset: banco → logo; el resto → imagen de fondo.
+      const esBanco = data.tipo === "banco";
+      try {
+        data.logo_url = esBanco ? await subirSiEsLocal(data.logo_url ?? "") : "";
+        data.imagen_url = esBanco ? "" : await subirSiEsLocal(data.imagen_url ?? "");
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Falló la subida de la imagen.");
+        return;
+      }
+
       const formData = new FormData();
       Object.entries(data).forEach(([key, value]) => {
         if (value !== undefined) formData.append(key, value === null ? "" : String(value));
@@ -93,7 +103,7 @@ export default function PromoDrawer({ isOpen, onClose, promoToEdit }: Props) {
       const res = await upsertPromocion(formData, isEditing ? promoToEdit.id : undefined);
       if (res.success) {
         toast.success(isEditing ? "Promoción actualizada" : "Promoción creada");
-        onClose();
+        cerrar();
       } else {
         if (res.fieldErrors) {
           Object.entries(res.fieldErrors).forEach(([campo, msgs]) => {
@@ -115,12 +125,12 @@ export default function PromoDrawer({ isOpen, onClose, promoToEdit }: Props) {
     setConfirmOpen(true);
   };
 
-    const confirmDelete = async () => {
+  const confirmDelete = async () => {
     if (!promoToEdit?.id) return;
     setIsDeleting(true);
     try {
       const res = await deletePromocion(promoToEdit.id);
-      if (res.success) { toast.success("Promoción eliminada"); setConfirmOpen(false); onClose(); }
+      if (res.success) { toast.success("Promoción eliminada"); setConfirmOpen(false); cerrar(); }
       else { toast.error(res.error || "No se pudo eliminar"); }
     } catch (e) {
       console.error("[PromoDrawer] delete falló:", e);
@@ -131,14 +141,14 @@ export default function PromoDrawer({ isOpen, onClose, promoToEdit }: Props) {
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/60 z-40" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/60 z-40" onClick={cerrar} />
       <div ref={drawerRef} className="fixed inset-y-0 right-0 w-full max-w-lg bg-neutral-900 z-50 flex flex-col shadow-2xl">
         <div className="p-4 md:p-6 border-b border-neutral-800">
           <h2 className="text-xl font-bold text-white">{isEditing ? "Editar promoción" : "Nueva promoción"}</h2>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 md:p-6">
-          <form id="promo-form" onSubmit={handleSubmit(onSubmit, (errs) => console.log("VALIDATION FAIL:", errs))}>
+          <form id="promo-form" onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {/* TIPO */}
             <div>
               <label className="block text-sm text-neutral-400 mb-1">Tipo de promoción *</label>
@@ -177,43 +187,32 @@ export default function PromoDrawer({ isOpen, onClose, promoToEdit }: Props) {
 
             {/* ASSET VISUAL — depende del tipo */}
             {tipo === "banco" ? (
-              <div>
-                <label className="block text-sm text-neutral-400 mb-1">
-                  Logo del banco/entidad <span className="text-neutral-600">(se recomienda PNG con fondo transparente)</span>
-                </label>
-                {logoUrl ? (
-                  <div className="flex items-center gap-3 p-2 bg-neutral-950 border border-neutral-800 rounded">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={logoUrl} alt="" className="h-8 w-20 object-contain" />
-                    <span className="text-green-500 text-xs flex-1">✓ Logo cargado</span>
-                    <button type="button" onClick={() => setValue("logo_url", "", { shouldValidate: true })}
-                      className="text-red-500 hover:text-red-400 text-xs font-semibold px-2 py-1">
-                      Quitar
-                    </button>
-                  </div>
-                ) : (
-                  <CloudinaryWidget folder="beatmemo/promos" label="Subir logo" onSuccess={(url) => setValue("logo_url", url, { shouldValidate: true })} />
-                )}
-              </div>
+              <ImagenCampo
+                key="logo"
+                etiqueta={<>Logo del banco/entidad <span className="text-neutral-600">(se recomienda PNG con fondo transparente)</span></>}
+                valor={logoUrl}
+                ajuste="contain"
+                accion="guardar"
+                error={errors.logo_url?.message as string | undefined}
+                onElegir={(file) => {
+                  const url = elegir(file);
+                  if (url) setValue("logo_url", url, { shouldValidate: true, shouldDirty: true });
+                }}
+                onQuitar={() => setValue("logo_url", "", { shouldValidate: true, shouldDirty: true })}
+              />
             ) : (
-              <div>
-                <label className="block text-sm text-neutral-400 mb-1">
-                  Imagen de fondo <span className="text-neutral-600">(1200×630 · la card usa esta foto)</span>
-                </label>
-                {imagenUrl ? (
-                  <div className="flex items-center gap-3 p-2 bg-neutral-950 border border-neutral-800 rounded">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imagenUrl} alt="" className="h-10 w-16 object-cover rounded" />
-                    <span className="text-green-500 text-xs flex-1">✓ Imagen cargada</span>
-                    <button type="button" onClick={() => setValue("imagen_url", "", { shouldValidate: true })}
-                      className="text-red-500 hover:text-red-400 text-xs font-semibold px-2 py-1">
-                      Quitar
-                    </button>
-                  </div>
-                ) : (
-                  <CloudinaryWidget folder="beatmemo/promos" label="Subir imagen" onSuccess={(url) => setValue("imagen_url", url, { shouldValidate: true })} />
-                )}
-              </div>
+              <ImagenCampo
+                key="imagen"
+                etiqueta={<>Imagen de fondo <span className="text-neutral-600">(1200×630 · la card usa esta foto)</span></>}
+                valor={imagenUrl}
+                accion="guardar"
+                error={errors.imagen_url?.message as string | undefined}
+                onElegir={(file) => {
+                  const url = elegir(file);
+                  if (url) setValue("imagen_url", url, { shouldValidate: true, shouldDirty: true });
+                }}
+                onQuitar={() => setValue("imagen_url", "", { shouldValidate: true, shouldDirty: true })}
+              />
             )}
 
             {/* DÍAS DE LA SEMANA */}
@@ -278,7 +277,8 @@ export default function PromoDrawer({ isOpen, onClose, promoToEdit }: Props) {
                 {isDeleting ? "Borrando…" : "Eliminar"}
               </Button>
             )}
-            <Button type="submit" form="pub-form" disabled={isSubmitting || isDeleting} fullWidth className="flex-1">
+            {/* Antes apuntaba a "pub-form" (copiado de PubDrawer): el botón no enviaba nada. */}
+            <Button type="submit" form="promo-form" disabled={isSubmitting || isDeleting} fullWidth className="flex-1">
               {isSubmitting ? "Guardando…" : (isEditing ? "Actualizar" : "Guardar")}
             </Button>
           </div>

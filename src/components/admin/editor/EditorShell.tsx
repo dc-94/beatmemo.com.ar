@@ -15,6 +15,8 @@ import { entrada, type ContenidoClave } from "@/lib/contenido-registro";
 interface Props {
   clave: ContenidoClave;
   draft: HeroDraft | PageHeroDraft;
+  /** Ver PreviewFrame: un valor nuevo recarga el espejo. */
+  recarga?: unknown;
   sucio: boolean;
   guardando: boolean;
   onDescartar: () => void;
@@ -23,7 +25,7 @@ interface Props {
   children: ReactNode;
 }
 
-export default function EditorShell({ clave, draft, sucio, guardando, onDescartar, onPublicar, children }: Props) {
+export default function EditorShell({ clave, draft, recarga, sucio, guardando, onDescartar, onPublicar, children }: Props) {
   useRegistrarEditor({ sucio, nombre: entrada(clave).nombre, publicar: onPublicar });
 
   // Mientras publica, los campos se bloquean: lo que se tipee durante la
@@ -72,7 +74,7 @@ export default function EditorShell({ clave, draft, sucio, guardando, onDescarta
       </div>
 
       <div className="hidden lg:block lg:sticky lg:top-6">
-        <PreviewFrame clave={clave} draft={draft} />
+        <PreviewFrame clave={clave} draft={draft} recarga={recarga} />
       </div>
       <p className="lg:hidden flex items-center gap-2 text-xs text-neutral-500">
         <Monitor size={14} aria-hidden="true" /> La vista previa en vivo se ve desde una computadora.

@@ -9,15 +9,19 @@ import MuseoHero from "@/components/heroes/MuseoHero";
 import PubHero from "@/components/heroes/PubHero";
 import PubUI from "@/components/home/PubUI";
 import MuseoEspacioSection from "@/components/home/MuseoEspacioSection";
+import PubSeccionPreview from "./PubSeccionPreview";
 import type { SiteContent } from "@/lib/site-content";
 import type { HeroContenido } from "@/components/heroes/types";
+import type { PubSeccionDatos } from "@/lib/preview/pub-seccion";
 import {
   PREVIEW_CHANNEL,
+  isPubSeccionClave,
   parentMessageSchema,
   type HeroDraft,
   type PageHeroClave,
   type PageHeroDraft,
   type PreviewMessage,
+  type PubSeccionClave,
 } from "@/lib/preview/protocol";
 
 type HeroProps = ComponentProps<typeof HeroSectionView>;
@@ -28,7 +32,11 @@ export type PreviewHostProps =
   | { clave: "home_hero"; initial: HeroProps }
   | { clave: PageHeroClave; initial: HeroContenido | null }
   | { clave: "home_pub"; initial: PubHomeProps }
-  | { clave: "home_museo"; initial: MuseoHomeProps | null };
+  | { clave: "home_museo"; initial: MuseoHomeProps | null }
+  | { clave: PubSeccionClave; initial: PubSeccionDatos };
+
+type PubSeccionProps = Extract<PreviewHostProps, { clave: PubSeccionClave }>;
+const esPubSeccion = (p: PreviewHostProps): p is PubSeccionProps => isPubSeccionClave(p.clave);
 
 // Mismas reglas que HeroSection (server) para que el espejo no "mienta".
 function mergeHero(base: HeroProps, d: HeroDraft | null): HeroProps {
@@ -103,6 +111,11 @@ export default function PreviewHost(props: PreviewHostProps) {
     ) : (
       <p className="p-10 text-center text-sm text-neutral-500">Este bloque no se muestra en el home porque no hay fotos marcadas para el home.</p>
     );
+  } else if (esPubSeccion(props)) {
+    // El borrador pisa SOLO la sección que se edita; la vecina (ej. variedades) queda publicada.
+    const { clave: c, initial } = props;
+    const contenidos = { ...initial.contenidos, [c]: mergeContenido(initial.contenidos[c] ?? null, c, draft as PageHeroDraft | null) };
+    contenido = <PubSeccionPreview clave={c} datos={{ ...initial, contenidos }} />;
   } else {
     const Hero = PAGE_HEROES[props.clave];
     contenido = <Hero c={mergePagina(props.initial, draft as PageHeroDraft | null)} />;

@@ -255,7 +255,12 @@ function Contenido({ secciones, grupoInicial, seccionInicial, vistaInicial, rela
                   {meta.editor === "hero" ? (
                     <HeroEditor seccion={seccion} />
                   ) : (
-                    <BloqueEditor clave={activa} seccion={seccion} />
+                    <BloqueEditor
+                      clave={activa}
+                      seccion={seccion}
+                      // Platos/fotos/whiskies nuevos llegan como otro objeto: el espejo se recarga.
+                      recarga={relacionado?.clave === activa ? relacionado : null}
+                    />
                   )}
                 </div>
                 {meta.relacionado && (

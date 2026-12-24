@@ -1,6 +1,7 @@
 "use client";
 // src/components/admin/editor/useImagenesLocales.ts
-// Fase 4: la imagen elegida queda LOCAL (blob:) hasta "Publicar".
+// La imagen elegida queda LOCAL (blob:) hasta "Publicar" / "Guardar".
+// Lo usan el editor visual (Fase 4) y los drawers del admin (Fase 6).
 //  - Elegir → URL blob: al instante (se ve en el formulario y en el espejo).
 //  - Publicar → se sube cada blob a Cloudinary y se guarda la URL final.
 //  - Descartar / salir → se liberan los blobs; en Cloudinary no queda nada huérfano.
@@ -50,6 +51,12 @@ export function useImagenesLocales(folder: CarpetaCloudinary) {
     [folder]
   );
 
+  /** Atajo para formularios de una sola imagen (drawers): blob → URL final; lo demás pasa igual. */
+  const subirSiEsLocal = useCallback(
+    async (url: string): Promise<string> => (await subirPendientes([url])).get(url) ?? url,
+    [subirPendientes]
+  );
+
   /** Libera los blobs que ya no se usan (tras publicar o descartar). */
   const liberar = useCallback((enUso: string[] = []) => {
     const vivos = new Set(enUso);
@@ -60,5 +67,5 @@ export function useImagenesLocales(folder: CarpetaCloudinary) {
     });
   }, []);
 
-  return { elegir, subirPendientes, liberar };
+  return { elegir, subirPendientes, subirSiEsLocal, liberar };
 }

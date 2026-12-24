@@ -5,11 +5,12 @@ import { revalidatePath } from "next/cache";
 import { logAdminAction } from "@/lib/admin-logger";
 import { z } from "zod";
 import { guardAction, type ActionResponse } from "@/lib/guard";
+import { imagenUrlSchema } from "@/lib/validations/imagen";
 
 const trackSchema = z.object({
   titulo: z.string().min(1, "El título es obligatorio"),
   descripcion: z.string().default(""),
-  imagen_url: z.string().url("Falta la imagen").or(z.literal("")).default(""),
+  imagen_url: imagenUrlSchema.default(""),
   audio_url: z.string().url("Falta subir el audio"),
   orden: z.coerce.number().int().default(0),
   activo: z.boolean().default(true),

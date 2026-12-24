@@ -1,5 +1,6 @@
 // src/lib/validations/pub.ts
 import { z } from "zod";
+import { imagenObligatoriaSchema } from "./imagen";
 
 // Secciones de /pub donde puede aparecer un ítem. Coinciden con el CHECK de la DB.
 export const FACETAS = ["cafe", "ejecutivo", "cocina", "variedad", "barra_autor"] as const;
@@ -21,7 +22,7 @@ export const pubItemSchema = z.object({
 
   descripcion: z.string().optional(),
 
-  url_imagen: z.string().url({ message: "La URL de la imagen no es válida" }),
+  url_imagen: imagenObligatoriaSchema,
 
   // Atributos booleanos (multi-selección). Default false para que nunca lleguen undefined.
   es_vegetariano: z.boolean().default(false),

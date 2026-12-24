@@ -2,11 +2,12 @@
 "use client";
 
 import { useDrawerA11y } from "@/hooks/useDrawerA11y";
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { UploadCloud, FileCheck } from "lucide-react";
-import CloudinaryWidget from "./CloudinaryWidget";
+import ImagenCampo from "./editor/ImagenCampo";
+import { useImagenesLocales } from "./editor/useImagenesLocales";
 import { upsertAudioguiaTrack, deleteAudioguiaTrack } from "@/actions/audioguia";
 import { createClient } from "@/lib/supabase/client";
 import Button from "@/components/ui/Button";
@@ -21,7 +22,11 @@ interface Props {
 
 export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrden }: Props) {
   const isEditing = !!trackToEdit;
-  const drawerRef = useDrawerA11y(isOpen, onClose);
+  // La imagen elegida queda local (blob:) y se sube a Cloudinary recién al guardar.
+  // (El audio sigue subiendo al elegirlo: necesita la duración y pesa más.)
+  const { elegir, subirSiEsLocal, liberar } = useImagenesLocales("beatmemo/audioguia");
+  const cerrar = useCallback(() => { liberar(); onClose(); }, [liberar, onClose]);
+  const drawerRef = useDrawerA11y(isOpen, cerrar);
   const router = useRouter();
 
   const [titulo, setTitulo] = useState("");
@@ -35,7 +40,6 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [audioNombre, setAudioNombre] = useState("");
-  const [imagenNombre, setImagenNombre] = useState("");
   const [duracion, setDuracion] = useState<number | null>(null);
   // Reset al abrir (patrón uniforme: isOpen en deps + todos los campos).
   useEffect(() => {
@@ -45,7 +49,6 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
     setImagenUrl(trackToEdit?.imagen_url ?? "");
     setAudioUrl(trackToEdit?.audio_url ?? "");
     setAudioNombre(trackToEdit?.audio_url ? decodeURIComponent(trackToEdit.audio_url.split("/").pop()?.split("?")[0] ?? "") : "");
-    setImagenNombre(trackToEdit?.imagen_url ? decodeURIComponent(trackToEdit.imagen_url.split("/").pop()?.split("?")[0] ?? "") : "");
     setActivo(trackToEdit?.activo ?? true);
     setDuracion(trackToEdit?.duracion_seg ?? null);
     setUploading(false); setSaving(false); setDeleting(false);
@@ -115,17 +118,25 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
     if (!audioUrl) { toast.error("Subí el audio antes de guardar."); return; }
     setSaving(true);
     try {
+      let imagenFinal: string;
+      try {
+        imagenFinal = await subirSiEsLocal(imagenUrl);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Falló la subida de la imagen.");
+        return;
+      }
+
       const fd = new FormData();
       fd.append("titulo", titulo);
       fd.append("descripcion", descripcion);
-      fd.append("imagen_url", imagenUrl);
+      fd.append("imagen_url", imagenFinal);
       fd.append("audio_url", audioUrl);
       fd.append("orden", String(trackToEdit?.orden ?? nextOrden));
       fd.append("activo", String(activo));
       fd.append("duracion_seg", duracion == null ? "" : String(duracion));
 
       const res = await upsertAudioguiaTrack(fd, isEditing ? trackToEdit.id : undefined);
-      if (res.success) { toast.success(isEditing ? "Pista actualizada" : "Pista creada"); router.refresh(); onClose(); }
+      if (res.success) { toast.success(isEditing ? "Pista actualizada" : "Pista creada"); router.refresh(); cerrar(); }
       else toast.error(res.error || "Revisá los campos");
     } catch (err) {
       console.error("[AudioguiaDrawer save]", err);
@@ -138,7 +149,7 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
     setDeleting(true);
     try {
       const res = await deleteAudioguiaTrack(trackToEdit.id);
-      if (res.success) { toast.success("Pista eliminada"); setConfirmOpen(false); router.refresh(); onClose(); }
+      if (res.success) { toast.success("Pista eliminada"); setConfirmOpen(false); router.refresh(); cerrar(); }
       else toast.error(res.error || "No se pudo eliminar");
     } catch (e) {
       console.error("[AudioguiaDrawer delete]", e);
@@ -151,7 +162,7 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/60 z-40" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/60 z-40" onClick={cerrar} />
       <div ref={drawerRef} className="fixed inset-y-0 right-0 w-full max-w-lg bg-neutral-900 z-[60] flex flex-col shadow-2xl">
         <div className="p-4 md:p-6 border-b border-neutral-800">
           <h2 className="text-xl font-bold text-white">{isEditing ? "Editar pista" : "Nueva pista"}</h2>
@@ -195,20 +206,17 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
             )}
           </div>
 
-          {/* IMAGEN (Cloudinary) */}
-          <div>
-            <label className="block text-sm text-neutral-400 mb-2">Imagen</label>
-            {imagenUrl ? (
-              <div className="flex items-center gap-3 p-2 bg-neutral-950 border border-neutral-800 rounded">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={imagenUrl} alt="" className="h-14 w-20 object-cover rounded" />
-                <span className="text-green-500 text-xs flex-1">✓ Cargada</span>
-                <button type="button" onClick={() => setImagenUrl("")} className="text-red-500 text-xs font-semibold px-2 py-1">Quitar</button>
-              </div>
-            ) : (
-              <CloudinaryWidget folder="beatmemo/audioguia" label="Subir imagen" onSuccess={(url) => setImagenUrl(url)} />
-            )}
-          </div>
+          {/* IMAGEN: local hasta guardar */}
+          <ImagenCampo
+            etiqueta="Imagen"
+            valor={imagenUrl}
+            accion="guardar"
+            onElegir={(file) => {
+              const url = elegir(file);
+              if (url) setImagenUrl(url);
+            }}
+            onQuitar={() => setImagenUrl("")}
+          />
 
           {/* ACTIVO */}
           <label className="flex items-center gap-2 cursor-pointer text-white text-sm p-4 bg-neutral-950 border border-neutral-800 rounded">
@@ -224,7 +232,7 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
               {deleting ? "Borrando…" : "Eliminar"}
             </Button>
           )}
-          <Button variant="ghost" type="button" onClick={onClose} disabled={saving || deleting} className="w-full md:w-auto border border-neutral-700">
+          <Button variant="ghost" type="button" onClick={cerrar} disabled={saving || deleting} className="w-full md:w-auto border border-neutral-700">
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={busy} fullWidth className="flex-1">

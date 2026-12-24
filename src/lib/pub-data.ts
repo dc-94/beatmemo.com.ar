@@ -1,6 +1,7 @@
 // src/lib/pub-data.ts
 // Todo lo que /pub necesita leer, en un lugar. publicClient → no rompe ISR.
 import { publicClient } from "@/lib/supabase/public";
+import type { Faceta } from "@/lib/validations/pub";
 
 export interface PubItem {
   id: string;
@@ -34,13 +35,16 @@ export interface EspacioFoto {
 }
 
 // Trae los items de /pub agrupados por faceta. Una sola query, agrupada en JS.
-export async function getPubFacetas(): Promise<Record<string, PubItem[]>> {
-  const { data } = await publicClient
+// `soloFacetas` filtra EN LA BASE (el espejo del editor pide solo su sección).
+export async function getPubFacetas(soloFacetas?: readonly Faceta[]): Promise<Record<string, PubItem[]>> {
+  let query = publicClient
     .from("pub")
     .select("id, nombre, descripcion, url_imagen, categoria, faceta, ingredientes, es_vegetariano, es_vegano, es_sin_tacc, es_nuevo, es_recomendado")
     .eq("is_deleted", false)
     .eq("disponible", true)
-    .not("faceta", "is", null)
+    .not("faceta", "is", null);
+  if (soloFacetas) query = query.in("faceta", [...soloFacetas]);
+  const { data } = await query
     .order("orden", { ascending: true })
     .order("id", { ascending: true });
 

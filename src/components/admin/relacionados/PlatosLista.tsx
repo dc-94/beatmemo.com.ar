@@ -1,7 +1,6 @@
 "use client";
 // src/components/admin/relacionados/PlatosLista.tsx
-// Platos/tragos de una sección del Pub, editables desde Contenido. Reemplaza a
-// GastronomiaFacetasClient y DestacadosClient (eran casi la misma vista).
+// Platos/tragos de una sección del Pub, editables desde Contenido.
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { EyeOff, Plus, Star } from "lucide-react";

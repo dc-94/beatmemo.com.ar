@@ -10,6 +10,7 @@
 import { z } from "zod";
 import type { ContenidoClave } from "@/lib/contenido-registro";
 import { esImagenGuardable, esRutaInterna } from "@/lib/validations/imagen";
+import { listaSchema } from "@/lib/validations/hh-lista";
 
 export const PREVIEW_CHANNEL = "bm-preview" as const;
 
@@ -21,8 +22,19 @@ export type PageHeroClave = (typeof PAGE_HERO_CLAVES)[number];
 export const HOME_BLOCK_CLAVES = ["home_pub", "home_museo"] as const satisfies readonly ContenidoClave[];
 export type HomeBlockClave = (typeof HOME_BLOCK_CLAVES)[number];
 
-/** Todo lo que se edita con el mismo formulario de site_content. */
-export const BLOQUE_CLAVES = [...PAGE_HERO_CLAVES, ...HOME_BLOCK_CLAVES] as const;
+/** Secciones de /pub (textos + platos/fotos/whiskies publicados). */
+export const PUB_SECCION_CLAVES = [
+  "pub_espacio", "pub_cafe", "pub_ejecutivo", "pub_cocina", "pub_variedades",
+  "pub_sello_1", "pub_sello_2", "pub_hh", "pub_barra", "pub_whisky",
+] as const satisfies readonly ContenidoClave[];
+export type PubSeccionClave = (typeof PUB_SECCION_CLAVES)[number];
+
+export function isPubSeccionClave(v: string): v is PubSeccionClave {
+  return (PUB_SECCION_CLAVES as readonly string[]).includes(v);
+}
+
+/** Todo lo que se edita con el mismo formulario de site_content (BloqueEditor). */
+export const BLOQUE_CLAVES = [...PAGE_HERO_CLAVES, ...HOME_BLOCK_CLAVES, ...PUB_SECCION_CLAVES] as const;
 export type BloqueClave = (typeof BLOQUE_CLAVES)[number];
 
 export function isBloqueClave(v: string): v is BloqueClave {
@@ -80,6 +92,7 @@ function pageHeroDraftSchema(origin: string) {
       cta_mostrar: z.boolean(),
       cta_texto: texto(40),
       cta_link: ctaLink,
+      lista: listaSchema, // chips del Happy hour: mismas reglas que al guardar
     })
     .partial()
     .strict();

@@ -1,5 +1,6 @@
 // src/lib/validations/promociones.ts
 import { z } from "zod";
+import { imagenUrlSchema } from "./imagen";
 
 const diasSchema = z
   .union([z.string(), z.array(z.union([z.string(), z.number()])), z.undefined(), z.null()])
@@ -18,9 +19,8 @@ const fechaOpcional = z
     message: "Fecha inválida (formato AAAA-MM-DD)",
   });
 
-// z.url() ahora es top-level en v4, no z.string().url(). Envuelto en union
-// con "" para permitir campo vacío.
-const urlOpcional = z.union([z.url("URL inválida"), z.literal("")]).default("");
+// Imagen opcional: "" o subida desde el panel (nuestra cuenta de Cloudinary).
+const urlOpcional = imagenUrlSchema.default("");
 
 export const promocionSchema = z
   .object({

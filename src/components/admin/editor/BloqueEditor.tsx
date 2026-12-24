@@ -46,15 +46,22 @@ const inputCls =
   "w-full bg-neutral-900 border border-neutral-800 text-white p-2.5 rounded text-sm focus:border-brand-red outline-none";
 const labelCls = "block text-sm text-neutral-400 mb-1";
 
-export default function BloqueEditor({ clave, seccion }: { clave: ContenidoClave; seccion: SiteContent }) {
+interface Props {
+  clave: ContenidoClave;
+  seccion: SiteContent;
+  /** Cambia cuando cambian los datos relacionados publicados: recarga el espejo. */
+  recarga?: unknown;
+}
+
+export default function BloqueEditor({ clave, seccion, recarga }: Props) {
   const router = useRouter();
   const { campos } = entrada(clave);
   const imagenes = useImagenesLocales("beatmemo/hero");
   const [publicado, setPublicado] = useState<Estado>(() => desdeSeccion(seccion));
   const [b, setB] = useState<Estado>(publicado);
   const [guardando, setGuardando] = useState(false);
-  // La lista (Happy hour) va aparte del borrador: el espejo valida el borrador
-  // con un schema estricto y la lista no es parte de él.
+  // La lista (Happy hour) se guarda con su propia action (updateLista); al
+  // espejo viaja junto al borrador (ver `draft` abajo).
   const conLista = campos.includes("lista");
   const [listaPublicada, setListaPublicada] = useState<string[]>(() => seccion.lista ?? []);
   const [lista, setLista] = useState<string[]>(listaPublicada);
@@ -64,6 +71,10 @@ export default function BloqueEditor({ clave, seccion }: { clave: ContenidoClave
     () => JSON.stringify(b) !== JSON.stringify(publicado) || JSON.stringify(lista) !== JSON.stringify(listaPublicada),
     [b, publicado, lista, listaPublicada]
   );
+  // Lo que ve el espejo: textos + foto + lista (solo el Happy hour la muestra;
+  // en el resto viaja vacía y ningún componente la lee).
+  const draft = useMemo(() => ({ ...b, lista }), [b, lista]);
+
   const agregarItem = () => {
     const v = nuevoItem.trim();
     if (!v) return;
@@ -234,7 +245,7 @@ export default function BloqueEditor({ clave, seccion }: { clave: ContenidoClave
   };
 
   return (
-    <EditorShell clave={clave} draft={b} sucio={sucio} guardando={guardando} onDescartar={descartar} onPublicar={publicar}>
+    <EditorShell clave={clave} draft={draft} recarga={recarga} sucio={sucio} guardando={guardando} onDescartar={descartar} onPublicar={publicar}>
       {campos.map((c) => <Fragment key={c}>{bloques[c]}</Fragment>)}
     </EditorShell>
   );

@@ -7,10 +7,15 @@
 // que nunca sale de ahí). La firma exige sesión de admin (/api/cloudinary-sign).
 import { esImagenGuardable } from "@/lib/validations/imagen";
 
-export type CarpetaCloudinary = "beatmemo/hero" | "beatmemo/pub" | "beatmemo/espacio";
+// Fuente única de carpetas: la usan el navegador (tipo) y /api/cloudinary-sign (allowlist).
+export const CARPETAS_CLOUDINARY = [
+  "beatmemo/hero", "beatmemo/pub", "beatmemo/espacio", "beatmemo/shows",
+  "beatmemo/whisky", "beatmemo/promos", "beatmemo/audioguia",
+] as const;
+export type CarpetaCloudinary = (typeof CARPETAS_CLOUDINARY)[number];
 
 export const IMAGEN_TIPOS = ["image/jpeg", "image/png", "image/webp", "image/avif"] as const;
-export const IMAGEN_MAX_BYTES = 10 * 1024 * 1024; // mismo tope que tenía el widget
+export const IMAGEN_MAX_BYTES = 10 * 1024 * 1024;
 
 /** Validación previa en el navegador (UX). Cloudinary vuelve a validar el archivo. */
 export function problemaConImagen(file: File): string | null {
@@ -27,13 +32,12 @@ export async function subirImagen(file: File, folder: CarpetaCloudinary): Promis
   const problema = problemaConImagen(file);
   if (problema) throw new Error(problema);
 
-  // 1) Firma: solo lo que mandamos se firma; el server valida la carpeta.
+  // 1) Firma: el server firma SOLO { folder, timestamp } y valida ambos.
   const timestamp = Math.round(Date.now() / 1000);
-  const paramsToSign = { folder, timestamp };
   const firma = await fetch("/api/cloudinary-sign", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ paramsToSign }),
+    body: JSON.stringify({ folder, timestamp }),
   });
   if (!firma.ok) throw new Error(firma.status === 401 ? "Tu sesión expiró. Volvé a entrar." : "No se pudo autorizar la subida.");
   const { signature } = (await firma.json()) as { signature?: unknown };

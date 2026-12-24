@@ -23,7 +23,18 @@ type Device = keyof typeof DEVICES;
 
 type Draft = HeroDraft | PageHeroDraft;
 
-export default function PreviewFrame({ clave, draft }: { clave: PreviewClave; draft: Draft }) {
+interface Props {
+  clave: PreviewClave;
+  draft: Draft;
+  /**
+   * Datos publicados que el espejo lee del server (platos, fotos, whiskies).
+   * Cuando llega otro valor (se guardó algo en un drawer), el iframe se recarga
+   * y el handshake "ready" le vuelve a mandar el borrador: no se pierde nada.
+   */
+  recarga?: unknown;
+}
+
+export default function PreviewFrame({ clave, draft, recarga }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const draftRef = useRef(draft);
@@ -61,6 +72,15 @@ export default function PreviewFrame({ clave, draft }: { clave: PreviewClave; dr
     if (ready) enviar(draft);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft, ready]);
+
+  // Recarga del espejo cuando cambian los datos publicados (no en el primer render).
+  const recargaRef = useRef(recarga);
+  useEffect(() => {
+    if (recargaRef.current === recarga) return;
+    recargaRef.current = recarga;
+    setReady(false);
+    iframeRef.current?.contentWindow?.location.reload();
+  }, [recarga]);
 
   // Ancho real de la columna → escala del iframe.
   useEffect(() => {

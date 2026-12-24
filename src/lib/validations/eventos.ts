@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imagenObligatoriaSchema } from "./imagen";
 
 export const eventSchema = z.object({
 titulo: z.string().trim().default(""),   // ya no min(1) directo
@@ -22,7 +23,7 @@ titulo: z.string().trim().default(""),   // ya no min(1) directo
     z.coerce.number().min(0, "El precio no puede ser negativo").nullable()
   ),
 
-  url_imagen: z.string().url({ message: "La URL de la imagen no es válida" }),
+  url_imagen: imagenObligatoriaSchema,
 }).superRefine((data, ctx) => {
   // Un SHOW necesita título propio. Un cultural se identifica por su ciclo.
   if (data.tipo === "SHOW" && !data.titulo) {

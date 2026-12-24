@@ -4,9 +4,10 @@
 import { useDrawerA11y } from "@/hooks/useDrawerA11y";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState , useEffect} from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import CloudinaryWidget from "./CloudinaryWidget";
+import ImagenCampo from "./editor/ImagenCampo";
+import { useImagenesLocales } from "./editor/useImagenesLocales";
 import { upsertEspacio, deleteEspacio } from "@/actions/espacio";
 import { espacioSchema } from "@/lib/validations/espacio";
 import ConfirmDialog from "../ui/ConfirmDialog";
@@ -25,7 +26,11 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: 
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const drawerRef = useDrawerA11y(isOpen, onClose);
+  // La foto elegida queda local (blob:) y se sube a Cloudinary recién al guardar.
+  const { elegir, subirSiEsLocal, liberar } = useImagenesLocales("beatmemo/espacio");
+  const cerrar = useCallback(() => { liberar(); onClose(); }, [liberar, onClose]);
+
+  const drawerRef = useDrawerA11y(isOpen, cerrar);
   const { register, handleSubmit, setValue, watch, reset, setError, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(espacioSchema),
     defaultValues: {
@@ -39,7 +44,7 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: 
     },
   });
 
-    useEffect(() => {
+  useEffect(() => {
     if (!isOpen) return;
     reset({
       imagen_url: fotoToEdit?.imagen_url ?? "",
@@ -52,18 +57,25 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: 
     });
   }, [fotoToEdit, isOpen, reset, inicial]);
 
-  const imagenUrl = watch("imagen_url");
+  const imagenUrl = watch("imagen_url") ?? "";
 
   if (!isOpen) return null;
 
   const onSubmit = async (data: any) => {
     try {
+      try {
+        data.imagen_url = await subirSiEsLocal(data.imagen_url);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Falló la subida de la imagen.");
+        return;
+      }
+
       const fd = new FormData();
       Object.entries(data).forEach(([k, v]) => { if (v !== undefined) fd.append(k, v === null ? "" : String(v)); });
       if (isEditing) fd.append("id", fotoToEdit.id);
 
       const res = await upsertEspacio(fd);
-      if (res.success) { toast.success(isEditing ? "Foto actualizada" : "Foto agregada"); onClose(); }
+      if (res.success) { toast.success(isEditing ? "Foto actualizada" : "Foto agregada"); cerrar(); }
       else {
         if (res.fieldErrors) {
           Object.entries(res.fieldErrors).forEach(([campo, msgs]) => {
@@ -85,7 +97,7 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: 
     setIsDeleting(true);
     try {
       const res = await deleteEspacio(fotoToEdit.id);
-      if (res.success) { toast.success("Foto eliminada"); setConfirmOpen(false); onClose(); }
+      if (res.success) { toast.success("Foto eliminada"); setConfirmOpen(false); cerrar(); }
       else { toast.error(res.error || "No se pudo eliminar"); }
     } catch (e) {
       console.error("[EspacioDrawer] delete falló:", e);
@@ -97,27 +109,23 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: 
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/60 z-40" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/60 z-40" onClick={cerrar} />
       <div className="fixed inset-y-0 right-0 w-full max-w-lg bg-neutral-900 z-50 flex flex-col shadow-2xl" ref={drawerRef}>
         <div className="p-6 border-b border-neutral-800">
           <h2 className="text-xl font-bold text-white">{isEditing ? "Editar foto" : "Nueva foto"}</h2>
         </div>
         <div className="flex-1 overflow-y-auto p-6">
           <form id="espacio-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div>
-              <label className="block text-sm text-neutral-400 mb-1">Imagen *</label>
-              {imagenUrl ? (
-                <div className="flex items-center gap-3 p-2 bg-neutral-950 border border-neutral-800 rounded">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={imagenUrl} alt="" className="h-14 w-24 object-cover rounded" />
-                  <span className="text-green-500 text-xs flex-1">✓ Cargada</span>
-                  <button type="button" onClick={() => setValue("imagen_url", "", { shouldValidate: true })} className="text-red-500 text-xs font-semibold px-2 py-1">Quitar</button>
-                </div>
-              ) : (
-                <CloudinaryWidget folder="beatmemo/espacio" label="Subir foto" onSuccess={(url) => setValue("imagen_url", url, { shouldValidate: true })} />
-              )}
-              {errors.imagen_url && <p className="text-red-500 text-xs mt-1">{errors.imagen_url.message as string}</p>}
-            </div>
+            <ImagenCampo
+              etiqueta="Imagen *"
+              valor={imagenUrl}
+              accion="guardar"
+              error={errors.imagen_url?.message as string | undefined}
+              onElegir={(file) => {
+                const url = elegir(file);
+                if (url) setValue("imagen_url", url, { shouldValidate: true, shouldDirty: true });
+              }}
+            />
             <div>
               <label className="block text-sm text-neutral-400 mb-1">Título</label>
               <input {...register("titulo")} placeholder="La barra" className={inputCls} />

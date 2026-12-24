@@ -4,9 +4,10 @@
 import { useDrawerA11y } from "@/hooks/useDrawerA11y";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import CloudinaryWidget from "./CloudinaryWidget";
+import ImagenCampo from "./editor/ImagenCampo";
+import { useImagenesLocales } from "./editor/useImagenesLocales";
 import { upsertWhisky, deleteWhisky } from "@/actions/whiskies";
 import { whiskySchema, COLECCIONES, COLECCION_LABEL } from "@/lib/validations/whiskies";
 import Button from "../ui/Button";
@@ -18,14 +19,16 @@ interface Props {
   whiskyToEdit?: any;
 }
 
-
-
-  export default function WhiskyDrawer({ isOpen, onClose, whiskyToEdit }: Props) {
+export default function WhiskyDrawer({ isOpen, onClose, whiskyToEdit }: Props) {
   const isEditing = !!whiskyToEdit;
   const [isDeleting, setIsDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-const drawerRef = useDrawerA11y(isOpen, onClose);
+  // El logo elegido queda local (blob:) y se sube a Cloudinary recién al guardar.
+  const { elegir, subirSiEsLocal, liberar } = useImagenesLocales("beatmemo/whisky");
+  const cerrar = useCallback(() => { liberar(); onClose(); }, [liberar, onClose]);
+
+  const drawerRef = useDrawerA11y(isOpen, cerrar);
   const { register, handleSubmit, setValue, watch, reset, setError, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(whiskySchema),
     // Solo constantes. El dato real entra por reset en el useEffect. Igual que
@@ -33,12 +36,13 @@ const drawerRef = useDrawerA11y(isOpen, onClose);
     defaultValues: { coleccion: "blended", tiene_hh: false, disponible: true, orden: 0 },
   });
 
-  const logoUrl = watch("logo_url");
+  const logoUrl = watch("logo_url") ?? "";
 
-    // Resetea el form según el whisky a editar. El caso "nuevo" (sin whisky)
+  // Resetea el form según el whisky a editar. El caso "nuevo" (sin whisky)
   // limpia a valores vacíos, para que no queden datos del anterior.
+  // isOpen en deps: sin él, abrir "Nuevo" dos veces seguidas no limpiaba.
   useEffect(() => {
-    if (!isOpen) return;  
+    if (!isOpen) return;
     if (whiskyToEdit) {
       reset({
         marca: whiskyToEdit.marca ?? "",
@@ -55,12 +59,19 @@ const drawerRef = useDrawerA11y(isOpen, onClose);
         logo_url: "", tiene_hh: false, disponible: true, orden: 0,
       });
     }
-  }, [whiskyToEdit, reset]);
+  }, [whiskyToEdit, isOpen, reset]);
 
   if (!isOpen) return null;
 
   const onSubmit = async (data: any) => {
     try {
+      try {
+        data.logo_url = await subirSiEsLocal(data.logo_url ?? "");
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Falló la subida del logo.");
+        return;
+      }
+
       const formData = new FormData();
       Object.entries(data).forEach(([key, value]) => {
         if (value === undefined) return;
@@ -71,7 +82,7 @@ const drawerRef = useDrawerA11y(isOpen, onClose);
       const res = await upsertWhisky(formData);
       if (res.success) {
         toast.success(isEditing ? "Whisky actualizado" : "Whisky creado");
-        onClose();
+        cerrar();
       } else {
         if (res.fieldErrors) {
           Object.entries(res.fieldErrors).forEach(([campo, msgs]) => {
@@ -97,7 +108,7 @@ const drawerRef = useDrawerA11y(isOpen, onClose);
     setIsDeleting(true);
     try {
       const res = await deleteWhisky(whiskyToEdit.id);
-      if (res.success) { toast.success("Whisky eliminado"); setConfirmOpen(false); onClose(); }
+      if (res.success) { toast.success("Whisky eliminado"); setConfirmOpen(false); cerrar(); }
       else { toast.error(res.error || "No se pudo eliminar"); }
     } catch (e) {
       console.error("[WhiskyDrawer] delete falló:", e);
@@ -109,8 +120,8 @@ const drawerRef = useDrawerA11y(isOpen, onClose);
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/60 z-40" onClick={onClose} />
-      <div ref={drawerRef}   className="fixed inset-y-0 right-0 w-full max-w-lg bg-neutral-900 z-50 flex flex-col shadow-2xl">
+      <div className="fixed inset-0 bg-black/60 z-40" onClick={cerrar} />
+      <div ref={drawerRef} className="fixed inset-y-0 right-0 w-full max-w-lg bg-neutral-900 z-50 flex flex-col shadow-2xl">
         <div className="p-4 md:p-6 border-b border-neutral-800">
           <h2 className="text-xl font-bold text-white">{isEditing ? "Editar whisky" : "Nuevo whisky"}</h2>
         </div>
@@ -144,25 +155,18 @@ const drawerRef = useDrawerA11y(isOpen, onClose);
             </div>
 
             {/* LOGO */}
-            <div>
-              <label className="block text-sm text-neutral-400 mb-1">
-                Logo de la marca <span className="text-neutral-600">(PNG transparente, se muestra sobre fondo oscuro)</span>
-              </label>
-              {logoUrl ? (
-                <div className="flex items-center gap-3 p-2 bg-neutral-950 border border-neutral-800 rounded">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={logoUrl} alt="" className="h-10 w-24 object-contain" />
-                  <span className="text-green-500 text-xs flex-1">✓ Logo cargado</span>
-                  <button type="button" onClick={() => setValue("logo_url", "", { shouldValidate: true })}
-                    className="text-red-500 hover:text-red-400 text-xs font-semibold px-2 py-1">
-                    Quitar
-                  </button>
-                </div>
-              ) : (
-                <CloudinaryWidget folder="beatmemo/whisky" label="Subir logo" onSuccess={(url) => setValue("logo_url", url, { shouldValidate: true })} />
-              )}
-            </div>
-
+            <ImagenCampo
+              etiqueta={<>Logo de la marca <span className="text-neutral-600">(PNG transparente, se muestra sobre fondo oscuro)</span></>}
+              valor={logoUrl}
+              ajuste="contain"
+              accion="guardar"
+              error={errors.logo_url?.message as string | undefined}
+              onElegir={(file) => {
+                const url = elegir(file);
+                if (url) setValue("logo_url", url, { shouldValidate: true, shouldDirty: true });
+              }}
+              onQuitar={() => setValue("logo_url", "", { shouldValidate: true, shouldDirty: true })}
+            />
 
             {/* FLAGS */}
             <div className="p-4 bg-neutral-950 border border-neutral-800 rounded space-y-3">
@@ -195,7 +199,8 @@ const drawerRef = useDrawerA11y(isOpen, onClose);
                 {isDeleting ? "Borrando…" : "Eliminar"}
               </Button>
             )}
-            <Button type="submit" form="pub-form" disabled={isSubmitting || isDeleting} fullWidth className="flex-1">
+            {/* Antes apuntaba a "pub-form" (copiado de PubDrawer): el botón no enviaba nada. */}
+            <Button type="submit" form="whisky-form" disabled={isSubmitting || isDeleting} fullWidth className="flex-1">
               {isSubmitting ? "Guardando…" : (isEditing ? "Actualizar" : "Guardar")}
             </Button>
           </div>

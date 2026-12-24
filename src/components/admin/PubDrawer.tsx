@@ -4,9 +4,10 @@
 import { useDrawerA11y } from "@/hooks/useDrawerA11y";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import CloudinaryWidget from "./CloudinaryWidget";
+import ImagenCampo from "./editor/ImagenCampo";
+import { useImagenesLocales } from "./editor/useImagenesLocales";
 import { upsertPubItem, deletePubItem } from "@/actions/pub";
 import { pubItemSchema, FACETAS, FACETA_LABEL, type Faceta } from "@/lib/validations/pub";
 import Button from "../ui/Button";
@@ -43,8 +44,14 @@ export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit, ini
   });
   
   const facetaActual = watch("faceta");
-  
-  const drawerRef = useDrawerA11y(isOpen, onClose);
+  const urlImagen = watch("url_imagen") ?? "";
+
+  // La foto elegida queda local (blob:) y se sube a Cloudinary recién al guardar.
+  // Cerrar sin guardar libera la memoria y no deja huérfanas en Cloudinary.
+  const { elegir, subirSiEsLocal, liberar } = useImagenesLocales("beatmemo/pub");
+  const cerrar = useCallback(() => { liberar(); onClose(); }, [liberar, onClose]);
+
+  const drawerRef = useDrawerA11y(isOpen, cerrar);
   useEffect(() => {
     if (itemToEdit) {
       reset({
@@ -69,9 +76,12 @@ export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit, ini
 
   const onSubmit = async (data: any) => {
     try {
-      // Cache-busting en la imagen, igual que en EventDrawer.
-      if (data.url_imagen && !data.url_imagen.includes("?t=")) {
-        data.url_imagen = `${data.url_imagen}?t=${Date.now()}`;
+      // Sin cache-buster "?t=": cada subida a Cloudinary tiene URL propia (nunca se pisa).
+      try {
+        data.url_imagen = await subirSiEsLocal(data.url_imagen);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Falló la subida de la imagen.");
+        return;
       }
 
       const formData = new FormData();
@@ -83,7 +93,7 @@ export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit, ini
       const res = await upsertPubItem(formData, isEditing ? itemToEdit.id : undefined);
       if (res.success) {
         toast.success(isEditing ? "Item actualizado" : "Item creado");
-        onClose();
+        cerrar();
       } else {
        if (res.fieldErrors) {
           Object.entries(res.fieldErrors).forEach(([campo, msgs]) => {
@@ -108,7 +118,7 @@ export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit, ini
     setIsDeleting(true);
     try {
       const res = await deletePubItem(itemToEdit.id);
-      if (res.success) { toast.success("Item eliminado"); setConfirmOpen(false); onClose(); }
+      if (res.success) { toast.success("Item eliminado"); setConfirmOpen(false); cerrar(); }
       else { toast.error(res.error || "No se pudo eliminar"); }
     } catch (e) {
       console.error("[PubDrawer] delete falló:", e);
@@ -117,7 +127,7 @@ export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit, ini
   };
   return (
     <>
-      <div className="fixed inset-0 bg-black/60 z-40" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/60 z-40" onClick={cerrar} />
       <div ref={drawerRef} className="fixed inset-y-0 right-0 w-full max-w-lg bg-neutral-900 z-50 flex flex-col shadow-2xl">
         <div className="p-4 md:p-6 border-b border-neutral-800">
           <h2 className="text-xl font-bold text-white">
@@ -175,11 +185,16 @@ export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit, ini
             </div>
 
             {/* 4 · IMAGEN */}
-            <div>
-              <label className="block text-sm text-neutral-400 mb-2">Imagen *</label>
-              <CloudinaryWidget folder="beatmemo/pub" onSuccess={(url: string) => setValue("url_imagen", url, { shouldValidate: true })} />
-              {errors.url_imagen && <p className="text-red-500 text-xs mt-1">{errors.url_imagen.message as string}</p>}
-            </div>
+            <ImagenCampo
+              etiqueta="Imagen *"
+              valor={urlImagen}
+              accion="guardar"
+              error={errors.url_imagen?.message as string | undefined}
+              onElegir={(file) => {
+                const url = elegir(file);
+                if (url) setValue("url_imagen", url, { shouldValidate: true, shouldDirty: true });
+              }}
+            />
 
             {/* 5 · ATRIBUTOS */}
             <div className="p-4 bg-neutral-950 border border-neutral-800 rounded space-y-3">
