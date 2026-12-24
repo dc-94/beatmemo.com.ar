@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidarTabla } from "@/lib/revalidar";
 import { cicloSchema } from "@/lib/validations/ciclos";
 import { logAdminAction } from "@/lib/admin-logger";
 import { guardAction, type ActionResponse } from "@/lib/guard";
@@ -32,7 +32,7 @@ export async function upsertCiclo(formData: FormData): Promise<ActionResponse> {
 
     await logAdminAction(id ? "UPDATE_CICLO" : "CREATE_CICLO", "ciclos", user.id, { email: user.email, nombre: payload.nombre }, saved.id);
 
-    revalidatePath("/agenda");
+    revalidarTabla("ciclos");
     return { success: true, newId: saved.id };
   } catch (e) {
     console.error("[CICLO FATAL]:", e);
@@ -62,7 +62,7 @@ export async function deleteCiclo(id: string): Promise<ActionResponse> {
     }
 
     await logAdminAction("DELETE_CICLO", "ciclos", user.id, { email: user.email }, id);
-    revalidatePath("/agenda");
+    revalidarTabla("ciclos");
     return { success: true };
   } catch (e) {
     console.error("[DELETE CICLO FATAL]:", e);

@@ -5,6 +5,11 @@ import { getSiteConfig } from "@/lib/site-config";
 import CulturalGrid from "@/components/eventos/CulturalGrid";
 import type { Metadata } from "next";
 import SellosAccesibilidad from "@/components/shared/SellosAccesibilidad";
+
+// Los eventos se filtran por "desde hoy": sin esto la página queda fija desde el
+// último deploy y sigue mostrando eventos que ya pasaron. Igual que la agenda.
+export const revalidate = 600;
+
 export const metadata: Metadata = {
   title: "Nosotros",
   description: "Beatmemo es un núcleo de intercambio cultural en Rosario, declarado sitio de interés. Gastronomía, idiomas y el amor por The Beatles.",

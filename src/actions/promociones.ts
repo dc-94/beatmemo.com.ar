@@ -1,7 +1,7 @@
 // src/actions/promociones.ts
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidarTabla } from "@/lib/revalidar";
 import { promocionSchema } from "@/lib/validations/promociones";
 import { logAdminAction } from "@/lib/admin-logger";
 import { guardAction, type ActionResponse } from "@/lib/guard";
@@ -71,8 +71,7 @@ export async function upsertPromocion(formData: FormData, id?: string): Promise<
       saved?.id ?? null
     );
 
-    revalidatePath("/admin/promociones");
-    revalidatePath("/"); // la barra vive en el home
+    revalidarTabla("promociones");
     return { success: true };
   } catch (error) {
     console.error("[SERVER ACTION FATAL PROMO]:", error);
@@ -102,8 +101,7 @@ export async function deletePromocion(promoId: string): Promise<ActionResponse> 
 
     await logAdminAction("SOFT_DELETE_PROMO", "promociones", user.id, { email: user.email }, promoId);
 
-    revalidatePath("/admin/promociones");
-    revalidatePath("/");
+    revalidarTabla("promociones");
     return { success: true };
   } catch (error) {
     console.error("[SERVER ACTION FATAL PROMO]:", error);

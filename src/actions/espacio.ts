@@ -1,7 +1,7 @@
 // src/actions/espacio.ts
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidarTabla } from "@/lib/revalidar";
 import { espacioSchema } from "@/lib/validations/espacio";
 import { logAdminAction } from "@/lib/admin-logger";
 import { guardAction, type ActionResponse } from "@/lib/guard";
@@ -43,9 +43,7 @@ export async function upsertEspacio(formData: FormData): Promise<ActionResponse>
     }
 
     await logAdminAction(id ? "UPDATE_ESPACIO" : "CREATE_ESPACIO", "espacio_galeria", user.id, { email: user.email }, saved.id);
-    revalidatePath("/pub");
-    revalidatePath("/"); // el bloque Museo del home usa las fotos marcadas
-    revalidatePath("/admin/contenido");
+    revalidarTabla("espacio_galeria");
     return { success: true };
   } catch (e) {
     console.error("[ESPACIO FATAL]:", e);
@@ -63,9 +61,7 @@ export async function deleteEspacio(id: string): Promise<ActionResponse> {
     if (error) { console.error("[DB ERROR DELETE ESPACIO]:", error); return { success: false, error: "No se pudo eliminar." }; }
 
     await logAdminAction("SOFT_DELETE_ESPACIO", "espacio_galeria", user.id, { email: user.email }, id);
-    revalidatePath("/pub");
-    revalidatePath("/"); // el bloque Museo del home usa las fotos marcadas
-    revalidatePath("/admin/contenido");
+    revalidarTabla("espacio_galeria");
     return { success: true };
   } catch (e) {
     console.error("[DELETE ESPACIO FATAL]:", e);

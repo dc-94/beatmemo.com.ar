@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 import { ArrowUp, ArrowDown, Plus, Pencil, Music, Save, Link as LinkIcon } from "lucide-react";
 import { reorderAudioguia } from "@/actions/audioguia";
 import AudioguiaDrawer from "./AudioguiaDrawer";
@@ -14,7 +13,6 @@ import Button from "@/components/ui/Button";
 const AUDIOGUIA_BASE = "https://audioguia.beatmemo.com.ar";
 
 export default function AudioguiaClient({ tracks: initial }: { tracks: any[] }) {
-  const router = useRouter();
   const [tracks, setTracks] = useState(initial);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -34,7 +32,7 @@ export default function AudioguiaClient({ tracks: initial }: { tracks: any[] }) 
     setSaving(true);
     const payload = tracks.map((t, i) => ({ id: t.id, orden: i + 1 }));
     const res = await reorderAudioguia(payload);
-    if (res.success) { toast.success("Orden guardado"); setDirty(false); router.refresh(); }
+    if (res.success) { toast.success("Orden guardado"); setDirty(false); }
     else toast.error(res.error || "No se pudo guardar el orden");
     setSaving(false);
   };

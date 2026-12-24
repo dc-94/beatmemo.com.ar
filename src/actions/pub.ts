@@ -1,7 +1,7 @@
 // src/actions/pub.ts
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidarTabla } from "@/lib/revalidar";
 import { pubItemSchema } from "@/lib/validations/pub";
 import { logAdminAction } from "@/lib/admin-logger";
 import { guardAction, type ActionResponse } from "@/lib/guard";
@@ -74,9 +74,7 @@ export async function upsertPubItem(formData: FormData, id?: string): Promise<Ac
     );
 
     // 6. REVALIDACIÓN
-    revalidatePath("/admin/contenido"); // la lista embebida se actualiza sola
-    revalidatePath("/pub");
-    revalidatePath("/");
+    revalidarTabla("pub");
     return { success: true };
   } catch (error) {
     console.error("[SERVER ACTION FATAL ERROR PUB]:", error);
@@ -119,9 +117,7 @@ export async function deletePubItem(itemId: string): Promise<ActionResponse> {
     );
 
     // 4. REVALIDACIÓN
-    revalidatePath("/admin/contenido"); // la lista embebida se actualiza sola
-    revalidatePath("/pub");
-    revalidatePath("/");
+    revalidarTabla("pub");
     return { success: true };
   } catch (error) {
     console.error("[SERVER ACTION FATAL ERROR PUB]:", error);

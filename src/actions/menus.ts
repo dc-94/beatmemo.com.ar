@@ -1,7 +1,7 @@
 // src/actions/menus.ts
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidarTabla } from "@/lib/revalidar";
 import { logAdminAction } from "@/lib/admin-logger";
 import { z } from "zod";
 import { guardAction, type ActionResponse } from "@/lib/guard";
@@ -99,8 +99,7 @@ export async function upsertMenu(formData: FormData, id?: string): Promise<Actio
     );
 
     // 6. REVALIDACIÓN
-    revalidatePath("/admin/menus");
-    revalidatePath("/menu");
+    revalidarTabla("menus");
     return { success: true };
   } catch (error) {
     console.error("[SERVER ACTION FATAL MENU]:", error);
@@ -142,8 +141,7 @@ export async function deleteMenu(menuId: string): Promise<ActionResponse> {
       menuId
     );
 
-    revalidatePath("/admin/menus");
-    revalidatePath("/menu");
+    revalidarTabla("menus");
     return { success: true };
   } catch (error) {
     console.error("[SERVER ACTION FATAL MENU]:", error);
@@ -196,8 +194,7 @@ export async function reorderMenus(
       { email: user.email, count: validated.data.length }
     );
 
-    revalidatePath("/admin/menus");
-    revalidatePath("/menu");
+    revalidarTabla("menus");
     return { success: true };
   } catch (error) {
     console.error("[SERVER ACTION FATAL MENU]:", error);

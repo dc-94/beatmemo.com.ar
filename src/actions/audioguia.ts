@@ -1,7 +1,7 @@
 // src/actions/audioguia.ts
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidarTabla } from "@/lib/revalidar";
 import { logAdminAction } from "@/lib/admin-logger";
 import { z } from "zod";
 import { guardAction, type ActionResponse } from "@/lib/guard";
@@ -52,8 +52,7 @@ export async function upsertAudioguiaTrack(formData: FormData, id?: string): Pro
     await logAdminAction(id ? "UPDATE_AUDIOGUIA" : "CREATE_AUDIOGUIA", "audioguia_tracks", user.id,
       { email: user.email, titulo: saved?.titulo }, saved?.id ?? null);
 
-    revalidatePath("/admin/audioguia");
-    revalidatePath("/audioguia");
+    revalidarTabla("audioguia_tracks");
     return { success: true };
   } catch (error) {
     console.error("[AUDIOGUIA FATAL]:", error);
@@ -71,8 +70,7 @@ export async function deleteAudioguiaTrack(trackId: string): Promise<ActionRespo
     if (error) return { success: false, error: "Error al eliminar la pista." };
 
     await logAdminAction("DELETE_AUDIOGUIA", "audioguia_tracks", user.id, { email: user.email }, trackId);
-    revalidatePath("/admin/audioguia");
-    revalidatePath("/audioguia");
+    revalidarTabla("audioguia_tracks");
     return { success: true };
   } catch (error) {
     console.error("[AUDIOGUIA FATAL]:", error);
@@ -95,8 +93,7 @@ export async function reorderAudioguia(ordenados: { id: string; orden: number }[
     }
 
     await logAdminAction("REORDER_AUDIOGUIA", "audioguia_tracks", user.id, { email: user.email, count: validated.data.length });
-    revalidatePath("/admin/audioguia");
-    revalidatePath("/audioguia");
+    revalidarTabla("audioguia_tracks");
     return { success: true };
   } catch (error) {
     console.error("[AUDIOGUIA FATAL]:", error);

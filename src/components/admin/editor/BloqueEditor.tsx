@@ -6,7 +6,6 @@
 // El espejo en vivo aparece solo en las secciones que ya lo tienen.
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { Plus, X } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import EditorShell from "./EditorShell";
 import ImagenCampo from "./ImagenCampo";
@@ -54,7 +53,6 @@ interface Props {
 }
 
 export default function BloqueEditor({ clave, seccion, recarga }: Props) {
-  const router = useRouter();
   const { campos } = entrada(clave);
   const imagenes = useImagenesLocales("beatmemo/hero");
   const [publicado, setPublicado] = useState<Estado>(() => desdeSeccion(seccion));
@@ -121,7 +119,6 @@ export default function BloqueEditor({ clave, seccion, recarga }: Props) {
       setListaPublicada(lista);
       imagenes.liberar();
       toast.success("Cambios publicados");
-      router.refresh();
       return true;
     } catch (e) {
       console.error("[BloqueEditor]", e);

@@ -5,7 +5,6 @@
 // al espejo por postMessage. Las imágenes nuevas quedan locales (blob:) y se
 // suben recién al publicar (Fase 4). Un solo guardado → updateHomeHero.
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowUp, ArrowDown, Trash2, Plus } from "lucide-react";
 import EditorShell from "./EditorShell";
@@ -34,7 +33,6 @@ function desdeSeccion(s: SiteContent): HeroState {
 }
 
 export default function HeroEditor({ seccion }: { seccion: SiteContent }) {
-  const router = useRouter();
   const imagenes = useImagenesLocales("beatmemo/hero");
   const [publicado, setPublicado] = useState<HeroState>(() => desdeSeccion(seccion));
   const [borrador, setBorrador] = useState<HeroState>(publicado);
@@ -81,7 +79,6 @@ export default function HeroEditor({ seccion }: { seccion: SiteContent }) {
       setBorrador(final);
       imagenes.liberar();
       toast.success("Portada publicada");
-      router.refresh();
       return true;
     } catch (e) {
       console.error("[HeroEditor]", e);

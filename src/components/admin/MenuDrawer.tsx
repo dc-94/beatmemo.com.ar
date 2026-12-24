@@ -11,7 +11,6 @@ import { upsertMenu, deleteMenu } from "@/actions/menus";
 import CompresorModal from "./CompresorModal";
 
 import { createClient } from "@/lib/supabase/client";
-import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "../ui/ConfirmDialog";
 interface Props {
@@ -23,7 +22,6 @@ interface Props {
 export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
   const isEditing = !!menuToEdit;
   const drawerRef = useDrawerA11y(isOpen, onClose);
-  const router = useRouter();
 
   const [nombre, setNombre] = useState("");
   const [tipo, setTipo] = useState("");
@@ -127,7 +125,6 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
       const res = await upsertMenu(formData, isEditing ? menuToEdit.id : undefined);
       if (res.success) {
         toast.success(isEditing ? "Carta actualizada" : "Carta creada");
-        router.refresh();
         onClose();
       } else {
         toast.error(res.error);

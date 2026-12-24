@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 import { invitarAdmin, cambiarRol, revocarAcceso, borrarInvitado, denegarInvitado, reenviarInvitacion } from "@/actions/roles";
 import { Clock, Trash2, ShieldCheck, Ban, UserPlus, User, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
@@ -21,7 +20,6 @@ interface ConfirmState {
 export default function UsuariosClient({
   admins, invitados, miUserId,
 }: { admins: Admin[]; invitados: Invitado[]; miUserId: string }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [rol, setRol] = useState<"CM" | "SUPERADMIN">("CM");
   const [saving, setSaving] = useState(false);
@@ -34,7 +32,7 @@ export default function UsuariosClient({
     setSaving(true);
     try {
       const res = await fn();
-      if (res.success) { toast.success(msgOk); router.refresh(); return true; }
+      if (res.success) { toast.success(msgOk); return true; }
       // Prioriza el mensaje puntual del campo (ej. "Solo cuentas de Google") sobre el genérico.
       const campoMsg = res.fieldErrors ? Object.values(res.fieldErrors).flat().find(Boolean) : undefined;
       toast.error(campoMsg || res.error || "No se pudo completar.");

@@ -4,7 +4,6 @@
 import { useDrawerA11y } from "@/hooks/useDrawerA11y";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 import { UploadCloud, FileCheck } from "lucide-react";
 import ImagenCampo from "./editor/ImagenCampo";
 import { useImagenesLocales } from "./editor/useImagenesLocales";
@@ -27,7 +26,6 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
   const { elegir, subirSiEsLocal, liberar } = useImagenesLocales("beatmemo/audioguia");
   const cerrar = useCallback(() => { liberar(); onClose(); }, [liberar, onClose]);
   const drawerRef = useDrawerA11y(isOpen, cerrar);
-  const router = useRouter();
 
   const [titulo, setTitulo] = useState("");
   const [descripcion, setDescripcion] = useState("");
@@ -136,7 +134,7 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
       fd.append("duracion_seg", duracion == null ? "" : String(duracion));
 
       const res = await upsertAudioguiaTrack(fd, isEditing ? trackToEdit.id : undefined);
-      if (res.success) { toast.success(isEditing ? "Pista actualizada" : "Pista creada"); router.refresh(); cerrar(); }
+      if (res.success) { toast.success(isEditing ? "Pista actualizada" : "Pista creada"); cerrar(); }
       else toast.error(res.error || "Revisá los campos");
     } catch (err) {
       console.error("[AudioguiaDrawer save]", err);
@@ -149,7 +147,7 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
     setDeleting(true);
     try {
       const res = await deleteAudioguiaTrack(trackToEdit.id);
-      if (res.success) { toast.success("Pista eliminada"); setConfirmOpen(false); router.refresh(); cerrar(); }
+      if (res.success) { toast.success("Pista eliminada"); setConfirmOpen(false); cerrar(); }
       else toast.error(res.error || "No se pudo eliminar");
     } catch (e) {
       console.error("[AudioguiaDrawer delete]", e);

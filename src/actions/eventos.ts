@@ -1,7 +1,7 @@
 // src/actions/eventos.ts
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidarTabla } from "@/lib/revalidar";
 import { eventSchema } from "@/lib/validations/eventos";
 import { logAdminAction } from "@/lib/admin-logger";
 import { guardAction, type ActionResponse } from "@/lib/guard";
@@ -62,9 +62,7 @@ export async function upsertEvento(formData: FormData, id?: string): Promise<Act
     );
 
     // 6. REVALIDACIÓN
-    revalidatePath("/admin/shows");
-    revalidatePath("/");
-    revalidatePath("/agenda");
+    revalidarTabla("eventos");
     return { success: true };
   } catch (error) {
     console.error("[SERVER ACTION FATAL ERROR]:", error);
@@ -108,7 +106,7 @@ export async function deleteEvento(showId: string): Promise<ActionResponse> {
       showId
     );
 
-    revalidatePath("/admin/shows");
+    revalidarTabla("eventos");
     return { success: true };
   } catch (error) {
     console.error("[SERVER ACTION FATAL ERROR]:", error);
