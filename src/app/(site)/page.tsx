@@ -10,6 +10,8 @@ import MuseoEspacioWrapper from "@/components/home/MuseoEspacioWrapper";
 import RooftopSection from "@/components/home/RooftopSection";
 import { metadataPagina } from "@/lib/metadata";
 import ScrollCue from "@/components/home/ScrollCue";
+import EnConstruccion from "@/components/construccion/EnConstruccion";
+import { getSiteConfig } from "@/lib/site-config";
 
 
 export const revalidate = 600;
@@ -23,6 +25,8 @@ export const metadata = metadataPagina({
 });
 
 export default async function HomePage() {
+  const { en_construccion, whatsapp_numero, horarios } = await getSiteConfig();
+  if (en_construccion) return <EnConstruccion whatsappNumero={whatsapp_numero} horarios={horarios} />;
 
   return (
     <div className="flex flex-col min-h-screen bg-brand-black-100 pb-32">

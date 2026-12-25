@@ -4,6 +4,7 @@ import { getCulturalEvents } from "@/lib/shows-data";
 import { getSiteConfig } from "@/lib/site-config";
 import CulturalGrid from "@/components/eventos/CulturalGrid";
 import { metadataPagina } from "@/lib/metadata";
+import { exigirSitioAbierto } from "@/lib/construccion";
 import SellosAccesibilidad from "@/components/shared/SellosAccesibilidad";
 
 // Los eventos se filtran por "desde hoy": sin esto la página queda fija desde el
@@ -20,6 +21,8 @@ export const metadata = metadataPagina({
 });
 
 export default async function NosotrosPage() {
+  await exigirSitioAbierto();
+
   const [result, config] = await Promise.all([getCulturalEvents(), getSiteConfig()]);
   const eventos = result.ok ? result.data : [];
 

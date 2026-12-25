@@ -3,6 +3,7 @@
 
 import { revalidatePath } from "next/cache";
 import { configSitioSchema } from "@/lib/validations/config-sitio";
+import { modoConstruccionSchema } from "@/lib/validations/construccion";
 import { logAdminAction } from "@/lib/admin-logger";
 import { guardAction, type ActionResponse } from "@/lib/guard";
 
@@ -61,6 +62,50 @@ export async function updateConfigSitio(formData: FormData): Promise<ActionRespo
     return { success: true };
   } catch (e) {
     console.error("[CONFIG FATAL]:", e);
+    return { success: false, error: "Error inesperado." };
+  }
+}
+
+/**
+ * Prende o apaga el modo "en construcción". Va aparte de updateConfigSitio para
+ * que guardar la configuración nunca lo cambie. Solo SUPERADMIN: además de este
+ * control, la base lo rechaza por su cuenta (sql/001_en_construccion.sql).
+ */
+export async function cambiarModoConstruccion(input: { activo: boolean; palabra: string }): Promise<ActionResponse> {
+  try {
+    const guard = await guardAction({ intent: "TOGGLE_CONSTRUCCION", table: "config_sitio", roles: ["SUPERADMIN"] });
+    if (!guard.ok) return guard.response;
+    const { supabase, user } = guard;
+
+    const validated = modoConstruccionSchema.safeParse(input);
+    if (!validated.success) {
+      return { success: false, error: validated.error.issues[0]?.message ?? "Revisá los datos." };
+    }
+    const { activo } = validated.data;
+
+    // El select confirma que la fila cambió: sin permiso, la base no da error,
+    // devuelve cero filas.
+    const { data, error } = await supabase
+      .from("config_sitio")
+      .update({ en_construccion: activo })
+      .eq("id", 1)
+      .select("id");
+    if (error || !data?.length) {
+      console.error("[DB ERROR CONSTRUCCION]:", error ?? "ninguna fila actualizada");
+      return { success: false, error: "No se pudo cambiar el modo en construcción." };
+    }
+
+    await logAdminAction(
+      activo ? "ACTIVAR_CONSTRUCCION" : "DESACTIVAR_CONSTRUCCION",
+      "config_sitio", user.id, { email: user.email }, "1"
+    );
+
+    // Cambia el layout y qué páginas están abiertas: se renueva todo.
+    revalidatePath("/", "layout");
+    revalidatePath("/sitemap.xml");
+    return { success: true };
+  } catch (e) {
+    console.error("[CONSTRUCCION FATAL]:", e);
     return { success: false, error: "Error inesperado." };
   }
 }

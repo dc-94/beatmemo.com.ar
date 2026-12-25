@@ -1,6 +1,7 @@
 // src/app/(site)/menu/page.tsx
 // Entrada WEB del visor de cartas. La lógica vive en MenuView.
 import { metadataPagina } from "@/lib/metadata";
+import { exigirSitioAbierto } from "@/lib/construccion";
 import MenuView from "@/components/menu/MenuView";
 
 export const metadata = metadataPagina({
@@ -20,5 +21,8 @@ export default async function MenuPage({
   searchParams: Promise<{ tipo?: string }>;
 }) {
   const { tipo } = await searchParams;
+  // En construcción, los links viejos a la carta llevan a la versión del QR.
+  await exigirSitioAbierto(tipo ? `/qr?${new URLSearchParams({ tipo })}` : "/qr");
+
   return <MenuView tipo={tipo} isQr={false} />;
 }

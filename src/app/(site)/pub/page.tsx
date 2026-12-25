@@ -1,5 +1,6 @@
 // src/app/(site)/pub/page.tsx
 import { metadataPagina } from "@/lib/metadata";
+import { exigirSitioAbierto } from "@/lib/construccion";
 import { getSiteContent } from "@/lib/site-content";
 import { getPubFacetas, getWhiskies, getEspacioFotos } from "@/lib/pub-data";
 import PubHero from "@/components/heroes/PubHero";
@@ -27,6 +28,8 @@ export const metadata = metadataPagina({
 export const revalidate = 300;
 
 export default async function PubPage() {
+  await exigirSitioAbierto();
+
   // Todas las lecturas en paralelo. publicClient → cacheable por ISR.
   const [
     hero, cCafe, cEjecutivo, cCocina, cVariedades, cSello1, cSello2, cHH, cBarra, cWhisky, cEspacio,

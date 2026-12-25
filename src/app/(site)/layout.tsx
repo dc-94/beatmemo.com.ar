@@ -8,6 +8,7 @@ import AvisoBanner from "@/components/layout/AvisoBanner";
 import SplashLoader from "@/components/layout/SplashLoader";
 import { buildBeatmemoSchema } from "@/lib/structured-data";
 import { SITE_URL } from "@/lib/config";
+import CabeceraSimple from "@/components/construccion/CabeceraSimple";
 import SkipToContent from "@/components/layout/SkipToContent";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -24,7 +25,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   <div style={{ "--chrome-h": mostrarBanner ? "116px" : "80px" } as React.CSSProperties}>
       <div className="sticky top-0 z-50">
         {mostrarBanner && <AvisoBanner mensaje={config.banner_mensaje!} />}
-        <Navbar rooftopUrl={config.rooftop_url} />
+        {config.en_construccion ? <CabeceraSimple /> : <Navbar rooftopUrl={config.rooftop_url} />}
       </div>
       <SplashLoader />
       <main id="contenido-principal" className="flex-grow">{children}</main>

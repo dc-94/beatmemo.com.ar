@@ -1,5 +1,6 @@
 // src/app/(site)/museo/visitas-guiadas/page.tsx
 import { metadataPagina } from "@/lib/metadata";
+import { exigirSitioAbierto } from "@/lib/construccion";
 import { getSiteConfig } from "@/lib/site-config";
 import VisitasGuiadasView from "@/components/museo/VisitasGuiadasView";
 
@@ -15,6 +16,8 @@ export const metadata = metadataPagina({
 export const revalidate = 300;
 
 export default async function VisitasGuiadasPage() {
+  await exigirSitioAbierto();
+
   const config = await getSiteConfig();
   return <VisitasGuiadasView escuelas={config.museo_visitas.escuelas} />;
 }

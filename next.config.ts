@@ -77,9 +77,13 @@ const securityHeaders = [
   // HSTS: fuerza HTTPS por 2 años. OJO — solo tiene efecto sobre HTTPS, así
   // que en local (http://localhost) es inofensivo. Se activa de verdad cuando
   // Vercel emita los certificados el día del deploy.
+  // Sin includeSubDomains a propósito: el panel de Ferozo y el webmail viven en
+  // subdominios que no son de Vercel, y el navegador los bloquearía si su
+  // certificado no es válido. qr., vault. y audioguia. ya mandan este encabezado
+  // por su cuenta, así que siguen protegidos.
   {
     key: "Strict-Transport-Security",
-    value: "max-age=63072000; includeSubDomains; preload",
+    value: "max-age=63072000",
   },
 ];
 

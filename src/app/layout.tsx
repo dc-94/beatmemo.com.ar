@@ -14,7 +14,7 @@ const barlow = Barlow({
 const libreBaskerville = Libre_Baskerville({
   variable: "--font-libre-baskerville",
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: "400",
   style: ["normal", "italic"],
 });
 
@@ -40,10 +40,15 @@ const SPLASH_SCRIPT = `try{if(document.cookie.indexOf('loader_visto=true')>-1){d
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className="scroll-smooth" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <body
-        className={`${barlow.variable} ${libreBaskerville.variable} font-sans bg-brand-black-100 text-brand-white-100 antialiased`}
-      >
+    // Las variables de las fuentes van en <html>, no en <body>: globals.css las lee
+    // desde la raíz. En <body> no las encontraba y todo salía con la letra del sistema.
+    <html
+      lang="es"
+      className={`${barlow.variable} ${libreBaskerville.variable} scroll-smooth`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <body className="font-sans bg-brand-black-100 text-brand-white-100 antialiased">
         <Script id="splash-seen" strategy="beforeInteractive">
           {SPLASH_SCRIPT}
         </Script>

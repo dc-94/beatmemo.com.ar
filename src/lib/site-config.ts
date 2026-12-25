@@ -18,6 +18,8 @@ export interface SiteConfig {
   banner_mensaje: string | null;
   banner_vence: string | null;
   museo_visitas: MuseoVisitas;
+  /** Cierra el sitio salvo inicio, agenda, rooftop y carta. Ver lib/construccion.ts. */
+  en_construccion: boolean;
 }
 export interface MuseoVisitas {
   guia_gratuita: { dia: string; hora: string; nota: string };
@@ -52,6 +54,7 @@ const FALLBACK: SiteConfig = {
   rooftop_banner_activo: false,
   rooftop_banner_mensaje: null,
   rooftop_banner_link: null,
+  en_construccion: false,
 };
 
 export async function getSiteConfig(): Promise<SiteConfig> {

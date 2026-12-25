@@ -3,6 +3,7 @@ import Link from "next/link";
 import MuseoTimeline from "@/components/museo/MuseoTimeline";
 import { whatsappLink } from "@/lib/config";
 import { metadataPagina } from "@/lib/metadata";
+import { exigirSitioAbierto } from "@/lib/construccion";
 import { getSiteContent } from "@/lib/site-content";
 import MuseoHero from "@/components/heroes/MuseoHero";
 import { getSiteConfig } from "@/lib/site-config";
@@ -53,6 +54,8 @@ const LINEA_DE_TIEMPO = [
 ];
 
 export default async function MuseoPage() {
+  await exigirSitioAbierto();
+
   const [contenido, config, fotos] = await Promise.all([getSiteContent("museo"), getSiteConfig(), getRecorridoMuseo()]);
   const { guia_gratuita } = config.museo_visitas;
   const conGaleria = fotos.length >= MIN_FOTOS_RECORRIDO;

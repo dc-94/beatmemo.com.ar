@@ -1,10 +1,12 @@
 "use client";
+// src/components/admin/UsuariosClient.tsx
 
 import { useState } from "react";
 import { toast } from "sonner";
 import { invitarAdmin, cambiarRol, revocarAcceso, borrarInvitado, denegarInvitado, reenviarInvitacion } from "@/actions/roles";
 import { Clock, Trash2, ShieldCheck, Ban, UserPlus, User, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
+import ConfirmTipeo from "@/components/ui/ConfirmTipeo";
 
 interface Admin { user_id: string; email: string; role: "SUPERADMIN" | "CM" | "VISITOR"; }
 interface Invitado { email: string; rol: "SUPERADMIN" | "CM"; estado: "pendiente" | "denegado"; created_at: string; }
@@ -219,7 +221,7 @@ export default function UsuariosClient({
       )}
 
       {confirm && (
-        <ConfirmText
+        <ConfirmTipeo
           titulo={confirm.titulo}
           mensaje={confirm.mensaje}
           palabra={confirm.palabra}
@@ -228,50 +230,6 @@ export default function UsuariosClient({
           onCancel={() => setConfirm(null)}
         />
       )}
-    </div>
-  );
-}
-
-// Confirmación por tipeo: reemplaza la re-autenticación OAuth.
-// Frena el clic accidental sin sacar al usuario de la página.
-function ConfirmText({
-  titulo, mensaje, palabra, peligro = false, onConfirm, onCancel,
-}: {
-  titulo: string; mensaje: string; palabra: string; peligro?: boolean;
-  onConfirm: () => void; onCancel: () => void;
-}) {
-  const [txt, setTxt] = useState("");
-  const ok = txt.trim().toLowerCase() === palabra.trim().toLowerCase();
-
-  return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onCancel} />
-      <div role="alertdialog" aria-modal="true" className="relative w-full max-w-md bg-neutral-950 border border-neutral-800 rounded-lg p-6">
-        <h3 className="text-lg font-bold text-white">{titulo}</h3>
-        <p className="text-sm text-neutral-400 mt-2 leading-relaxed">{mensaje}</p>
-        <p className="text-sm text-neutral-400 mt-3">
-          Escribí <span className="text-white font-mono break-all">{palabra}</span> para confirmar.
-        </p>
-        <input
-          value={txt}
-          onChange={(e) => setTxt(e.target.value)}
-          autoFocus
-          onKeyDown={(e) => { if (e.key === "Enter" && ok) onConfirm(); }}
-          className="w-full mt-3 bg-neutral-900 border border-neutral-800 text-white p-2.5 rounded text-sm outline-none focus:border-red-500"
-        />
-        <div className="flex justify-end gap-3 mt-5">
-          <button onClick={onCancel} className="px-4 py-2 text-sm text-neutral-300 hover:text-white transition-colors">
-            Cancelar
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={!ok}
-            className={`px-4 py-2 text-sm font-bold rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${peligro ? "bg-red-600 hover:bg-red-500 text-white" : "bg-white text-black hover:bg-neutral-200"}`}
-          >
-            Confirmar
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

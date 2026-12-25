@@ -40,6 +40,8 @@ const ACTION_LABELS: Record<string, string> = {
   SOFT_DELETE_ROOFTOP: "Eliminó contenido del rooftop",
   REORDER_ROOFTOP: "Reordenó contenido del rooftop",
   UPDATE_CONFIG: "Editó la configuración del sitio",
+  ACTIVAR_CONSTRUCCION: "Puso el sitio en construcción",
+  DESACTIVAR_CONSTRUCCION: "Publicó el sitio completo",
   CREATE_CICLO: "Creó un ciclo",
   UPDATE_CICLO: "Editó un ciclo",
   DELETE_CICLO: "Eliminó un ciclo",
