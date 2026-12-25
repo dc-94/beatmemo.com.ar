@@ -8,6 +8,7 @@ import Image from "next/image";
 import { getOptimizedImageUrl } from "@/lib/utils";
 import { getTema } from "@/lib/evento-tema";
 import type { PublicEvent } from "@/lib/shows-data";
+import { fechaEvento } from "@/utils/date";
 
 interface Props {
   evento: PublicEvent;
@@ -32,8 +33,8 @@ const esShow = evento.tipo === "SHOW";
   const dark = superficie === "dark";
   const esMesaIdioma = estiloTema === "uk-flag" || estiloTema === "it-flag";
 
-  const fechaObj = new Date(`${evento.fecha}T${evento.hora}`);
-  const diaStr = fechaObj.toLocaleDateString("es-AR", { weekday: "short", day: "numeric" });
+  const fechaObj = fechaEvento(evento.fecha, evento.hora);
+  const diaStr = fechaObj.toLocaleDateString("es-AR", { weekday: "short", day: "numeric", timeZone: "America/Argentina/Buenos_Aires" });
   const horaStr = fechaObj.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Argentina/Buenos_Aires" });
 
   const precioTexto = evento.es_gratuito || !evento.precio

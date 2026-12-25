@@ -36,7 +36,8 @@ async function leerCartas(): Promise<Menu[] | null> {
       .select("id, tipo, nombre, url_archivo,url_archivo_movil, version, orden")
       .eq("is_deleted", false)
       .eq("activo", true)
-      .order("orden", { ascending: true });
+      .order("orden", { ascending: true })
+      .order("id", { ascending: true }); // desempata: dos con el mismo orden no se cruzan
     if (!error) return (data as Menu[]) ?? [];
     falla = error.message;
   } catch (e) {

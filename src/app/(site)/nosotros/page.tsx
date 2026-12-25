@@ -3,22 +3,21 @@ import Image from "next/image";
 import { getCulturalEvents } from "@/lib/shows-data";
 import { getSiteConfig } from "@/lib/site-config";
 import CulturalGrid from "@/components/eventos/CulturalGrid";
-import type { Metadata } from "next";
+import { metadataPagina } from "@/lib/metadata";
 import SellosAccesibilidad from "@/components/shared/SellosAccesibilidad";
 
 // Los eventos se filtran por "desde hoy": sin esto la página queda fija desde el
 // último deploy y sigue mostrando eventos que ya pasaron. Igual que la agenda.
 export const revalidate = 600;
 
-export const metadata: Metadata = {
-  title: "Nosotros",
-  description: "Beatmemo es un núcleo de intercambio cultural en Rosario, declarado sitio de interés. Gastronomía, idiomas y el amor por The Beatles.",
-  openGraph: {
-    title: "Nosotros | Beatmemo",
-    description: "Un núcleo cultural declarado sitio de interés en Rosario.",
-    images: ["/og/nosotros.jpg"],
-  },
-};
+export const metadata = metadataPagina({
+  ruta: "/nosotros",
+  titulo: "Nosotros",
+  descripcion:
+    "Beatmemo es un núcleo de intercambio cultural en Rosario, declarado sitio de interés. Gastronomía, idiomas y el amor por The Beatles.",
+  imagen: "/og/nosotros.jpg",
+  social: { descripcion: "Un núcleo cultural declarado sitio de interés en Rosario." },
+});
 
 export default async function NosotrosPage() {
   const [result, config] = await Promise.all([getCulturalEvents(), getSiteConfig()]);

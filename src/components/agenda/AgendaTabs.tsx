@@ -2,23 +2,24 @@
 "use client";
 
 import Link from "next/link";
+import type { Mes } from "@/utils/date";
 
 interface Props {
   view: string;
-  nextMonth: Date;
+  /** Como datos y no como Date: el celular está 3 h atrás del servidor y leía
+   *  el 1 de enero como 31 de diciembre. */
+  proximoMes: Mes;
   hayProximos: boolean;
 }
 
-export default function AgendaTabs({ view, nextMonth, hayProximos }: Props) {
-  const nextMonthName = nextMonth.toLocaleString("es-AR", { month: "long" });
-
+export default function AgendaTabs({ view, proximoMes, hayProximos }: Props) {
   const tabs = [
     { key: "past", label: "Anteriores", href: "/agenda?view=past", visible: true },
     { key: "current", label: "Este mes", href: "/agenda?view=current", visible: true },
     {
       key: "next",
-      label: nextMonthName,
-      href: `/agenda?view=next&mes=${nextMonth.getMonth() + 1}&year=${nextMonth.getFullYear()}`,
+      label: proximoMes.nombre,
+      href: `/agenda?view=next&mes=${proximoMes.mes}&year=${proximoMes.anio}`,
       visible: hayProximos,
     },
   ];

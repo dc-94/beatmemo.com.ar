@@ -9,13 +9,16 @@ import { guardAction, type ActionResponse } from "@/lib/guard";
 // NOTA: el contrato ActionResponse vive en lib/guard.ts. Acá solo se
 // exportan funciones async ("use server").
 
+const STORAGE_MENUS = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/menus/`;
+
 // El slug/tipo es la identidad de la carta y el nombre del archivo: inmutable-friendly.
 const menuSchema = z.object({
-  tipo: z.string().min(1).regex(/^[a-z0-9-]+$/, "Solo minúsculas, números y guiones"),
+  tipo: z.string().min(1, "Falta el identificador").regex(/^[a-z0-9-]+$/, "Identificador: solo minúsculas, números y guiones"),
   nombre: z.string().min(2, "El nombre es obligatorio"),
-  url_archivo: z.string().url("Falta subir el PDF"),
-  url_archivo_movil: z.string().url().or(z.literal("")).nullable().default(""),
-  orden: z.coerce.number().int().default(0),
+  // Solo archivos de nuestro Storage: el QR abre esta dirección en el celular de
+  // los clientes, y no puede terminar apuntando a otro sitio.
+  url_archivo: z.string().startsWith(STORAGE_MENUS, "Falta subir el PDF"),
+  url_archivo_movil: z.string().startsWith(STORAGE_MENUS).or(z.literal("")).default(""),
   activo: z.boolean().default(true),
 });
 
@@ -59,25 +62,54 @@ export async function upsertMenu(formData: FormData, id?: string): Promise<Actio
       };
     }
 
-    // 4. INSERT O UPDATE — 
-        // Al reemplazar el PDF, incrementamos version para romper el caché del CDN.
-    // El visor usa este número en la URL (?v=), así el navegador ve cada
-    // reemplazo como un archivo nuevo. Sin esto, el CDN sirve el PDF viejo.
- let nuevaVersion = 1;
+    const { tipo, ...campos } = validated.data;
+
+    // 4. INSERT O UPDATE
+    let query;
     if (id) {
-      const { data: actual } = await supabase
+      // `tipo` no se toca: es la dirección de la carta (?tipo=...) y puede estar en
+      // un QR impreso. `orden` tampoco: antes volvía a 0 en cada edición y la carta
+      // saltaba al primer lugar.
+      const { data: actual, error: errorActual } = await supabase
         .from("menus")
-        .select("version")
+        .select("version, url_archivo")
         .eq("id", id)
         .single();
-      nuevaVersion = (actual?.version ?? 0) + 1;
+      if (errorActual) {
+        console.error("[DB ERROR UPSERT MENU]:", errorActual);
+        return { success: false, error: "No se encontró la carta. Recargá la página." };
+      }
+      // La versión cuenta PDFs, no guardados: solo sube si cambió el archivo.
+      const cambioPdf = actual.url_archivo !== campos.url_archivo;
+      query = supabase
+        .from("menus")
+        .update({ ...campos, version: (actual.version ?? 0) + (cambioPdf ? 1 : 0) })
+        .eq("id", id)
+        .select("id, nombre")
+        .single();
+    } else {
+      // Una carta eliminada sigue ocupando su identificador (el borrado es lógico),
+      // y no dejaba crear otra con el mismo nombre. Se lo liberamos.
+      await supabase
+        .from("menus")
+        .update({ tipo: `${tipo}-eliminada-${Date.now()}` })
+        .eq("tipo", tipo)
+        .eq("is_deleted", true);
+
+      // Carta nueva: al final. La primera es la que se abre al escanear el QR.
+      const { data: ultima } = await supabase
+        .from("menus")
+        .select("orden")
+        .eq("is_deleted", false)
+        .order("orden", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      query = supabase
+        .from("menus")
+        .insert({ ...campos, tipo, version: 1, orden: (ultima?.orden ?? -1) + 1 })
+        .select("id, nombre")
+        .single();
     }
-
-    const nuevaData = { ...validated.data, version: nuevaVersion };
-
-    const query = id
-      ? supabase.from("menus").update(nuevaData).eq("id", id).select("id, nombre").single()
-      : supabase.from("menus").insert(nuevaData).select("id, nombre").single();
 
     const { data: saved, error: dbError } = await query;
     if (dbError) {

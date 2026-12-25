@@ -1,18 +1,70 @@
 // src/components/admin/MenuDrawer.tsx
-
 "use client";
 
-import {useDrawerA11y} from "@/hooks/useDrawerA11y";
-import { useState, useEffect, type ChangeEvent } from "react";
+import { useDrawerA11y } from "@/hooks/useDrawerA11y";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
-import { UploadCloud, FileCheck, AlertTriangle } from "lucide-react";
+import { AlertTriangle, FileCheck, UploadCloud } from "lucide-react";
 import { upsertMenu, deleteMenu } from "@/actions/menus";
 
 import CompresorModal from "./CompresorModal";
 
 import { createClient } from "@/lib/supabase/client";
+import { slugify } from "@/lib/utils";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "../ui/ConfirmDialog";
+
+const MB = 1024 * 1024;
+const MAX_MB = 20;
+// Cada escaneo del QR descarga el archivo completo. El tope real (20 MB) no se
+// muestra al elegir: invitaría a subir cartas pesadas.
+const IDEAL = "1,5 MB";
+const AVISO_MB = 3;
+
+const enMB = (bytes: number) => `${(bytes / MB).toFixed(1)} MB`;
+
+interface Revision {
+  sirve: boolean;
+  aviso?: string;
+  /** El compresor lo arregla: se ofrece ahí mismo. */
+  comprimible?: boolean;
+}
+
+/** Mira el archivo sin subir nada. */
+async function revisarPdf(file: File): Promise<Revision> {
+  if (file.size > MAX_MB * MB) {
+    return { sirve: false, comprimible: true, aviso: `Este PDF pesa ${enMB(file.size)} y el máximo es ${MAX_MB} MB. Comprimilo y elegí el archivo nuevo.` };
+  }
+  const texto = new TextDecoder("latin1").decode(await file.arrayBuffer());
+  // Por contenido y no por extensión: un .docx renombrado a .pdf no se abre.
+  if (!texto.slice(0, 1024).includes("%PDF-")) return { sirve: false, aviso: "Ese archivo no es un PDF." };
+  // pdf.js no muestra JPEG2000 y la carta sale "sin fotos".
+  if (texto.includes("JPXDecode")) {
+    return { sirve: false, comprimible: true, aviso: "Las fotos de este PDF están en JPEG2000 y no se verían en el celular. El compresor las convierte: pasalo por ahí y elegí el archivo nuevo." };
+  }
+  if (file.size > AVISO_MB * MB) {
+    return { sirve: true, comprimible: true, aviso: `Pesa ${enMB(file.size)} y va a tardar en abrir en el celular. Lo ideal es menos de ${IDEAL}: comprimilo antes de guardar.` };
+  }
+  return { sirve: true };
+}
+
+/** Sube directo del navegador a Storage y devuelve la URL pública. */
+async function subirPdf(file: File, tipo: string): Promise<string> {
+  const bucket = createClient().storage.from("menus");
+  // Nombre ÚNICO por versión: con cache de 1 año, re-subir al mismo nombre
+  // podría dejar la carta vieja en el CDN. Un path nuevo nunca está cacheado.
+  const path = `${tipo}-${Date.now()}.pdf`;
+  const { error } = await bucket.upload(path, file, {
+    upsert: false,
+    contentType: "application/pdf",
+    cacheControl: "31536000",
+  });
+  if (error) throw new Error(error.message);
+  return bucket.getPublicUrl(path).data.publicUrl;
+}
+
+const nombreDeUrl = (url?: string) => decodeURIComponent(url?.split("/").pop()?.split("?")[0] ?? "");
+
 interface Props {
   isOpen: boolean;
   onClose: () => void;
@@ -21,18 +73,22 @@ interface Props {
 
 export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
   const isEditing = !!menuToEdit;
-  const drawerRef = useDrawerA11y(isOpen, onClose);
+  // Escape o un toque afuera no pueden cortar un guardado por la mitad.
+  const ocupado = useRef(false);
+  // Con el compresor abierto tampoco: se perdería lo que ya se cargó.
+  const cerrar = useCallback(() => { if (!ocupado.current) onClose(); }, [onClose]);
+  const drawerRef = useDrawerA11y(isOpen, cerrar);
 
   const [nombre, setNombre] = useState("");
   const [tipo, setTipo] = useState("");
   const [activo, setActivo] = useState(true);
   const [urlArchivo, setUrlArchivo] = useState("");
-  const [urlArchivoMovil, setUrlArchivoMovil] = useState("");
-  const [uploadingDesktop, setUploadingDesktop] = useState(false);
-  const [uploadingMovil, setUploadingMovil] = useState(false);
-  const [nombreDesktop, setNombreDesktop] = useState("");
-  const [nombreMovil, setNombreMovil] = useState("");
-  const [uploadWarning, setUploadWarning] = useState<string | null>(null);
+  // El PDF elegido queda acá y se sube recién al guardar: si se cancela, no queda
+  // un archivo huérfano en Storage.
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null); // con botón al compresor
+  const [revisando, setRevisando] = useState(false);
+  const [subiendo, setSubiendo] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -42,15 +98,11 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
     setNombre(menuToEdit?.nombre ?? "");
     setTipo(menuToEdit?.tipo ?? "");
     setActivo(menuToEdit?.activo ?? true);
-    setUrlArchivo(menuToEdit?.url_archivo ?? "");   
-    setUrlArchivoMovil(menuToEdit?.url_archivo_movil ?? "");
-    setUploadWarning(null);
     setUrlArchivo(menuToEdit?.url_archivo ?? "");
-    setUrlArchivoMovil(menuToEdit?.url_archivo_movil ?? "");
-    setNombreDesktop(menuToEdit?.url_archivo ? decodeURIComponent(menuToEdit.url_archivo.split("/").pop()?.split("?")[0] ?? "") : "");
-    setNombreMovil(menuToEdit?.url_archivo_movil ? decodeURIComponent(menuToEdit.url_archivo_movil.split("/").pop()?.split("?")[0] ?? "") : "");
-    setUploadingDesktop(false);
-    setUploadingMovil(false);
+    setArchivo(null);
+    setAviso(null);
+    setRevisando(false);
+    setSubiendo(false);
     setSaving(false);
     setDeleting(false);
   }, [menuToEdit, isOpen]);
@@ -62,64 +114,67 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
   const handleNombreChange = (v: string) => {
     setNombre(v);
     if (!isEditing) {
-      setTipo(v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
+      setTipo(slugify(v));
     }
   };
 
-  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>, variante: "desktop" | "movil") => {
-    const file = e.target.files?.[0];
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const file = input.files?.[0];
     if (!file) return;
-    if (!tipo) { toast.error("Primero ponele nombre a la carta."); e.target.value = ""; return; }
-    if (file.type !== "application/pdf") { toast.error("Solo archivos PDF."); e.target.value = ""; return; }
-    if (file.size > 20 * 1024 * 1024) { toast.error(`El PDF pesa ${(file.size/1024/1024).toFixed(1)}MB. Máximo 20MB.`); e.target.value = ""; return; }
-    // Aviso de egress/4G: el límite duro sigue en 20MB (cartas provisorias),
-    // pero cada escaneo del QR descarga el archivo completo.
-    if (file.size > 3 * 1024 * 1024) {
-      toast.warning(`Este PDF pesa ${(file.size/1024/1024).toFixed(1)}MB. Lo ideal es menos de 1,5MB: comprimilo para que cargue rápido en el celular.`);
-    }
-    // Anti-JPEG2000: pdf.js no renderiza JPX y la carta sale "sin fotos".
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const tieneJPX = new TextDecoder("latin1").decode(bytes).includes("JPXDecode");
-    if (tieneJPX) {
-      toast.error(
-        "Este PDF tiene imágenes en JPEG2000 y no se verán en el visor. Reexportá desde Corel con compresión de imagen JPEG (no JPEG2000) y volvé a subir.",
-        { duration: 10000 }
-      );
-      e.target.value = "";
-      return;
-    }
-    const setUp = variante === "movil" ? setUploadingMovil : setUploadingDesktop;
-    setUp(true);
+    setRevisando(true);
     try {
-      const supabase = createClient();
-      const slug = variante === "movil" ? `${tipo}-movil` : tipo;
-      // Nombre ÚNICO por versión: con cache de 1 año, re-subir al mismo nombre
-      // podría dejar la carta vieja en el CDN. Un path nuevo nunca está cacheado.
-      const path = `${slug}-${Date.now()}.pdf`;
-      const { error } = await supabase.storage.from("menus").upload(path, file, { upsert: false, contentType: "application/pdf", cacheControl: "31536000" });
-      if (error) { toast.error(error.message || "Falló la subida."); return; }
-      const { data } = supabase.storage.from("menus").getPublicUrl(path);
-      const url = data.publicUrl;
-      if (variante === "movil") { setUrlArchivoMovil(url); setNombreMovil(file.name); }
-      else { setUrlArchivo(url); setNombreDesktop(file.name); }
-      toast.success(`PDF ${variante} subido`);
-    } catch (err) { console.error(err); toast.error("Error al subir."); }
-    finally { setUp(false); e.target.value = ""; }
+      const { sirve, aviso, comprimible } = await revisarPdf(file);
+      if (sirve) setArchivo(file);
+      if (sirve || comprimible) setAviso(aviso ?? null);
+      else toast.error(aviso);
+    } catch (err) {
+      console.error("[MenuDrawer] leer PDF:", err);
+      toast.error("No se pudo leer el archivo. Elegilo de nuevo.");
+    } finally {
+      setRevisando(false);
+      input.value = ""; // permite volver a elegir el mismo archivo
+    }
   };
+
+  const abrirCompresor = () => { ocupado.current = true; setCompresorOpen(true); };
+  const cerrarCompresor = () => { ocupado.current = false; setCompresorOpen(false); };
 
   const handleSave = async () => {
-    if (!urlArchivo) {
-      toast.error("Subí el PDF antes de guardar.");
-      return;
-    }
+    if (nombre.trim().length < 2) { toast.error("Falta el nombre de la carta."); return; }
+    if (!tipo) { toast.error("Falta el identificador."); return; }
+    if (!archivo && !urlArchivo) { toast.error("Elegí el PDF antes de guardar."); return; }
+    ocupado.current = true;
     setSaving(true);
 
     try {
+      let url = urlArchivo;
+      if (archivo) {
+        setSubiendo(true);
+        try {
+          url = await subirPdf(archivo, tipo);
+        } catch (err) {
+          console.error("[MenuDrawer] subir PDF:", err);
+          const muyPesado = err instanceof Error && /exceeded the maximum/i.test(err.message);
+          toast.error(muyPesado
+            ? "El almacenamiento rechazó el PDF por su tamaño. Comprimilo y probá de nuevo."
+            : "No se pudo subir el PDF. No se guardó ningún cambio: revisá tu conexión y probá de nuevo.");
+          return;
+        } finally {
+          setSubiendo(false);
+        }
+        // Ya está arriba: si falla lo que sigue, el reintento no lo sube otra vez.
+        setUrlArchivo(url);
+        setArchivo(null);
+        setAviso(null);
+      }
+
       const formData = new FormData();
-      formData.append("nombre", nombre);
+      formData.append("nombre", nombre.trim());
       formData.append("tipo", tipo);
-      formData.append("url_archivo", urlArchivo);
-      formData.append("url_archivo_movil", urlArchivoMovil);
+      formData.append("url_archivo", url);
+      // Versión móvil aparte: en desuso (carta única). Se conserva la que haya.
+      formData.append("url_archivo_movil", menuToEdit?.url_archivo_movil ?? "");
       formData.append("activo", String(activo));
 
       const res = await upsertMenu(formData, isEditing ? menuToEdit.id : undefined);
@@ -127,12 +182,13 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
         toast.success(isEditing ? "Carta actualizada" : "Carta creada");
         onClose();
       } else {
-        toast.error(res.error);
+        toast.error(Object.values(res.fieldErrors ?? {})[0]?.[0] ?? res.error);
       }
     } catch (err) {
       console.error("[SAVE MENU]", err);
-      toast.error("Error inesperado al guardar.");
+      toast.error("No se pudo guardar. Revisá tu conexión y probá de nuevo.");
     } finally {
+      ocupado.current = false;
       setSaving(false);
     }
   };
@@ -154,11 +210,11 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
     } finally { setDeleting(false); }
   };
 
-  const busy = saving || deleting || uploadingDesktop || uploadingMovil;
+  const busy = saving || deleting || revisando;
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/60 z-40" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/60 z-40" onClick={cerrar} />
       <div ref={drawerRef} className="fixed inset-y-0 right-0 w-full max-w-lg bg-neutral-900 z-50 flex flex-col shadow-2xl">
         <div className="p-4 md:p-6 border-b border-neutral-800">
           <h2 className="text-xl font-bold text-white">
@@ -185,7 +241,7 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
             </label>
             <input
               value={tipo}
-              onChange={(e) => setTipo(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+              onChange={(e) => setTipo(e.target.value.normalize("NFD").toLowerCase().replace(/[^a-z0-9-]/g, ""))}
               disabled={isEditing}
               placeholder="carta-principal"
               className="w-full p-2.5 bg-neutral-950 border border-neutral-800 rounded text-white focus:border-brand-red outline-none disabled:opacity-50 disabled:cursor-not-allowed font-mono text-sm"
@@ -199,62 +255,51 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
               Carta en PDF <span className="text-red-500">*</span>
             </label>
             <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-neutral-800 rounded-lg p-6 cursor-pointer hover:border-neutral-600 transition">
-              {uploadingDesktop ? (
-                <span className="text-neutral-400 text-sm">Subiendo…</span>
+              {revisando ? (
+                <span className="text-neutral-400 text-sm">Revisando el PDF…</span>
+              ) : archivo ? (
+                <>
+                  <FileCheck className="text-amber-400" size={24} />
+                  <span className="text-amber-400 text-sm break-all text-center px-2">{archivo.name} · {enMB(archivo.size)}</span>
+                  <span className="text-neutral-500 text-xs">Se sube al guardar. Tocá para cambiarlo</span>
+                </>
               ) : urlArchivo ? (
                 <>
                   <FileCheck className="text-green-400" size={24} />
-                  <span className="text-green-400 text-sm font-mono break-all text-center px-2">{nombreDesktop || "PDF cargado"}</span>
-                  <span className="text-neutral-600 text-xs">Tocá para reemplazar</span>
+                  <span className="text-green-400 text-sm font-mono break-all text-center px-2">{nombreDeUrl(urlArchivo)}</span>
+                  <span className="text-neutral-500 text-xs">Tocá para reemplazar</span>
                 </>
               ) : (
                 <>
                   <UploadCloud className="text-neutral-500" size={28} />
-                  <span className="text-neutral-400 text-sm">Subir la carta en PDF (máx. 10MB)</span>
+                  <span className="text-neutral-400 text-sm">Elegir la carta en PDF (ideal: menos de {IDEAL})</span>
                 </>
               )}
-              <input type="file" accept="application/pdf" onChange={(e) => handleFileChange(e, "desktop")} className="hidden" disabled={uploadingDesktop} />
+              <input type="file" accept="application/pdf,.pdf" onChange={handleFileChange} className="hidden" disabled={busy} />
             </label>
           </div>
-         <button
-            type="button"
-            onClick={() => setCompresorOpen(true)}
-            className="mt-2 text-xs text-[#C5A059] hover:text-[#E6C987] underline underline-offset-2"
-          >
-            ¿La carta pesa mucho? Comprimí el PDF acá
-          </button>
-          {/* --- UPLOAD VERSIÓN MÓVIL — DESACTIVADO (modelo único de carta, sep-2026) ---
-               No se borró: si el equipo vuelve a querer 2 versiones, descomentar
-               este bloque y el selector en MenuView / MenuVersionPicker.
-          <div>
-            <label className="block text-sm text-neutral-400 mb-2">
-              Versión móvil <span className="text-neutral-600 text-xs">(opcional — si no la subís, se usa la principal)</span>
-            </label>
-            <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-neutral-800 rounded-lg p-6 cursor-pointer hover:border-neutral-600 transition">
-              {uploadingMovil ? (
-                <span className="text-neutral-400 text-sm">Subiendo…</span>
-              ) : urlArchivoMovil ? (
-                <>
-                  <FileCheck className="text-green-400" size={28} />
-                  <span className="text-green-400 text-sm">{nombreMovil || "PDF cargado"}</span>
-                  <span className="text-neutral-600 text-xs">Tocá para reemplazar</span>
-                </>
-              ) : (
-                <>
-                  <UploadCloud className="text-neutral-500" size={28} />
-                  <span className="text-neutral-400 text-sm">Subir PDF móvil (máx. 10MB)</span>
-                </>
-              )}
-              <input type="file" accept="application/pdf" onChange={(e) => handleFileChange(e, "movil")} className="hidden" disabled={uploadingMovil} />
-            </label>
-          </div>
-          --- fin upload móvil desactivado --- */}
-
-          {uploadWarning && (
-            <div className="flex items-start gap-2 mt-2 text-amber-400 text-xs bg-amber-950/30 border border-amber-900/50 rounded p-2">
-              <AlertTriangle size={14} className="shrink-0 mt-0.5" />
-              <span>{uploadWarning}</span>
+          {aviso ? (
+            <div role="alert" className="flex items-start gap-3 bg-amber-950/30 border border-amber-900/50 rounded-lg p-3">
+              <AlertTriangle size={18} className="shrink-0 mt-0.5 text-amber-400" />
+              <div className="space-y-3">
+                <p className="text-sm text-amber-200 leading-relaxed">{aviso}</p>
+                <button
+                  type="button"
+                  onClick={abrirCompresor}
+                  className="min-h-11 px-4 rounded bg-[#C5A059] text-black text-sm font-bold hover:bg-[#E6C987] transition-colors"
+                >
+                  Comprimir el PDF
+                </button>
+              </div>
             </div>
+          ) : (
+            <button
+              type="button"
+              onClick={abrirCompresor}
+              className="text-xs text-[#C5A059] hover:text-[#E6C987] underline underline-offset-2"
+            >
+              ¿La carta pesa mucho? Comprimí el PDF acá
+            </button>
           )}
 
           {/* ACTIVO */}
@@ -275,20 +320,19 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
               {deleting ? "Borrando…" : "Eliminar"}
             </Button>
           )}
-          {/* Cancelar: variante ghost. Nunca se bloquea por uploading, solo por escritura en curso. */}
-          <Button variant="ghost" type="button" onClick={onClose} disabled={saving || deleting} className="w-full md:w-auto border border-neutral-700">
+          <Button variant="ghost" type="button" onClick={cerrar} disabled={saving || deleting} className="w-full md:w-auto border border-neutral-700">
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={busy} fullWidth className="flex-1">
-            {saving ? "Guardando…" : isEditing ? "Actualizar" : "Guardar"}
+            {subiendo ? "Subiendo el PDF…" : saving ? "Guardando…" : isEditing ? "Actualizar" : "Guardar"}
           </Button>
         </div>
       </div>
-     <CompresorModal open={compresorOpen} onClose={() => setCompresorOpen(false)} />
+     <CompresorModal open={compresorOpen} onClose={cerrarCompresor} />
       <ConfirmDialog
         open={confirmOpen} danger loading={deleting}
-        title="¿Eliminar esta Carta?"
-        message="Se elimina la carta de la pagina."
+        title="¿Eliminar esta carta?"
+        message="Deja de verse en el QR y en la web."
         confirmLabel="Eliminar"
         onConfirm={confirmDelete}
         onCancel={() => setConfirmOpen(false)}

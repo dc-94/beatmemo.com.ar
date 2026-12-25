@@ -1,12 +1,15 @@
-// src/app/terminos/page.tsx
-import type { Metadata } from "next";
+// src/app/(site)/terminos/page.tsx
+import { metadataPagina } from "@/lib/metadata";
 import Link from "next/link";
 import { whatsappLink, LEGAL } from "@/lib/config";
 
-export const metadata: Metadata = {
-  title: "Términos y Condiciones | Beatmemo",
-  description: "Términos y condiciones de uso del sitio web de Beatmemo, Rosario.",
-};
+export const metadata = metadataPagina({
+  ruta: "/terminos",
+  titulo: "Términos y Condiciones",
+  descripcion:
+    "Términos y condiciones de uso del sitio web de Beatmemo, Rosario.",
+  imagen: "/og/default.jpg",
+});
 
 export default function TerminosPage() {
   const wsp = whatsappLink();

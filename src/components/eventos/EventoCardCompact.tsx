@@ -1,10 +1,11 @@
-
+// src/components/eventos/EventoCardCompact.tsx
 "use client";
 
 import Image from "next/image";
 import { getOptimizedImageUrl } from "@/lib/utils";
 import { getTema } from "@/lib/evento-tema";
 import type { PublicEvent } from "@/lib/shows-data";
+import { fechaEvento } from "@/utils/date";
 
 function esHoy(fecha: string): boolean {
   const hoyAr = new Intl.DateTimeFormat("en-CA", {
@@ -25,7 +26,7 @@ export default function EventoCardCompact({
   const tema = getTema(estiloTema, superficie);
   const dark = superficie === "dark";
   const hoy = esHoy(evento.fecha);
-  const f = new Date(`${evento.fecha}T${evento.hora}`);
+  const f = fechaEvento(evento.fecha, evento.hora);
   const dia = f.toLocaleDateString("es-AR", { day: "numeric", timeZone: "America/Argentina/Buenos_Aires" });
   const diaSem = f.toLocaleDateString("es-AR", { weekday: "short", timeZone: "America/Argentina/Buenos_Aires" });
   const hora = f.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Argentina/Buenos_Aires" });

@@ -1,21 +1,21 @@
+// src/app/(site)/museo/page.tsx
 import Link from "next/link";
 import MuseoTimeline from "@/components/museo/MuseoTimeline";
 import { whatsappLink } from "@/lib/config";
-import { Metadata } from 'next';
+import { metadataPagina } from "@/lib/metadata";
 import { getSiteContent } from "@/lib/site-content";
 import MuseoHero from "@/components/heroes/MuseoHero";
 import { getSiteConfig } from "@/lib/site-config";
 import EscuelasAviso from "@/components/museo/EscuelasAviso";
 
-export const metadata: Metadata = {
-  title: 'Museo Beatle',
-  description: 'Explora nuestra colección privada y única con objetos históricos sobre la carrera de The Beatles. Una experiencia cultural imperdible en Rosario.',
-  openGraph: {
-    title: 'Museo Beatle | Beatmemo',
-    description: 'Explora nuestra colección privada y única sobre la historia de los Fab Four.',
-    images: ['/og/museo.jpg'],
-  },
-};
+export const metadata = metadataPagina({
+  ruta: "/museo",
+  titulo: "Museo Beatle",
+  descripcion:
+    "Explora nuestra colección privada y única con objetos históricos sobre la carrera de The Beatles. Una experiencia cultural imperdible en Rosario.",
+  imagen: "/og/museo.jpg",
+  social: { descripcion: "Explora nuestra colección privada y única sobre la historia de los Fab Four." },
+});
 
 export default async function MuseoPage() {
   const contenido = await getSiteContent("museo");  

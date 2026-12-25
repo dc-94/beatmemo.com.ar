@@ -4,6 +4,7 @@
 import "server-only";
 import { publicClient } from "@/lib/supabase/public";
 import { registrarError } from "@/lib/system-log";
+import { hoyAR, mesAR } from "@/utils/date";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface PublicEvent {
@@ -49,23 +50,17 @@ async function fail(fnName: string, err: unknown): Promise<EventosResult> {
   return { ok: false, data: [], error: code };
 }
 
-function getLocalTodayString(): string {
-  return new Date().toLocaleDateString("en-CA", {
-    timeZone: "America/Argentina/Buenos_Aires",
-  });
-}
-
 // Síncrono y recibe el cliente: nunca async devolviendo un builder (regla del thenable).
 function buildEventosBaseQuery(supabase: SupabaseClient) {
   return supabase.from("eventos").select(EVENTO_COLS).eq("is_deleted", false);
 }
 
 function sanitizeYearMonth(year?: string, month?: string) {
-  const now = new Date();
+  const actual = mesAR();
   const y = Number(year);
   const m = Number(month);
-  const safeYear = Number.isInteger(y) && y >= 2020 && y <= 2100 ? y : now.getFullYear();
-  const safeMonth = Number.isInteger(m) && m >= 1 && m <= 12 ? m : now.getMonth() + 1;
+  const safeYear = Number.isInteger(y) && y >= 2020 && y <= 2100 ? y : actual.anio;
+  const safeMonth = Number.isInteger(m) && m >= 1 && m <= 12 ? m : actual.mes;
   return { safeYear, safeMonth };
 }
 
@@ -78,7 +73,7 @@ export async function getShowsByView(
   try {
     if (view === "past") {
       const { data, error } = await buildEventosBaseQuery(publicClient)
-        .lt("fecha", getLocalTodayString())
+        .lt("fecha", hoyAR())
         .order("fecha", { ascending: false })
         .order("hora", { ascending: false })
         .order("id", { ascending: false });
@@ -89,7 +84,7 @@ export async function getShowsByView(
     const { safeYear, safeMonth } = sanitizeYearMonth(year, month);
     const mm = String(safeMonth).padStart(2, "0");
     const lastDay = new Date(safeYear, safeMonth, 0).getDate();
-    const hoy = getLocalTodayString();
+    const hoy = hoyAR();
     const primerDiaMes = `${safeYear}-${mm}-01`;
     const startStr = view === "current" && primerDiaMes < hoy ? hoy : primerDiaMes;
     const endStr = `${safeYear}-${mm}-${String(lastDay).padStart(2, "0")}`;
@@ -113,7 +108,7 @@ export async function getUpcomingShows(): Promise<EventosResult> {
   try {
     const { data, error } = await buildEventosBaseQuery(publicClient)
       .in("tipo", ["SHOW", "EVENTO_CULTURAL"])
-      .gte("fecha", getLocalTodayString())
+      .gte("fecha", hoyAR())
       .order("fecha", { ascending: true })
       .order("hora", { ascending: true })
       .order("id", { ascending: true })
@@ -131,7 +126,7 @@ export async function getCulturalEvents(): Promise<EventosResult> {
   try {
     const { data, error } = await buildEventosBaseQuery(publicClient)
       .eq("tipo", "EVENTO_CULTURAL")
-      .gte("fecha", getLocalTodayString())
+      .gte("fecha", hoyAR())
       .order("fecha", { ascending: true })
       .order("id", { ascending: true });
 

@@ -10,6 +10,7 @@ import { useImagenesLocales } from "./editor/useImagenesLocales";
 import { upsertAudioguiaTrack, deleteAudioguiaTrack } from "@/actions/audioguia";
 import { createClient } from "@/lib/supabase/client";
 import Button from "@/components/ui/Button";
+import { slugify } from "@/lib/utils";
 import ConfirmDialog from "../ui/ConfirmDialog";
 
 interface Props {
@@ -81,8 +82,7 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
       const supabase = createClient();
       // Nombre ÚNICO por versión: con cache de 1 año, re-subir al mismo nombre
       // podría servir el audio viejo desde el CDN. Un path nuevo nunca está cacheado.
-      const base = titulo.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
-        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || `track-${nextOrden}`;
+      const base = slugify(titulo).slice(0, 60) || `track-${nextOrden}`;
       const path = `${base}-${Date.now()}.mp3`;
       // upload directo cliente → Storage. No pasa por Server Action ni middleware.
       const [{ error }, segundos] = await Promise.all([

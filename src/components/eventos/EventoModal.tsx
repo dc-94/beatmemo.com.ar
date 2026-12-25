@@ -9,6 +9,7 @@ import { getTema, type Superficie } from "@/lib/evento-tema";
 import { useDrawerA11y } from "@/hooks/useDrawerA11y";
 import type { PublicEvent } from "@/lib/shows-data";
 import { useEffect } from "react";
+import { fechaEvento } from "@/utils/date";
 
 interface Props {
   evento: PublicEvent | null;
@@ -56,8 +57,8 @@ const esShow = evento.tipo === "SHOW";
     return evento.fecha < hoyAr;
   })();
 
-  const fechaObj = new Date(`${evento.fecha}T${evento.hora}`);
-  const fechaLarga = fechaObj.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
+  const fechaObj = fechaEvento(evento.fecha, evento.hora);
+  const fechaLarga = fechaObj.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Argentina/Buenos_Aires" });
   const horaStr = fechaObj.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" , hour12: false, timeZone: "America/Argentina/Buenos_Aires" });
 
   // Mensaje de WhatsApp con nombre + fecha del evento.

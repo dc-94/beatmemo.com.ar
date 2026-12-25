@@ -20,7 +20,8 @@ const libreBaskerville = Libre_Baskerville({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  alternates: { canonical: SITE_URL },
+  // Sin canonical acá: lo heredarían todas las páginas. Cada una declara el suyo
+  // con metadataPagina().
   title: {
     default: "Beatmemo | Museo y Pub Temático en Rosario",
     template: "%s | Beatmemo",

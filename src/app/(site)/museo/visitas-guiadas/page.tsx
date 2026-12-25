@@ -1,18 +1,16 @@
 // src/app/(site)/museo/visitas-guiadas/page.tsx
-import { Metadata } from "next";
+import { metadataPagina } from "@/lib/metadata";
 import { getSiteConfig } from "@/lib/site-config";
 import VisitasGuiadasView from "@/components/museo/VisitasGuiadasView";
 
-export const metadata: Metadata = {
-  title: "Visitas Guiadas",
-  description:
+export const metadata = metadataPagina({
+  ruta: "/museo/visitas-guiadas",
+  titulo: "Visitas Guiadas",
+  descripcion:
     "Visitas guiadas al museo Beatmemo: free tour dominical y recorridos para instituciones educativas en español e inglés.",
- openGraph: {
-    title: 'Visitas Guiadas | Beatmemo',
-    description: 'Elegí como recorrer nuestro museo.',
-    images: ["/og/visitas.jpg"]
-  }
-};
+  imagen: "/og/visitas.jpg",
+  social: { descripcion: "Elegí cómo recorrer nuestro museo." },
+});
 
 export const revalidate = 300;
 

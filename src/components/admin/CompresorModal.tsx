@@ -1,3 +1,4 @@
+// src/components/admin/CompresorModal.tsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -10,10 +11,11 @@ export default function CompresorModal({ open, onClose }: { open: boolean; onClo
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [cargando, setCargando] = useState(true);
 
   // Token fresco cada vez que se abre
   useEffect(() => {
-    if (!open) { setToken(null); setError(null); return; }
+    if (!open) { setToken(null); setError(null); setCargando(true); return; }
     let vivo = true;
     (async () => {
       const res = await generarTokenCompresor();
@@ -46,20 +48,27 @@ export default function CompresorModal({ open, onClose }: { open: boolean; onClo
       <div className="relative w-full max-w-lg h-[560px] bg-neutral-950 border border-neutral-800 rounded-lg shadow-2xl overflow-hidden flex flex-col">
         <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-800">
           <h3 className="text-sm font-bold text-white">Comprimir carta PDF</h3>
-          <button type="button" onClick={onClose} className="text-neutral-400 hover:text-white"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Cerrar el compresor" className="text-neutral-400 hover:text-white"><X size={18} /></button>
         </div>
         {error ? (
           <div className="flex-1 grid place-items-center p-6 text-center text-sm text-red-400">{error}</div>
         ) : !COMPRESOR_URL ? (
           <div className="flex-1 grid place-items-center p-6 text-center text-sm text-neutral-400">Falta configurar <code>NEXT_PUBLIC_COMPRESOR_URL</code>.</div>
         ) : (
-          <iframe
-            ref={iframeRef}
-            src={COMPRESOR_URL}
-            onLoad={() => { if (token) iframeRef.current?.contentWindow?.postMessage({ type: "compresor-token", token }, origin); }}
-            className="flex-1 w-full border-0"
-            title="Compresor de carta PDF"
-          />
+          <div className="relative flex-1">
+            {cargando && (
+              <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-neutral-400">
+                Abriendo el compresor… La primera vez puede tardar un minuto.
+              </p>
+            )}
+            <iframe
+              ref={iframeRef}
+              src={COMPRESOR_URL}
+              onLoad={() => { setCargando(false); if (token) iframeRef.current?.contentWindow?.postMessage({ type: "compresor-token", token }, origin); }}
+              className="relative w-full h-full border-0"
+              title="Compresor de carta PDF"
+            />
+          </div>
         )}
       </div>
     </div>

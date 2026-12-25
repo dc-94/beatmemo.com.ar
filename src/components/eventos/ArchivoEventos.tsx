@@ -8,6 +8,7 @@ import { ChevronDown } from "lucide-react";
 import { getOptimizedImageUrl } from "@/lib/utils";
 import { getTema, type Superficie } from "@/lib/evento-tema";
 import type { PublicEvent } from "@/lib/shows-data";
+import { fechaEvento, hoyAR } from "@/utils/date";
 
 interface EventoConTema extends PublicEvent {
   estilo_tema?: string | null;
@@ -21,8 +22,7 @@ interface Props {
 
 // Agrupa por "YYYY-MM" y arma el label legible del mes.
 function agruparPorMes(eventos: EventoConTema[]) {
-  const ahora = new Date();
-  const claveActual = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}`;
+  const claveActual = hoyAR().slice(0, 7);
 
   const grupos: Record<string, { label: string; eventos: EventoConTema[] }> = {};
   for (const ev of eventos) {
@@ -83,9 +83,9 @@ export default function ArchivoEventos({ eventos, superficie = "dark", onEventoC
               <div className={`grid grid-cols-1 md:grid-cols-2 gap-px ${dark ? "bg-white/5" : "bg-black/5"}`}>
                 {evs.map((ev) => {
                   const tema = getTema(ev.estilo_tema, superficie);
-                  const fecha = new Date(`${ev.fecha}T${ev.hora}`);
-                  const dia = fecha.toLocaleDateString("es-AR", { day: "numeric" });
-                  const diaSem = fecha.toLocaleDateString("es-AR", { weekday: "short" });
+                  const fecha = fechaEvento(ev.fecha, ev.hora);
+                  const dia = fecha.toLocaleDateString("es-AR", { day: "numeric", timeZone: "America/Argentina/Buenos_Aires" });
+                  const diaSem = fecha.toLocaleDateString("es-AR", { weekday: "short", timeZone: "America/Argentina/Buenos_Aires" });
                   return (
                     <button
                       key={ev.id}

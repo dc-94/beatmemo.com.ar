@@ -1,8 +1,7 @@
 // src/app/(site)/pub/page.tsx
-import { Metadata } from "next";
+import { metadataPagina } from "@/lib/metadata";
 import { getSiteContent } from "@/lib/site-content";
 import { getPubFacetas, getWhiskies, getEspacioFotos } from "@/lib/pub-data";
-import CTALink from "@/components/shared/CTALink";
 import PubHero from "@/components/heroes/PubHero";
 import RevealSection from "@/components/pub/RevealSection";
 import PubSubnav from "@/components/pub/PubSubnav";
@@ -12,19 +11,18 @@ import FacetaCocina from "@/components/pub/FacetaCocina";
 import SellosCocina from "@/components/pub/SellosCocina";
 import FacetaHappyHour from "@/components/pub/FacetaHappyHour";
 import FacetaBarra from "@/components/pub/FacetaBarra";
-import CarruselWhisky from "@/components/pub/CarruselWhisky";
+import SeccionWhisky from "@/components/pub/SeccionWhisky";
 import SeccionEspacio from "@/components/pub/SeccionEspacio";
 import CierreCTA from "@/components/pub/CierreCTA";
 
-export const metadata: Metadata = {
-  title: "Pub y Gastronomía",
-  description: "Café, cocina, happy hour, tragos de autor y una colección de whisky en un ambiente temático único.",
-  openGraph: {
-    title: "Pub y Gastronomía | Beatmemo",
-    description: "Gastronomía de autor y los mejores cócteles en un ambiente temático único.",
-    images: ["/og/pub.jpg"],
-  },
-};
+export const metadata = metadataPagina({
+  ruta: "/pub",
+  titulo: "Pub y Gastronomía",
+  descripcion:
+    "Café, cocina, happy hour, tragos de autor y una colección de whisky en un ambiente temático único.",
+  imagen: "/og/pub.jpg",
+  social: { descripcion: "Gastronomía de autor y los mejores cócteles en un ambiente temático único." },
+});
 
 export const revalidate = 300;
 
@@ -92,19 +90,8 @@ export default async function PubPage() {
         <FacetaBarra contenido={cBarra} items={facetas.barra_autor ?? []} />
       </RevealSection>
       <RevealSection>
-        <section id="whisky" className="py-16 lg:py-24 bg-[#080808] text-white scroll-mt-24">
-          <div className="max-w-6xl mx-auto px-4 text-center mb-10">
-            <p className="text-[#E6C987] uppercase tracking-[0.34em] text-[11px] font-bold mb-2">{cWhisky?.subtitulo || "La colección"}</p>
-            <h2 className="font-serif text-3xl lg:text-4xl font-bold mb-3">{cWhisky?.titulo || "The Whisky Collection"}</h2>
-            {cWhisky?.cuerpo && <p className="text-white/60 max-w-xl mx-auto">{cWhisky.cuerpo}</p>}
-        </div>
-          <CarruselWhisky whiskies={whiskies} />
-          {cWhisky?.cta_mostrar && cWhisky.cta_texto && cWhisky.cta_link && (
-            <div className="text-center mt-10"><CTALink href={cWhisky.cta_link} texto={cWhisky.cta_texto} /></div>
-          )}
-        </section>
-
-        </RevealSection>
+        <SeccionWhisky contenido={cWhisky} whiskies={whiskies} />
+      </RevealSection>
       <RevealSection>
         <CierreCTA />
       </RevealSection>

@@ -1,3 +1,4 @@
+// src/components/home/AgendaPreview.tsx
 "use client";
 
 import Link from "next/link";
@@ -9,6 +10,7 @@ import EventoModal from "@/components/eventos/EventoModal";
 import type { PublicEvent } from "@/lib/shows-data";
 import { useState, useRef, useEffect } from "react";
 import { getTema, temaDeEvento } from "@/lib/evento-tema";
+import { fechaEvento } from "@/utils/date";
 
 const TZ = "America/Argentina/Buenos_Aires";
 const HORA_FMT: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TZ };
@@ -103,7 +105,7 @@ function DesktopAccordionCard({
     }: { show: EventoConHoy; isExpanded: boolean; onHover: () => void; onOpen: () => void }) {
     const tema = getTema(temaDeEvento(show.tipo, show.ciclos?.estilo_tema), "dark");
     const wpUrl = whatsappLink(WA_MESSAGES.reservaShow(show.titulo, show.fecha));
-    const dateObj = new Date(`${show.fecha}T${show.hora}`);
+    const dateObj = fechaEvento(show.fecha, show.hora);
     const fechaStr = dateObj.toLocaleDateString("es-AR", { day: "numeric", month: "long", timeZone: "America/Argentina/Buenos_Aires" });
     const fechaCorta = dateObj.toLocaleDateString("es-AR", { day: "numeric", month: "short", timeZone: "America/Argentina/Buenos_Aires" });
     const hoy = show.esHoy;
@@ -183,7 +185,7 @@ function MobileAccordionRow({
 }: { show: EventoConHoy; isOpen: boolean; onToggle: () => void; onOpenModal: () => void }) {
   const tema = getTema(temaDeEvento(show.tipo, show.ciclos?.estilo_tema), "dark");
   const wpUrl = whatsappLink(WA_MESSAGES.reservaShow(show.titulo, show.fecha));
-  const f = new Date(`${show.fecha}T${show.hora}`);
+  const f = fechaEvento(show.fecha, show.hora);
   const dia = f.toLocaleDateString("es-AR", { day: "numeric", timeZone: TZ });
   const diaSem = f.toLocaleDateString("es-AR", { weekday: "short", timeZone: TZ });
   const hora = f.toLocaleTimeString("es-AR", HORA_FMT);
