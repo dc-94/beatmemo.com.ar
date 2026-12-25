@@ -1,11 +1,14 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Plus, Settings2, ChevronDown ,Search, X} from "lucide-react";
+import { Plus, Settings2, ChevronDown, Search, X, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import EventDrawer from "@/components/admin/EventDrawer";
 import CiclosDrawer from "@/components/admin/CiclosDrawer";
 import { getOptimizedImageUrl } from "@/lib/utils";
 import Button from "@/components/ui/Button";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { archivarEventosDelMes } from "@/actions/eventos";
 
 // Agrupa por "YYYY-MM": mes en curso + futuros ascendente, pasados al final.
 function agruparPorMes(shows: any[]) {
@@ -26,7 +29,7 @@ function agruparPorMes(shows: any[]) {
       ? "Este mes"
       : new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" });
     const items = [...grupos[clave]].sort((a, b) => (a.fecha + (a.hora ?? "")).localeCompare(b.fecha + (b.hora ?? "")));
-    return { clave, label, items };
+    return { clave, label, items, pasado: clave < claveActual };
   });
 }
 
@@ -39,6 +42,8 @@ export default function ShowsClient({ shows, ciclos: ciclosIniciales, userRole }
   const [searchTerm, setSearchTerm] = useState("");
   const [filterTipo, setFilterTipo] = useState("");
   const [filterCiclo, setFilterCiclo] = useState("");
+  const [mesAEliminar, setMesAEliminar] = useState<{ clave: string; label: string; total: number } | null>(null);
+  const [eliminandoMes, setEliminandoMes] = useState(false);
 
   const filteredShows = shows.filter((show: any) => {
     const matchesSearch = show.titulo.toLowerCase().includes(searchTerm.toLowerCase());
@@ -86,6 +91,25 @@ export default function ShowsClient({ shows, ciclos: ciclosIniciales, userRole }
 
   const handleEdit = (show: any) => { setEventToEdit(show); setIsOpen(true); };
   const handleCreateNew = () => { setEventToEdit(null); setIsOpen(true); };
+
+  const confirmarEliminarMes = async () => {
+    if (!mesAEliminar) return;
+    setEliminandoMes(true);
+    try {
+      const res = await archivarEventosDelMes(mesAEliminar.clave);
+      if (res.success) {
+        toast.success(`Eventos de ${mesAEliminar.label} eliminados`);
+        setMesAEliminar(null);
+      } else {
+        toast.error(res.error || "No se pudo eliminar el mes");
+      }
+    } catch (e) {
+      console.error("[ShowsClient] eliminar mes falló:", e);
+      toast.error("No se pudo eliminar. Revisá tu conexión y probá de nuevo.");
+    } finally {
+      setEliminandoMes(false);
+    }
+  };
 
   return (
     <div className="w-full min-h-screen space-y-5 flex flex-col">
@@ -153,7 +177,7 @@ export default function ShowsClient({ shows, ciclos: ciclosIniciales, userRole }
         </div>
       ) : (
         <div className="space-y-3">
-          {grupos.map(({ clave, label, items }) => {
+          {grupos.map(({ clave, label, items, pasado }) => {
             const abierto = abiertos.has(clave);
             return (
               <div key={clave} className="border border-neutral-800 rounded-lg overflow-hidden">
@@ -187,6 +211,17 @@ export default function ShowsClient({ shows, ciclos: ciclosIniciales, userRole }
                         </div>
                       </button>
                     ))}
+                    {/* Con un filtro puesto se ven solo algunos: borrar "el mes"
+                        se llevaría también los que no están en pantalla. */}
+                    {pasado && !hayFiltro && (
+                      <button
+                        type="button"
+                        onClick={() => setMesAEliminar({ clave, label, total: items.length })}
+                        className="lg:col-span-2 min-h-11 flex items-center justify-center gap-2 rounded-lg border border-red-900/50 text-sm font-medium text-red-400 hover:bg-red-950/40 transition-colors"
+                      >
+                        <Trash2 size={16} /> Eliminar todo {label}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -194,6 +229,21 @@ export default function ShowsClient({ shows, ciclos: ciclosIniciales, userRole }
           })}
         </div>
       )}
+
+      <ConfirmDialog
+        open={mesAEliminar !== null}
+        danger
+        title={`¿Eliminar todo ${mesAEliminar?.label ?? ""}?`}
+        message={
+          mesAEliminar
+            ? `${mesAEliminar.total === 1 ? "Se quita 1 evento" : `Se quitan ${mesAEliminar.total} eventos`} del panel y de "Anteriores" en la agenda pública.`
+            : ""
+        }
+        confirmLabel="Eliminar mes"
+        loading={eliminandoMes}
+        onConfirm={confirmarEliminarMes}
+        onCancel={() => setMesAEliminar(null)}
+      />
 
       {/* Drawers */}
       <EventDrawer

@@ -3,6 +3,7 @@
 
 import "server-only";
 import { publicClient } from "@/lib/supabase/public";
+import { registrarError } from "@/lib/system-log";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface PublicEvent {
@@ -39,15 +40,11 @@ async function fail(fnName: string, err: unknown): Promise<EventosResult> {
   const stack =
     e?.details || e?.hint ? `details: ${e?.details ?? "-"} | hint: ${e?.hint ?? "-"}` : null;
 
-  try {
-    await publicClient.rpc("log_system_error", {
-      p_message: `[${fnName}] ${e?.message ?? "Unknown error"}`,
-      p_stack: stack,
-      p_dedup_key: `shows:${fnName}:${code}`,
-    });
-  } catch (logErr) {
-    console.error(`[DATA_ERROR][${fnName}] fallo al persistir en system_errors:`, logErr);
-  }
+  await registrarError({
+    mensaje: `[${fnName}] ${e?.message ?? "Unknown error"}`,
+    clave: `shows:${fnName}:${code}`,
+    detalle: stack,
+  });
 
   return { ok: false, data: [], error: code };
 }

@@ -6,18 +6,14 @@ import { toast } from "sonner";
 import { CheckCircle2, AlertTriangle, ChevronDown } from "lucide-react";
 import { marcarErrorResuelto } from "@/actions/system-errors";
 import { explicarError, origenError } from "@/lib/error-helpers";
+import { fechaHoraAR } from "@/utils/date";
+import CopiarErrorBoton, { type ErrorCopiable } from "@/components/admin/CopiarErrorBoton";
 
-interface SystemError {
+interface SystemError extends ErrorCopiable {
   id: string;
-  error_message: string;
-  stack_trace: string | null;
   dedup_key: string | null;
-  veces: number;
-  ultimo_visto: string;
-  url: string | null;
   resolved: boolean;
   resolved_at: string | null;
-  created_at: string;
 }
 
 const SEV_COLOR = {
@@ -26,9 +22,7 @@ const SEV_COLOR = {
   baja: "text-neutral-400 bg-neutral-900 border-neutral-800",
 };
 
-function fmt(iso: string) {
-  return new Date(iso).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
-}
+const esUrlPropia = (url: string) => /^https:\/\/([a-z0-9-]+\.)*beatmemo\.com(\.ar)?(\/|$)/i.test(url);
 
 export default function ErroresClient({ errores, rol }: { errores: SystemError[]; rol: string }) {
   const esSuperadmin = rol === "SUPERADMIN";
@@ -78,8 +72,8 @@ export default function ErroresClient({ errores, rol }: { errores: SystemError[]
             </div>
             <p className="text-neutral-400 text-sm mt-1">{info.causa}</p>
             <p className="text-neutral-600 text-xs mt-1.5">
-              Visto {err.veces} {err.veces === 1 ? "vez" : "veces"} · última: {fmt(err.ultimo_visto)}
-              {err.resolved_at && ` · Resuelto: ${fmt(err.resolved_at)}`}
+              Visto {err.veces} {err.veces === 1 ? "vez" : "veces"} · última: {fechaHoraAR(err.ultimo_visto)}
+              {err.resolved_at && ` · Resuelto: ${fechaHoraAR(err.resolved_at)}`}
             </p>
           </div>
           <ChevronDown size={16} className={`shrink-0 text-neutral-500 transition-transform ${expandido ? "rotate-180" : ""}`} />
@@ -98,23 +92,46 @@ export default function ErroresClient({ errores, rol }: { errores: SystemError[]
                 {err.stack_trace && `\n\n${err.stack_trace}`}
               </pre>
             </div>
-             {!err.resolved && esSuperadmin && (
-              <button
-                onClick={(e) => { e.stopPropagation(); handleResolver(err.id); }}
-                disabled={resolviendo === err.id}
-                className="bg-green-700 hover:bg-green-600 text-white text-sm font-semibold px-4 py-2 rounded transition disabled:opacity-50"
-              >
-                {resolviendo === err.id ? "Marcando…" : "Marcar como resuelto"}
-              </button>
-            )}
             {err.url && (
               <div>
                 <p className="text-xs uppercase tracking-wider text-neutral-500 mb-1">Ubicación</p>
-                <a href={err.url} target="_blank" rel="noopener noreferrer" className="text-neutral-300 text-sm break-all underline decoration-neutral-600 hover:text-white">
-                  {err.url}
-                </a>
+                {/* La URL la manda un visitante anónimo: solo es link si es de Beatmemo. */}
+                {esUrlPropia(err.url) ? (
+                  <a href={err.url} target="_blank" rel="noopener noreferrer" className="text-neutral-300 text-sm break-all underline decoration-neutral-600 hover:text-white">
+                    {err.url}
+                  </a>
+                ) : (
+                  <p className="text-neutral-300 text-sm break-all">{err.url}</p>
+                )}
               </div>
             )}
+            {err.ocurrencias.length > 0 && (
+              <div>
+                <p className="text-xs uppercase tracking-wider text-neutral-500 mb-1">
+                  {err.veces > err.ocurrencias.length ? `Últimas ${err.ocurrencias.length} de ${err.veces} veces` : "Cada vez que pasó"}
+                </p>
+                <ol className="max-h-64 overflow-y-auto divide-y divide-white/5 bg-black/40 rounded px-2.5">
+                  {err.ocurrencias.map((o, i) => (
+                    <li key={`${o.fecha}-${i}`} className="py-2 text-xs">
+                      <span className="text-neutral-300 tabular-nums">{fechaHoraAR(o.fecha)}</span>
+                      <span className="block text-neutral-400 break-words mt-0.5">{o.detalle ?? "Sin detalle"}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2.5">
+              {!err.resolved && esSuperadmin && (
+                <button
+                  onClick={() => handleResolver(err.id)}
+                  disabled={resolviendo === err.id}
+                  className="bg-green-700 hover:bg-green-600 text-white text-sm font-semibold px-4 py-2 rounded transition disabled:opacity-50"
+                >
+                  {resolviendo === err.id ? "Marcando…" : "Marcar como resuelto"}
+                </button>
+              )}
+              <CopiarErrorBoton error={err} />
+            </div>
             {!err.resolved && !esSuperadmin && (
               <p className="text-neutral-500 text-xs italic">
                 Avisá a un administrador para resolverlo.

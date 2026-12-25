@@ -12,7 +12,9 @@ import { publicClient } from "@/lib/supabase/public";
 // import MenuVersionPicker from "./MenuVersionPicker";
 import PdfViewer from "./PdfViewer";
 import { Star, CalendarDays,ArrowRight ,MessageCircle } from "lucide-react";
-import { GOOGLE_REVIEW_URL, SITE_URL, SOCIAL, whatsappLink, WA_MESSAGES } from "@/lib/config";
+import { whatsappLink, WA_MESSAGES } from "@/lib/config";
+import { getSiteConfig } from "@/lib/site-config";
+import { registrarError } from "@/lib/system-log";
 
 interface Menu {
   id: string;
@@ -24,6 +26,27 @@ interface Menu {
   orden: number;
 }
 
+/** Las cartas, o null si la base falló (no es lo mismo que "no hay cartas"). */
+async function leerCartas(): Promise<Menu[] | null> {
+  let falla: string;
+  try {
+    // Lectura pública: publicClient, sin cookies (Regla del cliente público).
+    const { data, error } = await publicClient
+      .from("menus")
+      .select("id, tipo, nombre, url_archivo,url_archivo_movil, version, orden")
+      .eq("is_deleted", false)
+      .eq("activo", true)
+      .order("orden", { ascending: true });
+    if (!error) return (data as Menu[]) ?? [];
+    falla = error.message;
+  } catch (e) {
+    falla = e instanceof Error ? e.message : "desconocida";
+  }
+  console.error("[MenuView]", falla);
+  await registrarError({ mensaje: `[MenuView] ${falla}`, clave: "menu:leer-cartas" });
+  return null;
+}
+
 export default async function MenuView({
   tipo,
   isQr,
@@ -31,22 +54,41 @@ export default async function MenuView({
   tipo?: string;
   isQr: boolean;
 }) {
-  // Lectura pública: publicClient, sin cookies (Regla del cliente público).
-  const { data } = await publicClient
-    .from("menus")
-    .select("id, tipo, nombre, url_archivo,url_archivo_movil, version, orden")
-    .eq("is_deleted", false)
-    .eq("activo", true)
-    .order("orden", { ascending: true });
+  // El contacto sale de Configuración (con los valores de config.ts de respaldo).
+  const [menus, config] = await Promise.all([leerCartas(), getSiteConfig()]);
+  const whatsapp = config.whatsapp_numero;
 
-  const menus = (data as Menu[]) ?? [];
+  // CRÍTICO: en el QR la URL visible es qr.beatmemo.com.ar/
+  const basePath = isQr ? "/" : "/menu";
 
-  if (menus.length === 0) {
+  // Sin cartas de mentira: mostrar precios viejos o inventados es peor que avisar.
+  if (!menus || menus.length === 0) {
     return (
       <main className="min-h-screen bg-[#FAF7F2] text-[#2C2924] flex items-center justify-center px-6">
         <div className="text-center space-y-4">
-          <h1 className="font-serif text-2xl">Estamos actualizando nuestra carta</h1>
-          <p className="text-[#5C5852] text-sm">Volvé en un ratito, o consultanos por WhatsApp.</p>
+          <h1 className="font-serif text-2xl">
+            {menus ? "Estamos actualizando nuestra carta" : "No pudimos traer la carta"}
+          </h1>
+          <p className="text-[#5C5852] text-sm">
+            {menus ? "Volvé en un ratito, o consultanos por WhatsApp." : "Probá de nuevo en un momento, o pedila por WhatsApp."}
+          </p>
+          <div className="flex flex-col gap-2.5 pt-2">
+            <a
+              href={whatsappLink(WA_MESSAGES.cartaNoCarga, whatsapp)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 bg-[#2C2924] text-[#FAF7F2] px-6 py-3.5 font-bold uppercase tracking-widest text-[11px] hover:bg-[#413c35] transition-colors"
+            >
+              <MessageCircle size={14} /> Pedirla por WhatsApp
+            </a>
+            {/* <a> y no <Link>: tiene que volver a pedir la página al servidor. */}
+            <a
+              href={basePath}
+              className="flex items-center justify-center border border-[#A68966] text-[#A68966] px-6 py-3.5 font-bold uppercase tracking-widest text-[11px] hover:bg-[#A68966] hover:text-white transition-colors"
+            >
+              Reintentar
+            </a>
+          </div>
         </div>
       </main>
     );
@@ -55,16 +97,15 @@ export default async function MenuView({
   // ?tipo=basura cae a la primera carta: no rompe la página (anti-tampering).
   const activa = menus.find((m) => m.tipo === tipo) ?? menus[0];
 
-  // CRÍTICO: en el QR la URL visible es qr.beatmemo.com.ar/
-  const basePath = isQr ? "/" : "/menu";
-
   return (
     <main className="min-h-screen bg-[#FAF7F2] text-[#2C2924]">
       <div className="max-w-4xl mx-auto px-4 py-5">
         {/* LOGO MÍNIMO — solo en QR (en web ya está la navbar del sitio) */}
         {isQr && (
           <div className="flex justify-center mb-4">
-            <Link href={SITE_URL} aria-label="Beatmemo">
+            {/* Vuelve a la carta y no al sitio: hasta el cambio de dominio,
+                beatmemo.com.ar muestra una advertencia de certificado. */}
+            <Link href={basePath} aria-label="Beatmemo, volver a la carta">
               <Image
                 src="/brand/logo_BLANCO.svg"
                 alt="Beatmemo"
@@ -110,6 +151,7 @@ export default async function MenuView({
           key={activa.id}
           url={activa.url_archivo}
           version={activa.version}
+          whatsapp={whatsapp}
         />
         {/* --- SELECTOR MÓVIL/DESKTOP — DESACTIVADO (revertir si vuelven a 2 versiones) ---
         <MenuVersionPicker
@@ -123,7 +165,7 @@ export default async function MenuView({
         {/* CTAs — jerarquía deliberada: una acción principal, una secundaria,
             accesorios abajo. Seis botones del mismo peso = ninguno se toca. */}
         <div className="mt-2 mb-4 space-y-3">          
-           <a href={whatsappLink(WA_MESSAGES.reservaMesa)}
+           <a href={whatsappLink(WA_MESSAGES.reservaMesa, whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full flex items-center justify-center gap-2 bg-[#2C2924] text-[#FAF7F2] px-6 py-3.5 font-bold uppercase tracking-widest text-[11px] hover:bg-[#413c35] transition-colors"
@@ -143,7 +185,7 @@ export default async function MenuView({
 */}
           {/* TERCIARIO — reseña */}
           
-          <a  href={GOOGLE_REVIEW_URL}
+          <a  href={config.google_review_url}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full flex items-center justify-center gap-2 bg-[#C5A059] text-black px-6 py-3.5 font-bold uppercase tracking-widest text-[11px] hover:bg-[#E6C987] transition-colors"
@@ -157,9 +199,9 @@ export default async function MenuView({
               <div className="flex items-center gap-1">
                 <span className="text-[10px] uppercase tracking-widest text-[#8A857C] mr-1">Seguinos</span>
 
-                {SOCIAL.instagram && (
+                {config.instagram_url && (
                   
-                   <a href={SOCIAL.instagram}
+                   <a href={config.instagram_url}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
@@ -171,9 +213,9 @@ export default async function MenuView({
                   </a>
                 )}
 
-                {SOCIAL.facebook && (
+                {config.facebook_url && (
                   
-                  <a  href={SOCIAL.facebook}
+                  <a  href={config.facebook_url}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Facebook"
@@ -186,7 +228,7 @@ export default async function MenuView({
                 )}
 
                 
-                <a  href={whatsappLink("Hola, quiero hacer una reserva.")}
+                <a  href={whatsappLink("Hola, quiero hacer una reserva.", whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp"

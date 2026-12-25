@@ -2,19 +2,21 @@
 import "server-only";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.RESEND_FROM || "Beatmemo <no-reply@beatmemo.com.ar>";
 
 interface MailInput { to: string; subject: string; html: string; text?: string }
 
 /** Best-effort: nunca tira. Si falla, logueamos y seguimos. */
 export async function sendMail({ to, subject, html }: MailInput): Promise<boolean> {
-  if (!process.env.RESEND_API_KEY) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
     console.warn("[mail] RESEND_API_KEY sin configurar; se omite el envío a", to);
     return false;
   }
   try {
-    const { error } = await resend.emails.send({
+    // Acá y no arriba del archivo: sin clave, el constructor tira error y
+    // rompería cualquier página que importe este módulo.
+    const { error } = await new Resend(apiKey).emails.send({
       from: FROM,
       to,
       subject,

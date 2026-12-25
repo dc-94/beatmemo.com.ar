@@ -15,6 +15,7 @@ export default async function ShowsPage() {
   const { data: shows, error: showsError } = await supabase
     .from('eventos')
     .select('*')
+    .eq('is_deleted', false) // los archivados no se listan, igual que en las demás pantallas
     .order('fecha', { ascending: false });
 
   if (showsError) console.error("Error al cargar shows:", showsError);

@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { Calendar, Coffee, Activity, ShieldAlert } from "lucide-react";
 import { explicarError, origenError } from "@/lib/error-helpers";
+import { fechaHoraAR } from "@/utils/date";
+
 export default async function AdminDashboardPage() {
   const supabase = await createClient();
 
@@ -89,7 +91,7 @@ export default async function AdminDashboardPage() {
                     </div>
                   </div>
                   <p className="text-neutral-500 text-xs mt-0.5">
-                    {new Date(err.ultimo_visto).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}
+                    {fechaHoraAR(err.ultimo_visto)}
                   </p>
                 </Link>
               );

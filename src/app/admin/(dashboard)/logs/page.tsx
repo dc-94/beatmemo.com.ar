@@ -5,6 +5,7 @@ import { Fragment } from "react";
 import { guardAction } from "@/lib/guard";
 import { redirect } from "next/navigation";
 import LogsFiltersToggle from "@/components/admin/LogsFiltersToggle";
+import { fechaHoraAR } from "@/utils/date";
 
 // Agregá arriba del componente en logs/page.tsx
 const ACTION_LABELS: Record<string, string> = {
@@ -13,6 +14,7 @@ const ACTION_LABELS: Record<string, string> = {
   UPDATE_SHOW: "Editó un evento",
   SOFT_DELETE_SHOW: "Eliminó un evento",
   HARD_DELETE_SHOW: "Borró un evento (definitivo)",
+  ARCHIVE_SHOWS_MONTH: "Eliminó un mes de eventos",
   CREATE_PUB_ITEM: "Creó un plato/trago",
   UPDATE_PUB_ITEM: "Editó un plato/trago",
   SOFT_DELETE_PUB_ITEM: "Eliminó un plato/trago",
@@ -194,9 +196,7 @@ export default async function LogsPage({ searchParams }: {
                         "Acción registrada"}
                   </td>
                   <td className="p-4 text-neutral-500 whitespace-nowrap">
-                    {new Date(log.created_at).toLocaleString("es-AR", {
-                      timeZone: "America/Argentina/Buenos_Aires",
-                    })}
+                    {fechaHoraAR(log.created_at)}
                   </td>
                 </tr>
                   </Fragment>
@@ -224,7 +224,7 @@ export default async function LogsPage({ searchParams }: {
                 ? "Acceso exitoso"
                 : log.metadata?.item_nombre || log.metadata?.show_titulo || log.metadata?.promo_titulo || log.metadata?.menu_nombre || log.metadata?.message || "Acción registrada";
             const hora = new Date(log.created_at).toLocaleTimeString("es-AR", {
-              timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit",
+              timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
             });
             return (
               <Fragment key={log.id}>

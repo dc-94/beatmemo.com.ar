@@ -113,3 +113,43 @@ export async function deleteEvento(showId: string): Promise<ActionResponse> {
     return { success: false, error: "Error inesperado de servidor al eliminar." };
   }
 }
+
+// ============================================================================
+// ELIMINAR UN MES PASADO COMPLETO (siempre archiva, nunca borra físico)
+// ============================================================================
+export async function archivarEventosDelMes(mes: string): Promise<ActionResponse> {
+  try {
+    const guard = await guardAction({ intent: "ARCHIVE_SHOWS_MONTH", table: "eventos" });
+    if (!guard.ok) return guard.response;
+    const { supabase, user } = guard;
+
+    // "YYYY-MM". La función de la base vuelve a validarlo y rechaza el mes en
+    // curso y los futuros, aunque alguien llame a esta action a mano.
+    if (typeof mes !== "string" || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(mes)) {
+      return { success: false, error: "Mes inválido." };
+    }
+
+    const { data, error } = await supabase.rpc("archivar_eventos_del_mes", { p_mes: mes });
+    if (error) {
+      console.error("[DB ERROR ARCHIVE MONTH]:", error);
+      return { success: false, error: "No se pudo eliminar el mes. No se modificó ningún evento." };
+    }
+
+    const ids = (data ?? []) as string[];
+
+    // Los ids quedan en la auditoría: con ellos se puede recuperar justo este mes.
+    await logAdminAction(
+      "ARCHIVE_SHOWS_MONTH",
+      "eventos",
+      user.id,
+      { email: user.email, item_nombre: `${mes} (${ids.length} eventos)`, ids },
+      null
+    );
+
+    revalidarTabla("eventos");
+    return { success: true };
+  } catch (error) {
+    console.error("[SERVER ACTION FATAL ERROR]:", error);
+    return { success: false, error: "Error inesperado de servidor al eliminar el mes." };
+  }
+}

@@ -1,5 +1,6 @@
 // src/components/home/Pub.tsx
 import { publicClient } from "@/lib/supabase/public";
+import { registrarError } from "@/lib/system-log";
 import { getSiteContent } from "@/lib/site-content";
 import type { ComponentProps } from "react";
 import PubUI, { type PubItem } from "./PubUI";
@@ -43,13 +44,11 @@ export async function getPubHomeProps(): Promise<ComponentProps<typeof PubUI>> {
 
   if (error) {
     console.error("[DATA_ERROR][Pub.home]", JSON.stringify(error));
-    try {
-      await publicClient.rpc("log_system_error", {
-        p_message: `[Pub.home] ${error.message}`,
-        p_stack: error.details ?? null,
-        p_dedup_key: `pub:home:${error.code ?? "UNKNOWN"}`,
-      });
-    } catch { /* el logueo nunca rompe el render */ }
+    await registrarError({
+      mensaje: `[Pub.home] ${error.message}`,
+      clave: `pub:home:${error.code ?? "UNKNOWN"}`,
+      detalle: error.details,
+    });
   }
 
   const items = (data ?? []) as PubItem[];

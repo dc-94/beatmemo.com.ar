@@ -12,6 +12,73 @@ interface ErrorExplicado {
 
 // Códigos SQLSTATE de Postgres y patrones de mensaje conocidos.
 const PATRONES: Array<{ match: RegExp; info: ErrorExplicado }> = [
+  // ── CARTA (visor de PDF) ──────────────────────────────────────────────────
+  // Van PRIMERO: sus mensajes pueden traer la URL del archivo ("storage") o la
+  // palabra "timeout", y caerían en los patrones genéricos de más abajo.
+  {
+    match: /\[CLIENT\] (load|render):.*(is not a function|is not defined|can't find variable|is not a constructor|undefined is not)/i,
+    info: {
+      titulo: "La carta no es compatible con el navegador de un cliente",
+      causa: "El celular usa un navegador viejo, o el que traen adentro apps como Instagram, y le faltan funciones que el visor necesita. No es la conexión.",
+      accion: "Si es aislado, ignorar: el cliente ve un botón para abrir el PDF directo. Si se repite, pasar el mensaje técnico (dice qué navegador es) a soporte.",
+      severidad: "alta",
+    },
+  },
+  {
+    match: /\[CLIENT\] load:.*(timeout|loading aborted)/i,
+    info: {
+      titulo: "La carta tardó demasiado en un dispositivo",
+      causa: "La descarga se frenó y no se recuperó después de varios intentos: suele ser wifi o datos con muy poca señal.",
+      accion: "Si es aislado, ignorar. Si se repite, revisar el wifi del local y pasar la carta por el compresor para que pese menos.",
+      severidad: "media",
+    },
+  },
+  {
+    match: /\[CLIENT\] load:.*unexpected server response \(4/i,
+    info: {
+      titulo: "El archivo de la carta no está disponible",
+      causa: "El PDF que figura en el panel no existe o no se puede leer. Les pasa a todos los clientes, no a uno solo.",
+      accion: "Entrar a Menú QR, editar esa carta y volver a subir el PDF.",
+      severidad: "alta",
+    },
+  },
+  {
+    match: /render-en-blanco/i,
+    info: {
+      titulo: "Una página de la carta salió en blanco",
+      causa: "El celular del cliente no pudo dibujarla, o esa página del PDF está realmente vacía.",
+      accion: "Abrir la carta y revisar que no tenga páginas vacías. Si están todas bien, ignorar salvo que se repita.",
+      severidad: "media",
+    },
+  },
+  {
+    match: /\[CLIENT\] render:/i,
+    info: {
+      titulo: "La carta no se mostró en el dispositivo de un cliente",
+      causa: "El visor descargó la carta pero el celular no pudo dibujarla. Pasa en algunos modelos, no en todos.",
+      accion: "Si es aislado, ignorar: el cliente ve los botones para abrir el PDF o pedirla por WhatsApp. Si se repite, aligerar el PDF con el compresor.",
+      severidad: "media",
+    },
+  },
+  {
+    match: /\[CLIENT\] load:/i,
+    info: {
+      titulo: "Se cortó la descarga de la carta en un dispositivo",
+      causa: "La conexión del cliente se interrumpió y los reintentos automáticos no alcanzaron.",
+      accion: "Si es aislado, ignorar. Si hay muchos el mismo día, revisar el wifi del local.",
+      severidad: "baja",
+    },
+  },
+  {
+    match: /\[MenuView\]/,
+    info: {
+      titulo: "La carta no se pudo leer de la base de datos",
+      causa: "Falló la consulta de las cartas. Mientras dure, los clientes ven un aviso con el botón de WhatsApp en lugar de la carta.",
+      accion: "Abrir el QR y comprobar si ya funciona. Si sigue fallando, avisar a soporte técnico: afecta a todos los clientes.",
+      severidad: "alta",
+    },
+  },
+  // ── GENERALES ─────────────────────────────────────────────────────────────
     {
     match: /Could not find the table|schema cache|PGRST205/i,
     info: {
@@ -93,24 +160,6 @@ const PATRONES: Array<{ match: RegExp; info: ErrorExplicado }> = [
       severidad: "baja",
     },
   },
-  {
-  match: /render-en-blanco|\[CLIENT\].*\brender:/i,
-  info: {
-    titulo: "La carta no se mostró en el dispositivo de un cliente",
-    causa: "El visor descargó la carta pero el celular no pudo dibujarla. Pasa en algunos modelos o navegadores viejos, no en todos.",
-    accion: "Si es aislado, ignorar: el cliente igual ve el botón para pedir la carta por WhatsApp. Si el contador sube mucho, conviene aligerar el PDF.",
-    severidad: "media",
-  },
-},
-{
-  match: /\[CLIENT\].*\bload:|No pudimos cargar la carta/i,
-  info: {
-    titulo: "No se pudo cargar la carta en un dispositivo",
-    causa: "Falló la descarga o apertura del PDF: suele ser la conexión del cliente, o que el archivo no está disponible.",
-    accion: "Si es masivo, revisar que el PDF esté subido. Si es aislado, es la red del cliente.",
-    severidad: "media",
-  },
-},
 ];
 
 const DESCONOCIDO: ErrorExplicado = {

@@ -1,5 +1,6 @@
 // src/components/home/PromoSection.tsx
 import { publicClient } from "@/lib/supabase/public";
+import { registrarError } from "@/lib/system-log";
 import PromoCard from "./PromoCard";
 import { isPromoVigente, resolveVencimiento, proximaVigencia , type PromoData} from "@/lib/promo-helpers";
 
@@ -19,13 +20,11 @@ export default async function PromoSection() {
 
   if (error) {
     console.error("[DATA_ERROR][PromoSection]", JSON.stringify(error));
-    try {
-      await publicClient.rpc("log_system_error", {
-        p_message: `[PromoSection] ${error.message}`,
-        p_stack: error.details ?? null,
-        p_dedup_key: `promos:home:${error.code ?? "UNKNOWN"}`,
-      });
-    } catch {}
+    await registrarError({
+      mensaje: `[PromoSection] ${error.message}`,
+      clave: `promos:home:${error.code ?? "UNKNOWN"}`,
+      detalle: error.details,
+    });
     return null;
   }
 
