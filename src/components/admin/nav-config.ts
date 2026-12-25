@@ -1,8 +1,8 @@
+// src/components/admin/nav-config.ts
 import type { ComponentType } from "react";
 import {
   Calendar, LayoutDashboard, FileText, Megaphone, ShieldAlert, Headphones,
-  AlertTriangle, LayoutTemplate, Settings, UserCog,
-  // Glasses, Landmark, // ← Rooftop / Museo: descomentar al mergear feat/rooftop-crud
+  AlertTriangle, LayoutTemplate, Settings, UserCog, Glasses,
 } from "lucide-react";
 
 type Icon = ComponentType<{ size?: number; className?: string }>;
@@ -31,11 +31,9 @@ export const ADMIN_NAV: NavItem[] = [
   { name: "Menú QR", short: "Menú QR", href: "/admin/menus", icon: FileText },
   { name: "Agenda", short: "Agenda", href: "/admin/shows", icon: Calendar },
   { name: "Promociones", short: "Promos", href: "/admin/promociones", icon: Megaphone },
-  // ── Rooftop entra ACÁ al mergear feat/rooftop-crud: ──
-  // {
-  //   name: "Rooftop", href: "/admin/rooftop", icon: Glasses, desktopOnly: true,
-  //   subItems: [ /* hero, galería, marcas, servicios, tipos de evento + su contenido fijo */ ],
-  // },
+  // Todo lo del Rooftop, incluido su aviso y su link (antes en Configuración).
+  // Las secciones son pestañas dentro de la pantalla: acá alcanza con un link.
+  { name: "Rooftop", href: "/admin/rooftop", icon: Glasses },
   { name: "Audioguía", href: "/admin/audioguia", icon: Headphones },
   { name: "Configuración de página", href: "/admin/config", icon: Settings },
   {

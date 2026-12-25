@@ -54,3 +54,38 @@ html[data-splash="seen"] #splash-overlay {
 .animate-whisky-scroll:hover {
   animation-play-state: paused;
 }
+
+/* ── Tema claro del panel (hoy: solo /admin/rooftop, blanco y negro) ──────────
+   Todo el panel usa los mismos colores de Tailwind (neutral-900, white…), que
+   son variables. Acá se dan vuelta dentro de .tema-claro: los componentes
+   compartidos cambian solos, sin una versión aparte para cada tema. */
+.tema-claro {
+  --color-white: #141211;
+  --color-black: #ffffff;
+  --color-neutral-950: #fff7ec;
+  --color-neutral-900: #fafafa;
+  --color-neutral-800: #dedede;
+  --color-neutral-700: #c4c4c4;
+  --color-neutral-600: #767676;
+  --color-neutral-500: #636363;
+  --color-neutral-400: #4d4d4d;
+  --color-neutral-300: #3a3a3a;
+  --color-neutral-200: #262626;
+  --color-brand-gold: #141211;
+  --color-amber-200: #ae4000;
+  --color-amber-300: #92400e;
+  --color-amber-400: #944203;
+  --color-red-950: #fef2f2;
+  --color-red-900: #fca5a5;
+  --color-red-500: #b91c1c;
+  --color-red-400: #b91c1c;
+  --color-red-300: #991b1b;
+  --color-red-200: #7f1d1d;
+  color: #141211;
+  color-scheme: light;
+  accent-color: #141211;
+}
+/* El fondo lo pone el contenedor del panel, que es más grande que la pantalla. */
+main:has(.tema-claro) {
+  background-color: #f4f4f4;
+}

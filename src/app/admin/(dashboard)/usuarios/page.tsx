@@ -1,3 +1,4 @@
+// src/app/admin/(dashboard)/usuarios/page.tsx
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import UsuariosClient from "@/components/admin/UsuariosClient";
@@ -20,5 +21,9 @@ export default async function UsuariosPage() {
     .select("email, rol, estado, created_at")
     .order("created_at", { ascending: false });
     
-  return <UsuariosClient admins={admins ?? []} invitados={invitados ?? []} miUserId={user.id} />;
+  // Quien ya entró figura en "Con acceso": no se repite en "Pendientes".
+  const conAcceso = new Set((admins ?? []).map((a: { email: string }) => a.email.toLowerCase()));
+  const pendientes = (invitados ?? []).filter((i) => !conAcceso.has(i.email.toLowerCase()));
+
+  return <UsuariosClient admins={admins ?? []} invitados={pendientes} miUserId={user.id} />;
 }

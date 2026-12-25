@@ -26,6 +26,11 @@ const RUTAS_POR_TABLA = {
   espacio_galeria: ["/", "/pub", "/admin/contenido"],
   whiskies: ["/pub", "/admin/contenido"],
   museo_galeria: ["/museo", "/admin/contenido"],
+  rooftop_secciones: ["/rooftop", "/admin/rooftop"],
+  rooftop_tipos_evento: ["/rooftop", "/admin/rooftop"],
+  rooftop_servicios: ["/rooftop", "/admin/rooftop"],
+  rooftop_galeria: ["/rooftop", "/admin/rooftop"],
+  rooftop_marcas: ["/rooftop", "/admin/rooftop"],
   menus: ["/menu", "/qr", "/admin/menus"],
   audioguia_tracks: ["/audioguia", "/admin/audioguia"],
 } as const satisfies Record<string, readonly `/${string}`[]>;

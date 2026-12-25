@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 import { updateConfigSitio } from "@/actions/config-sitio";
@@ -12,7 +13,6 @@ type Horario = { dias: string; horario: string };
 export default function ConfigClient({ config }: { config: any }) {
   const [horarios, setHorarios] = useState<Horario[]>(config?.horarios ?? []);
   const [bannerActivo, setBannerActivo] = useState<boolean>(config?.banner_activo ?? false);
-  const [rtBannerActivo, setRtBannerActivo] = useState<boolean>(config?.rooftop_banner_activo ?? false);
   const [guardando, setGuardando] = useState(false);
   const [museoVisitas, setMuseoVisitas] = useState<MuseoVisitas>(
     config?.museo_visitas ?? {
@@ -33,7 +33,6 @@ export default function ConfigClient({ config }: { config: any }) {
     try {
       formData.set("horarios", JSON.stringify(horarios.filter(h => h.dias && h.horario)));
       formData.set("banner_activo", bannerActivo ? "true" : "false");
-      formData.set("rooftop_banner_activo", rtBannerActivo ? "true" : "false");
       formData.set("museo_visitas", JSON.stringify(museoVisitas)); 
       const res = await updateConfigSitio(formData);
       if (res.success) toast.success("Configuración guardada");
@@ -57,6 +56,10 @@ export default function ConfigClient({ config }: { config: any }) {
       <div>
         <h1 className="text-2xl font-serif text-white">Configuración del sitio</h1>
         <p className="text-neutral-400 text-sm">Contacto, horarios, redes y avisos.</p>
+        <p className="text-neutral-500 text-xs mt-1">
+          El aviso y el link del Rooftop ahora están en{" "}
+          <Link href="/admin/rooftop?seccion=aviso" className="text-brand-gold underline underline-offset-2">Rooftop</Link>.
+        </p>
       </div>
 
       {/* CONTACTO */}
@@ -109,10 +112,6 @@ export default function ConfigClient({ config }: { config: any }) {
           <label className={labelCls}>Link de reseña de Google</label>
           <input name="google_review_url" defaultValue={config?.google_review_url ?? ""} className={inputCls} />
         </div>
-        <div>
-          <label className={labelCls}>Link de Rooftop <span className="text-neutral-600">(IG, WhatsApp o web)</span></label>
-          <input name="rooftop_url" defaultValue={config?.rooftop_url ?? ""} placeholder="https://instagram.com/..." className={inputCls} />
-        </div>
       </section>
 
       {/* BANNER */}
@@ -132,28 +131,6 @@ export default function ConfigClient({ config }: { config: any }) {
               <div>
                 <label className={labelCls}>Se apaga solo el <span className="text-neutral-600">(opcional)</span></label>
                 <input type="datetime-local" name="banner_vence" defaultValue={config?.banner_vence ? new Date(config.banner_vence).toISOString().slice(0,16) : ""} className={` ${inputCls} `} />
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
- {/* BANNER ROOFTOP */}
-      <section className="space-y-3">
-        <h2 className="text-sm uppercase tracking-widest text-brand-gold font-bold">Banner del Rooftop</h2>
-        <div className="border border-neutral-800 rounded p-4 space-y-3">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={rtBannerActivo} onChange={e => setRtBannerActivo(e.target.checked)} className="w-4 h-4 accent-brand-red" />
-            <span className="text-sm text-white font-medium">Mostrar barra de aviso en la página del Rooftop</span>
-          </label>
-          {rtBannerActivo && (
-            <div className="space-y-3 pt-1">
-              <div>
-                <label className={labelCls}>Mensaje</label>
-                <input name="rooftop_banner_mensaje" defaultValue={config?.rooftop_banner_mensaje ?? ""} placeholder="Reservá tu fecha para las fiestas" className={inputCls} />
-              </div>
-              <div>
-                <label className={labelCls}>Link al tocar <span className="text-neutral-600">(opcional)</span></label>
-                <input name="rooftop_banner_link" defaultValue={config?.rooftop_banner_link ?? ""} placeholder="#cotizar o https://..." className={inputCls} />
               </div>
             </div>
           )}

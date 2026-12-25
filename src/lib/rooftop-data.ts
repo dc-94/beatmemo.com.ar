@@ -1,11 +1,8 @@
 // src/lib/rooftop-data.ts
 //
-// Contenido del landing de Rooftop — FUENTE ÚNICA (primera instancia, SIN CRUD).
-// Cuando se mueva a DB (deuda: Fase 4), estas mismas formas son el "shape" de
-// la tabla, así el componente no cambia: solo cambia de dónde salen los datos.
-//
-// Las fotos reutilizan los placeholders que ya viven en /public/placeholders/rooftop.
-// Reemplazá los paths por las fotos reales del rooftop cuando las tengas.
+// Contenido fijo del Rooftop: contacto, capacidad y opciones del cotizador.
+// Los tipos de evento, servicios y fotos de acá son el RESPALDO: se ven solo
+// mientras no haya nada visible cargado en /admin/rooftop (ver rooftop-vista.ts).
 
 /** Número de WhatsApp del Rooftop en formato wa.me (sin + ni espacios).
  *  TODO CONFIRMAR: el dossier dice "341 6 530 839". Si el rooftop usa el
@@ -143,12 +140,3 @@ export const OPCIONES_COTIZACION = [
   "Show en vivo",
   "Otro",
 ] as const;
-
-export interface Marca { nombre: string; logo: string }
-// PLACEHOLDER — reemplazá por logos reales (SVG/PNG sin fondo). Luego sale por CRUD.
-export const ROOFTOP_MARCAS: Marca[] = [
-  { nombre: "Marca 1", logo: "/brand/logo_NEGRO.svg" },
-  { nombre: "Marca 2", logo: "/brand/logo_ROOFTOP-negro.png" },
-  { nombre: "Marca 3", logo: "/brand/logo_NEGRO.svg" },
-  { nombre: "Marca 4", logo: "/brand/logo_ROOFTOP-negro.png" },
-];

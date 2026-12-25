@@ -160,7 +160,8 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: 
               {isDeleting ? "Borrando…" : "Eliminar"}
             </Button>
           )}
-          <Button type="submit" form="espacio-form" disabled={isSubmitting || isDeleting} fullWidth className="flex-1">
+          <Button variant="ghost" onClick={cerrar} disabled={isSubmitting || isDeleting}>Cancelar</Button>
+          <Button type="submit" form="espacio-form" disabled={isSubmitting || isDeleting} className="flex-1">
             {isSubmitting ? "Guardando…" : (isEditing ? "Actualizar" : "Guardar")}
           </Button>
         </div>

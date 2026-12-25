@@ -6,11 +6,18 @@ import { useEffect, useRef } from "react";
 export function useDrawerA11y(isOpen: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
 
+  // Siempre la última versión, sin volver a correr el efecto de abajo: si no,
+  // un onClose nuevo en cada render devolvía el foco al primer campo al escribir.
+  const cerrar = useRef(onClose);
+  useEffect(() => {
+    cerrar.current = onClose;
+  });
+
   useEffect(() => {
     if (!isOpen) return;
 
     const cerrarConEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") cerrar.current();
     };
 
     const atraparFoco = (e: KeyboardEvent) => {
@@ -42,7 +49,7 @@ export function useDrawerA11y(isOpen: boolean, onClose: () => void) {
       document.removeEventListener("keydown", cerrarConEscape);
       document.removeEventListener("keydown", atraparFoco);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   return ref;
 }

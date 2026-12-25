@@ -11,7 +11,7 @@ import { esImagenGuardable } from "@/lib/validations/imagen";
 export const CARPETAS_CLOUDINARY = [
   "beatmemo/hero", "beatmemo/pub", "beatmemo/espacio", "beatmemo/shows",
   "beatmemo/whisky", "beatmemo/promos", "beatmemo/audioguia",
-  "beatmemo/museo",
+  "beatmemo/museo", "beatmemo/rooftop",
 ] as const;
 export type CarpetaCloudinary = (typeof CARPETAS_CLOUDINARY)[number];
 

@@ -13,6 +13,7 @@ import {
   type PageHeroDraft,
   type ParentMessage,
   type PreviewClave,
+  type RooftopDraft,
 } from "@/lib/preview/protocol";
 
 const DEVICES = {
@@ -21,7 +22,7 @@ const DEVICES = {
 } as const;
 type Device = keyof typeof DEVICES;
 
-type Draft = HeroDraft | PageHeroDraft;
+type Draft = HeroDraft | PageHeroDraft | RooftopDraft;
 
 interface Props {
   clave: PreviewClave;

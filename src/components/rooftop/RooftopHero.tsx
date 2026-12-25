@@ -1,21 +1,24 @@
 "use client";
+// src/components/rooftop/RooftopHero.tsx
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import RooftopWordmark from "./RooftopWordmark";
-import { HERO_IMAGENES } from "@/lib/rooftop-data";
+import type { PortadaRooftop } from "@/lib/rooftop-vista";
 
-/** Hero full-screen con Ken Burns + crossfade. Sin intro (eliminada). */
-export default function RooftopHero() {
+/** Portada a pantalla completa con Ken Burns + crossfade. */
+export default function RooftopHero({ subtitulo, titulo, cuerpo, cta_label, cta_url, imagenes }: PortadaRooftop) {
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
+  const total = imagenes.length;
+  const actual = total > 0 ? i % total : 0; // al editar puede haber una foto menos
 
   useEffect(() => {
-    if (reduce) return;
-    const id = setInterval(() => setI((n) => (n + 1) % HERO_IMAGENES.length), 5500);
+    if (reduce || total < 2) return;
+    const id = setInterval(() => setI((n) => (n + 1) % total), 5500);
     return () => clearInterval(id);
-  }, [reduce]);
+  }, [reduce, total]);
 
   return (
     <header id="top" className="relative min-h-screen flex items-center justify-center text-center overflow-hidden bg-[#0c0c0b]">
@@ -27,9 +30,9 @@ export default function RooftopHero() {
         @media(prefers-reduced-motion:reduce){.rt-kb,.rt-cue::after{animation:none!important}}
       `}</style>
 
-      {HERO_IMAGENES.map((src, idx) => (
+      {imagenes.map((src, idx) => (
         <motion.div key={src + idx} className="absolute inset-0" initial={false}
-          animate={{ opacity: reduce ? (idx === 0 ? 1 : 0) : idx === i ? 1 : 0 }}
+          animate={{ opacity: reduce ? (idx === 0 ? 1 : 0) : idx === actual ? 1 : 0 }}
           transition={{ duration: 1.2, ease: "easeInOut" }}>
           <div className={`relative h-full w-full ${reduce ? "" : "rt-kb"}`}>
             <Image src={src} alt="" fill priority={idx === 0} sizes="100vw" className="object-cover brightness-[0.52]" />
@@ -46,13 +49,17 @@ export default function RooftopHero() {
           </div>
         </div>
 
-        <h1 className="font-sans font-light text-[clamp(1.2rem,3.4vw,1.8rem)] max-w-[26ch] mx-auto my-8 leading-snug text-white/90">
-          Un nuevo espacio <b className="font-extrabold">para tus eventos.</b>
+        {subtitulo && <p className="mt-8 text-[0.72rem] font-bold uppercase tracking-[0.26em] text-white/75">{subtitulo}</p>}
+
+        <h1 className={`font-sans font-light text-[clamp(1.2rem,3.4vw,1.8rem)] max-w-[26ch] mx-auto leading-snug text-white/90 text-balance ${subtitulo ? "mt-3 mb-8" : "my-8"}`}>
+          {titulo}
         </h1>
 
-        <a href="#cotizar" className="inline-block bg-white text-[#141211] px-8 py-3.5 uppercase tracking-[0.16em] font-bold text-[0.76rem] hover:bg-white/90 transition">
-          Cotizá tu evento
-        </a>
+        {cuerpo && <p className="-mt-4 mb-8 mx-auto max-w-[42ch] text-[0.98rem] leading-relaxed text-white/75 whitespace-pre-line">{cuerpo}</p>}
+
+        {cta_label && cta_url && <a href={cta_url} className="inline-block bg-white text-[#141211] px-8 py-3.5 uppercase tracking-[0.16em] font-bold text-[0.76rem] hover:bg-white/90 transition">
+          {cta_label}
+        </a>}
       </div>
 
       <div className="rt-cue absolute bottom-7 left-1/2 -translate-x-1/2 z-10 text-white/70 text-[0.64rem] tracking-[0.3em] uppercase flex flex-col items-center gap-2">

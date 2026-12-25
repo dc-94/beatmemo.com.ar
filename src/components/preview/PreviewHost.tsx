@@ -10,9 +10,11 @@ import PubHero from "@/components/heroes/PubHero";
 import PubUI from "@/components/home/PubUI";
 import MuseoEspacioSection from "@/components/home/MuseoEspacioSection";
 import PubSeccionPreview from "./PubSeccionPreview";
+import RooftopPreview from "./RooftopPreview";
 import type { SiteContent } from "@/lib/site-content";
 import type { HeroContenido } from "@/components/heroes/types";
 import type { PubSeccionDatos } from "@/lib/preview/pub-seccion";
+import type { ContenidoRooftop } from "@/lib/rooftop-vista";
 import {
   PREVIEW_CHANNEL,
   isPubSeccionClave,
@@ -22,6 +24,7 @@ import {
   type PageHeroDraft,
   type PreviewMessage,
   type PubSeccionClave,
+  type RooftopDraft,
 } from "@/lib/preview/protocol";
 
 type HeroProps = ComponentProps<typeof HeroSectionView>;
@@ -33,7 +36,8 @@ export type PreviewHostProps =
   | { clave: PageHeroClave; initial: HeroContenido | null }
   | { clave: "home_pub"; initial: PubHomeProps }
   | { clave: "home_museo"; initial: MuseoHomeProps | null }
-  | { clave: PubSeccionClave; initial: PubSeccionDatos };
+  | { clave: PubSeccionClave; initial: PubSeccionDatos }
+  | { clave: "rooftop"; initial: ContenidoRooftop };
 
 type PubSeccionProps = Extract<PreviewHostProps, { clave: PubSeccionClave }>;
 const esPubSeccion = (p: PreviewHostProps): p is PubSeccionProps => isPubSeccionClave(p.clave);
@@ -74,7 +78,7 @@ const PAGE_HEROES = { agenda: AgendaHero, museo: MuseoHero, pub: PubHero } as co
 
 export default function PreviewHost(props: PreviewHostProps) {
   const { clave } = props;
-  const [draft, setDraft] = useState<HeroDraft | PageHeroDraft | null>(null);
+  const [draft, setDraft] = useState<HeroDraft | PageHeroDraft | RooftopDraft | null>(null);
 
   useEffect(() => {
     // Abierta suelta (sin editor alrededor): muestra lo publicado y no escucha nada.
@@ -111,6 +115,8 @@ export default function PreviewHost(props: PreviewHostProps) {
     ) : (
       <p className="p-10 text-center text-sm text-neutral-500">Este bloque no se muestra en el home porque no hay fotos marcadas para el home.</p>
     );
+  } else if (props.clave === "rooftop") {
+    contenido = <RooftopPreview publicado={props.initial} draft={draft as RooftopDraft | null} />;
   } else if (esPubSeccion(props)) {
     // El borrador pisa SOLO la sección que se edita; la vecina (ej. variedades) queda publicada.
     const { clave: c, initial } = props;

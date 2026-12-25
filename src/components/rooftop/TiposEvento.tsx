@@ -1,10 +1,11 @@
 "use client";
+// src/components/rooftop/TiposEvento.tsx
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { TIPOS_EVENTO, type TipoEvento } from "@/lib/rooftop-data";
+import type { TipoEventoRooftop } from "@/lib/rooftop-vista";
 
-export default function TiposEvento() {
+export default function TiposEvento({ tipos }: { tipos: TipoEventoRooftop[] }) {
   return (
     <section id="tipos" className="bg-white pt-14 sm:pt-20">
       <style>{`
@@ -47,14 +48,14 @@ export default function TiposEvento() {
         </h2>
       </div>
 
-      {TIPOS_EVENTO.map((t, idx) => (
-        <TipoRow key={t.id} tipo={t} rev={idx % 2 === 1} />
+      {tipos.map((t, idx) => (
+        <TipoRow key={t.id} tipo={t} numero={idx + 1} rev={idx % 2 === 1} />
       ))}
     </section>
   );
 }
 
-function TipoRow({ tipo, rev }: { tipo: TipoEvento; rev: boolean }) {
+function TipoRow({ tipo, numero, rev }: { tipo: TipoEventoRooftop; numero: number; rev: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [run, setRun] = useState(false);
 
@@ -94,10 +95,10 @@ function TipoRow({ tipo, rev }: { tipo: TipoEvento; rev: boolean }) {
           rev ? "min-[900px]:order-2 min-[900px]:text-right" : ""
         }`}
       >
-        <span className="text-[0.78rem] tracking-[0.1em] text-[#b4ac9c]">{tipo.num}</span>
+        <span className="text-[0.78rem] tracking-[0.1em] text-[#b4ac9c]">{String(numero).padStart(2, "0")}</span>
         <h3 className="text-[clamp(1.8rem,7vw,2.7rem)] uppercase tracking-tight leading-[0.95] my-1.5 text-[#141211]">
-          <span className="font-extrabold">{tipo.titulo.strong}</span>
-          <span className="font-light">{tipo.titulo.light}</span>
+          <span className="font-extrabold">{tipo.titulo_strong}</span>
+          <span className="font-light">{tipo.titulo_light}</span>
         </h3>
         <p className={`text-[#6d685f] text-[0.96rem] leading-relaxed max-w-[34ch] ${rev ? "min-[900px]:ml-auto" : ""}`}>
           {tipo.descripcion}

@@ -12,6 +12,7 @@ import { getHeroProps } from "@/components/home/HeroSection";
 import { getPubHomeProps } from "@/components/home/Pub";
 import { getMuseoEspacioProps } from "@/components/home/MuseoEspacioWrapper";
 import { getSiteContent } from "@/lib/site-content";
+import { getRooftop } from "@/lib/rooftop-publico";
 import PreviewHost from "@/components/preview/PreviewHost";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ clave:
     home_pub: "bg-[#F5F4F0]",
     home_museo: "bg-[#F5F1EA]",
     pub: "bg-[#FAF7F2]",
+    rooftop: "bg-[#fafafa] text-[#141211] font-sans",
   };
   // Las secciones de /pub heredan el fondo y el color de texto de la página.
   const fondo = isPubSeccionClave(clave) ? "bg-[#FAF7F2] text-[#2C2924]" : FONDOS[clave] ?? "bg-brand-black-200";
@@ -47,6 +49,8 @@ export default async function PreviewPage({ params }: { params: Promise<{ clave:
         <PreviewHost clave="home_pub" initial={await getPubHomeProps()} />
       ) : clave === "home_museo" ? (
         <PreviewHost clave="home_museo" initial={await getMuseoEspacioProps()} />
+      ) : clave === "rooftop" ? (
+        <PreviewHost clave="rooftop" initial={await getRooftop()} />
       ) : isPubSeccionClave(clave) ? (
         <PreviewHost clave={clave} initial={await getPubSeccionPreview(clave)} />
       ) : (

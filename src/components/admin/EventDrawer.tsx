@@ -1,3 +1,4 @@
+// src/components/admin/EventDrawer.tsx
 "use client";
 
 import { useDrawerA11y } from "@/hooks/useDrawerA11y";
@@ -255,7 +256,8 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
                 {isDeleting ? "Borrando…" : "Eliminar"}
               </Button>
             )}
-            <Button type="submit" form="event-form" disabled={isSubmitting || isDeleting} fullWidth className="flex-1">
+            <Button variant="ghost" onClick={cerrar} disabled={isSubmitting || isDeleting}>Cancelar</Button>
+            <Button type="submit" form="event-form" disabled={isSubmitting || isDeleting} className="flex-1">
               {isSubmitting ? "Guardando…" : (isEditing ? "Actualizar" : "Guardar")}
             </Button>
           </div>

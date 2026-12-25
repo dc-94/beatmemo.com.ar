@@ -247,7 +247,8 @@ export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit, ini
                 {isDeleting ? "Borrando…" : "Eliminar"}
               </Button>
             )}
-            <Button type="submit" form="pub-form" disabled={isSubmitting || isDeleting} fullWidth className="flex-1">
+            <Button variant="ghost" onClick={cerrar} disabled={isSubmitting || isDeleting}>Cancelar</Button>
+            <Button type="submit" form="pub-form" disabled={isSubmitting || isDeleting} className="flex-1">
               {isSubmitting ? "Guardando…" : (isEditing ? "Actualizar" : "Guardar")}
             </Button>
           </div>

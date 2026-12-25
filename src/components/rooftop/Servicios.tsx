@@ -1,31 +1,32 @@
-// src/components/rooftop/Servicios.tsx  (Server Component)
+// src/components/rooftop/Servicios.tsx
 import Image from "next/image";
 import RevealSection from "@/components/pub/RevealSection";
-import { SERVICIOS, SERVICIOS_IMAGEN, ROOFTOP_CAPACIDAD } from "@/lib/rooftop-data";
+import { ROOFTOP_CAPACIDAD } from "@/lib/rooftop-data";
+import type { ContenidoRooftop } from "@/lib/rooftop-vista";
 
 /**
  * "Servicios" (ex "Qué incluye"). Banda hueso para romper el blanco puro,
  * grilla a dos columnas con hairlines + foto en B&N (detalle) + capacidad.
  */
-export default function Servicios() {
+export default function Servicios({ subtitulo, titulo, imagen_url, items }: ContenidoRooftop["servicios"]) {
   return (
     <section id="servicios" className="bg-[#F5F1E9] py-14 sm:py-20 lg:py-28">
       <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-10">
         <RevealSection>
           <p className="font-extrabold text-[0.72rem] tracking-[0.26em] uppercase text-[#b4ac9c] mb-2">
-            Todo incluido
+            {subtitulo}
           </p>
           <h2 className="font-extrabold text-[clamp(1.9rem,5.5vw,3.1rem)] tracking-tight uppercase leading-[0.95] text-[#141211]">
-            Servicios
+            {titulo}
           </h2> 
         </RevealSection>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_0.8fr] gap-10 items-center mt-7">
           <RevealSection>
             <ul className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-12">
-              {SERVICIOS.map((s) => (
+              {items.map((s) => (
                 <li
-                  key={s.texto}
+                  key={s.id}
                   className="flex gap-3 items-baseline py-3.5 border-b border-[#E6E2D8] text-[0.95rem]"
                 >
                   <span className="w-5 h-px bg-[#141211] flex-none relative -top-1.5" aria-hidden />
@@ -52,7 +53,7 @@ export default function Servicios() {
           <RevealSection>
             <div className="relative aspect-[4/5] w-full">
               <Image
-                src={SERVICIOS_IMAGEN}
+                src={imagen_url}
                 alt="El espacio del rooftop"
                 fill
                 sizes="(min-width:1024px) 30vw, 90vw"

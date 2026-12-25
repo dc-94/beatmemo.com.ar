@@ -11,6 +11,8 @@ import { z } from "zod";
 import type { ContenidoClave } from "@/lib/contenido-registro";
 import { esImagenGuardable, esRutaInterna } from "@/lib/validations/imagen";
 import { listaSchema } from "@/lib/validations/hh-lista";
+import { MAX_FOTOS_ROOFTOP, enlaceSchema } from "@/lib/validations/rooftop";
+import { SECCIONES_ROOFTOP_IDS } from "@/lib/rooftop-registro";
 
 export const PREVIEW_CHANNEL = "bm-preview" as const;
 
@@ -42,7 +44,7 @@ export function isBloqueClave(v: string): v is BloqueClave {
 }
 
 /** Bloques con espejo. Se suman a medida que avanzan las fases. */
-export const PREVIEW_CLAVES = ["home_hero", ...BLOQUE_CLAVES] as const;
+export const PREVIEW_CLAVES = ["home_hero", ...BLOQUE_CLAVES, "rooftop"] as const;
 export type PreviewClave = (typeof PREVIEW_CLAVES)[number];
 
 export function isPreviewClave(v: string): v is PreviewClave {
@@ -101,8 +103,45 @@ function pageHeroDraftSchema(origin: string) {
 
 export type PageHeroDraft = z.infer<ReturnType<typeof pageHeroDraftSchema>>;
 
+/**
+ * Rooftop: la sección abierta con TODO lo que se está editando (textos y lista).
+ * Mientras se escribe, un campo puede estar a medias: si una foto o un link no
+ * son válidos se vacían, en vez de descartar el mensaje entero.
+ */
+function rooftopDraftSchema(origin: string) {
+  const img = z.string().max(2048).refine((v) => isSafePreviewImage(v, origin)).catch("");
+  const fotos = z.array(img).max(MAX_FOTOS_ROOFTOP).transform((f) => f.filter(Boolean));
+  const enlace = enlaceSchema.catch("");
+  const medida = z.number().int().min(1).max(30000).catch(1);
+  return z.object({
+    seccion: z.enum(SECCIONES_ROOFTOP_IDS),
+    textos: z
+      .object({
+        subtitulo: texto(200), titulo: texto(200), cuerpo: texto(2000),
+        cta_label: texto(40), cta_url: enlace, imagen_url: img, imagenes: fotos,
+        rooftop_banner_activo: z.boolean(), rooftop_banner_mensaje: texto(200), rooftop_banner_link: enlace,
+      })
+      .partial(),
+    items: z
+      .array(
+        z
+          .object({
+            titulo_strong: texto(80), titulo_light: texto(80), descripcion: texto(2000), imagenes: fotos,
+            texto: texto(200), detalle: texto(200),
+            imagen_url: img, subtitulo: texto(200), ancho: medida, alto: medida,
+            logo_url: img, nombre: texto(200).nullable(),
+          })
+          .partial()
+          .extend({ id: z.string().max(64) })
+      )
+      .max(300),
+  });
+}
+
+export type RooftopDraft = z.infer<ReturnType<typeof rooftopDraftSchema>>;
+
 /** Borrador según la clave: el tipo del draft queda atado a su bloque. */
-export type DraftFor<C extends PreviewClave> = C extends "home_hero" ? HeroDraft : PageHeroDraft;
+export type DraftFor<C extends PreviewClave> = C extends "home_hero" ? HeroDraft : C extends "rooftop" ? RooftopDraft : PageHeroDraft;
 
 /** Mensajes editor → espejo. El origin se fija al construir el schema. */
 export function parentMessageSchema(origin: string) {
@@ -118,6 +157,12 @@ export function parentMessageSchema(origin: string) {
       type: z.literal("draft"),
       clave: z.enum(BLOQUE_CLAVES),
       draft: pageHeroDraftSchema(origin),
+    }),
+    z.object({
+      channel: z.literal(PREVIEW_CHANNEL),
+      type: z.literal("draft"),
+      clave: z.literal("rooftop"),
+      draft: rooftopDraftSchema(origin),
     }),
     z.object({
       channel: z.literal(PREVIEW_CHANNEL),

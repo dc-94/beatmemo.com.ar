@@ -200,7 +200,8 @@ export default function WhiskyDrawer({ isOpen, onClose, whiskyToEdit }: Props) {
               </Button>
             )}
             {/* Antes apuntaba a "pub-form" (copiado de PubDrawer): el botón no enviaba nada. */}
-            <Button type="submit" form="whisky-form" disabled={isSubmitting || isDeleting} fullWidth className="flex-1">
+            <Button variant="ghost" onClick={cerrar} disabled={isSubmitting || isDeleting}>Cancelar</Button>
+            <Button type="submit" form="whisky-form" disabled={isSubmitting || isDeleting} className="flex-1">
               {isSubmitting ? "Guardando…" : (isEditing ? "Actualizar" : "Guardar")}
             </Button>
           </div>
