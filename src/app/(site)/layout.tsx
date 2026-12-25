@@ -29,14 +29,17 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </div>
       <SplashLoader />
       <main id="contenido-principal" className="flex-grow">{children}</main>
-      <Footer
-        whatsappNumero={config.whatsapp_numero}
-        instagramUrl={config.instagram_url}
-        facebookUrl={config.facebook_url}
-        googleReviewUrl={config.google_review_url}
-        horarios={config.horarios}  
-        rooftopUrl={config.rooftop_url}
-      />
+      {/* En construcción la página termina en el Rooftop, sin pie. */}
+      {!config.en_construccion && (
+        <Footer
+          whatsappNumero={config.whatsapp_numero}
+          instagramUrl={config.instagram_url}
+          facebookUrl={config.facebook_url}
+          googleReviewUrl={config.google_review_url}
+          horarios={config.horarios}  
+          rooftopUrl={config.rooftop_url}
+        />
+      )}
       <WhatsAppFAB />
     </div>
     </>

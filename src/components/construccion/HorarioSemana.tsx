@@ -48,10 +48,10 @@ export default function HorarioSemana({ semana, hoyInicial }: { semana: DiaHorar
       >
         {dias.map(({ dia, horario }, i) => (
           <li key={dia} className="min-w-[62%] shrink-0 snap-start whitespace-nowrap pr-6 last:min-w-full sm:min-w-[40%]">
-            <span className={`block font-sans text-base ${i === 0 ? "font-bold text-brand-white-100" : "text-brand-white-300 first-letter:uppercase"}`}>
+            <span className={`block font-sans text-base ${i === 0 ? "font-bold text-brand-white-100" : "text-brand-white-200 first-letter:uppercase"}`}>
               {i === 0 ? `Hoy, ${dia}` : dia}
             </span>
-            <span className={`mt-1 block font-serif text-2xl leading-snug lg:text-3xl ${i === 0 ? "text-brand-white-100" : "text-brand-white-300"}`}>
+            <span className={`mt-1 block font-serif text-2xl leading-snug lg:text-3xl ${i === 0 ? "text-brand-white-100" : "text-brand-white-200"}`}>
               {horario ?? "Cerrado"}
             </span>
           </li>

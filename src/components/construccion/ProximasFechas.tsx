@@ -7,6 +7,7 @@ import { whatsappLink, WA_MESSAGES } from "@/lib/config";
 import { fechaEvento, hoyAR } from "@/utils/date";
 
 const TZ = "America/Argentina/Buenos_Aires";
+const CANTIDAD = 3;
 const LINK_ROJO =
   "font-sans font-bold text-brand-white-100 border-b-2 border-brand-red-100 pb-1 transition-colors duration-300 hover:border-brand-white-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold";
 
@@ -54,18 +55,13 @@ function Fecha({ show, whatsappNumero }: { show: PublicEvent; whatsappNumero: st
 }
 
 export default async function ProximasFechas({ whatsappNumero }: { whatsappNumero: string }) {
-  const { ok, data } = await getUpcomingShows();
+  const { ok, data } = await getUpcomingShows(CANTIDAD);
 
   return (
     <section aria-labelledby="proximas-fechas">
-      <div className="flex items-baseline justify-between gap-6 pb-5">
-        <h2 id="proximas-fechas" className="font-sans font-bold text-lg lg:text-xl text-brand-white-100">
-          Próximas fechas
-        </h2>
-        <Link href="/agenda" className={`${LINK_ROJO} text-base`}>
-          Ver la agenda
-        </Link>
-      </div>
+      <h2 id="proximas-fechas" className="pb-5 font-sans font-bold text-lg lg:text-xl text-brand-white-100">
+        Próximos shows
+      </h2>
 
       {data.length > 0 ? (
         <ol className="border-b border-brand-black-300">
@@ -86,6 +82,10 @@ export default async function ProximasFechas({ whatsappNumero }: { whatsappNumer
           </a>
         </p>
       )}
+
+      <Link href="/agenda" className={`${LINK_ROJO} mt-6 inline-block text-base`}>
+        Ver más shows
+      </Link>
     </section>
   );
 }

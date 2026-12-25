@@ -103,8 +103,8 @@ export async function getShowsByView(
   }
 }
 
-// 2. PRÓXIMOS SHOWS (Home)
-export async function getUpcomingShows(): Promise<EventosResult> {
+// 2. PRÓXIMOS SHOWS (Home y "en construcción", que pide menos)
+export async function getUpcomingShows(limite = 5): Promise<EventosResult> {
   try {
     const { data, error } = await buildEventosBaseQuery(publicClient)
       .in("tipo", ["SHOW", "EVENTO_CULTURAL"])
@@ -112,7 +112,7 @@ export async function getUpcomingShows(): Promise<EventosResult> {
       .order("fecha", { ascending: true })
       .order("hora", { ascending: true })
       .order("id", { ascending: true })
-      .limit(5);
+      .limit(limite);
 
     if (error) throw error;
     return { ok: true, data: (data as unknown as PublicEvent[]) ?? [] };
