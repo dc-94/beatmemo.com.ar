@@ -120,7 +120,7 @@ export default async function MuseoPage() {
                 className="flex items-center gap-2 group w-fit"
               >
                 <svg className="w-4 h-4 text-brand-white-100 group-hover:text-green-400 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 0C5.385 0 0 5.385 0 12.031c0 2.12.553 4.195 1.604 6.015L.302 24l6.108-1.599A11.96 11.96 0 0012.031 24c6.646 0 12.031-5.385 12.031-12.031S18.677 0 12.031 0zm6.49 17.185c-.276.772-1.6 1.488-2.221 1.523-.591.033-1.353-.131-2.233-.398-.925-.28-2.296-.924-3.959-2.587-1.662-1.662-2.307-3.034-2.587-3.959-.266-.88-.431-1.642-.398-2.233.035-.621.751-1.945 1.523-2.221.246-.086.516-.104.764-.029.215.066.425.267.625.688.271.569.759 1.86.827 1.996.068.136.113.295.023.477-.091.182-.136.295-.273.454-.136.159-.286.341-.409.454-.136.136-.282.285-.125.556.159.273.705 1.163 1.514 1.884.922.822 1.803 1.096 2.075 1.232.273.136.432.114.591-.068.159-.182.682-.795.864-1.068.182-.273.364-.227.614-.136.25.091 1.59.75 1.863.886.273.136.454.204.522.318.068.114.068.659-.208 1.431z"/></svg>
-                <span className="font-sans text-brand-white-100 font-bold text-sm border-b border-transparent group-hover:border-brand-white-100 transition-colors">Solicitár informacion</span>
+                <span className="font-sans text-brand-white-100 font-bold text-sm border-b border-transparent group-hover:border-brand-white-100 transition-colors">Solicitar información</span>
               </a>
             </div>
 
