@@ -36,7 +36,7 @@ export default async function ContenidoPage({ searchParams }: { searchParams: SP
   const [{ data, error }, relacionado] = await Promise.all([
     supabase
       .from("site_content")
-      .select("clave, imagen_url, alt_texto, titulo, subtitulo, cuerpo, cta_mostrar, cta_texto, cta_link, slides, lista")
+      .select("clave, imagen_url, imagen_bn, alt_texto, titulo, subtitulo, cuerpo, cta_mostrar, cta_texto, cta_link, slides, lista")
       .in("clave", CLAVES_EN_CONTENIDO),
     seccion ? getRelacionado(seccion) : Promise.resolve(null),
   ]);

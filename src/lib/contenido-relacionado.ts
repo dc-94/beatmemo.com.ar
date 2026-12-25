@@ -44,10 +44,22 @@ export interface WhiskyAdmin {
   disponible: boolean;
 }
 
+/** Una foto del recorrido histórico de /museo (tabla museo_galeria). */
+export interface FotoRecorridoAdmin {
+  id: string;
+  imagen_url: string;
+  titulo: string;
+  epoca: string;
+  descripcion: string;
+  alt_texto: string;
+  activo: boolean;
+}
+
 export type DatosRelacionado =
   | { clave: ContenidoClave; tipo: "platos" | "destacados"; items: PlatoAdmin[]; categorias: string[] }
   | { clave: ContenidoClave; tipo: "fotos"; fotos: FotoAdmin[] }
   | { clave: ContenidoClave; tipo: "whiskies"; whiskies: WhiskyAdmin[] }
+  | { clave: ContenidoClave; tipo: "recorrido"; recorrido: FotoRecorridoAdmin[] }
   | { clave: ContenidoClave; tipo: "error" };
 
 /** null = la sección no tiene contenido relacionado. */
@@ -84,6 +96,17 @@ export async function getRelacionado(clave: ContenidoClave): Promise<DatosRelaci
       const { data, error } = await q.order("orden", { ascending: true }).order("id", { ascending: true });
       if (error) throw error;
       return { clave, tipo: "fotos", fotos: (data ?? []) as FotoAdmin[] };
+    }
+
+    if (rel.tipo === "recorrido") {
+      const { data, error } = await supabase
+        .from("museo_galeria")
+        .select("id, imagen_url, titulo, epoca, descripcion, alt_texto, activo")
+        .eq("is_deleted", false)
+        .order("orden", { ascending: true })
+        .order("id", { ascending: true });
+      if (error) throw error;
+      return { clave, tipo: "recorrido", recorrido: (data ?? []) as FotoRecorridoAdmin[] };
     }
 
     const { data, error } = await supabase

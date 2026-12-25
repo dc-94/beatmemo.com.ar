@@ -6,6 +6,7 @@
 import PlatosLista from "./PlatosLista";
 import FotosLista from "./FotosLista";
 import WhiskiesLista from "./WhiskiesLista";
+import RecorridoLista from "./RecorridoLista";
 import type { ContenidoClave, Relacionado } from "@/lib/contenido-registro";
 import type { DatosRelacionado } from "@/lib/contenido-relacionado";
 
@@ -39,6 +40,8 @@ export default function RelacionadoPanel({ clave, rel, datos }: Props) {
       return <FotosLista fotos={datos.fotos} soloHome={rel.tipo === "fotos" && rel.soloHome} />;
     case "whiskies":
       return <WhiskiesLista whiskies={datos.whiskies} />;
+    case "recorrido":
+      return <RecorridoLista fotos={datos.recorrido} />;
   }
 }
 

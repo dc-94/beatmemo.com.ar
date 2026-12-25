@@ -16,7 +16,7 @@ export default function MuseoHero({ c }: { c: HeroContenido | null }) {
               src={getOptimizedImageUrl(c.imagen_url, 1920, 1080)}
               alt={c.alt_texto || "Museo Beatmemo"}
               fill
-              className="object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-1000"
+              className={`object-cover opacity-60 transition-all duration-1000 ${c.imagen_bn === false ? "" : "grayscale hover:grayscale-0"}`}
               priority
               sizes="100vw"
             />

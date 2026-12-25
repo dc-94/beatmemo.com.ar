@@ -17,6 +17,7 @@ import type { ActionResponse } from "@/lib/guard";
 
 interface Estado {
   imagen_url: string;
+  imagen_bn: boolean;
   alt_texto: string;
   titulo: string;
   subtitulo: string;
@@ -29,6 +30,7 @@ interface Estado {
 function desdeSeccion(s: SiteContent): Estado {
   return {
     imagen_url: s.imagen_url ?? "",
+    imagen_bn: s.imagen_bn ?? true,
     alt_texto: s.alt_texto ?? "",
     titulo: s.titulo ?? "",
     subtitulo: s.subtitulo ?? "",
@@ -53,7 +55,7 @@ interface Props {
 }
 
 export default function BloqueEditor({ clave, seccion, recarga }: Props) {
-  const { campos } = entrada(clave);
+  const { campos, fotoBN } = entrada(clave);
   const imagenes = useImagenesLocales("beatmemo/hero");
   const [publicado, setPublicado] = useState<Estado>(() => desdeSeccion(seccion));
   const [b, setB] = useState<Estado>(publicado);
@@ -143,6 +145,12 @@ export default function BloqueEditor({ clave, seccion, recarga }: Props) {
           }}
           onQuitar={() => set("imagen_url", "")}
         />
+        {fotoBN && (
+          <label className="flex items-center gap-2 cursor-pointer text-sm text-white">
+            <input type="checkbox" checked={b.imagen_bn} onChange={(e) => set("imagen_bn", e.target.checked)} className="w-4 h-4 accent-brand-red" />
+            Mostrar la foto en blanco y negro
+          </label>
+        )}
         <div>
           <label className={labelCls} htmlFor={id("alt")}>
             Descripción de la foto <span className="text-neutral-600">(para lectores de pantalla y Google)</span>

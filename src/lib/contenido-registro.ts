@@ -24,10 +24,18 @@ export type Relacionado =
   | { tipo: "platos"; faceta: Faceta; nombre: string }
   | { tipo: "destacados"; nombre: string }
   | { tipo: "fotos"; soloHome: boolean; nombre: string }
-  | { tipo: "whiskies"; nombre: string };
+  | { tipo: "whiskies"; nombre: string }
+  | { tipo: "recorrido"; nombre: string };
 
 /** El home muestra como máximo esta cantidad de platos destacados (Pub.tsx: .limit(7)). */
 export const MAX_DESTACADOS_HOME = 7;
+
+/**
+ * /museo muestra la galería del recorrido recién con esta cantidad de fotos
+ * visibles y con imagen. Antes sigue la línea de tiempo: con menos no hay
+ * recorrido que deslizar, y una foto de prueba no cambia el sitio.
+ */
+export const MIN_FOTOS_RECORRIDO = 4;
 
 interface EntradaContenido {
   /** Grupo (pestaña) en /contenido. null = se edita en otra pantalla. */
@@ -47,6 +55,8 @@ interface EntradaContenido {
   campos: readonly Campo[];
   /** Etiquetas propias; lo que falte usa ETIQUETA_BASE. */
   etiquetas?: Partial<Record<Campo, string>>;
+  /** La foto puede verse en blanco y negro o en color (interruptor en el editor). */
+  fotoBN?: true;
   /** Platos, fotos o etiquetas de la sección (pestaña aparte en el editor). */
   relacionado?: Relacionado;
   /** Fondo de la sección en el sitio: solo pinta el mosaico del admin. */
@@ -77,7 +87,7 @@ export const CONTENIDO = {
   pub_whisky: { grupo: "Pub", nombre: "Colección de whisky", donde: "Textos del carrusel de whisky", ruta: "/pub#whisky", editor: "bloque", campos: TEXTOS_CTA, relacionado: { tipo: "whiskies", nombre: "Etiquetas" }, tono: "oscuro" },
 
   // ── Museo / Agenda ──
-  museo: { grupo: "Museo", nombre: "Encabezado de la página", donde: "La portada de /museo", ruta: "/museo", editor: "bloque", campos: ["imagen", "subtitulo", "titulo", "cta", "cuerpo"], etiquetas: { cuerpo: "Introducción (debajo de la foto, con letra capital)" }, tono: "oscuro" },
+  museo: { grupo: "Museo", nombre: "Portada y recorrido", donde: "La portada de /museo y las fotos del recorrido histórico", ruta: "/museo", editor: "bloque", campos: ["imagen", "subtitulo", "titulo", "cta", "cuerpo"], etiquetas: { cuerpo: "Introducción (debajo de la foto, con letra capital)" }, relacionado: { tipo: "recorrido", nombre: "Fotos del recorrido" }, fotoBN: true, tono: "oscuro" },
   agenda: { grupo: "Agenda", nombre: "Encabezado de la página", donde: "El título de la cartelera", ruta: "/agenda", editor: "bloque", campos: ["imagen", "subtitulo", "titulo"], tono: "oscuro" },
 } as const satisfies Record<string, EntradaContenido>;
 

@@ -19,6 +19,8 @@ const ctaLinkSchema = z
 export const siteContentSchema = z.object({
   clave: z.enum(CONTENIDO_CLAVES),
   imagen_url: imagenUrlSchema.default(""),
+  // Opcional: si no viene, la fila conserva el valor que tenía.
+  imagen_bn: z.boolean().optional(),
   alt_texto: z.string().trim().max(200, "Máximo 200 caracteres").default(""),
   titulo: z.string().trim().max(120).default(""),
   subtitulo: z.string().trim().max(200).default(""),

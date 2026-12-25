@@ -286,6 +286,8 @@ function cantidad(d: DatosRelacionado): number | null {
       return d.fotos.length;
     case "whiskies":
       return d.whiskies.length;
+    case "recorrido":
+      return d.recorrido.length;
     default:
       return null;
   }

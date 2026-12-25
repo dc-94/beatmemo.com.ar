@@ -8,6 +8,8 @@ import type { ContenidoClave } from "@/lib/contenido-registro";
 export interface SiteContent {
   clave: string;
   imagen_url: string | null;
+  /** Foto en blanco y negro. Solo la usan las secciones con fotoBN en el registro. */
+  imagen_bn?: boolean | null;
   alt_texto: string | null;
   titulo: string | null;
   subtitulo: string | null;
@@ -22,7 +24,7 @@ export interface SiteContent {
 export async function getSiteContent(clave: ContenidoClave): Promise<SiteContent | null> {
   const { data } = await publicClient
     .from("site_content")
-    .select("clave, imagen_url, alt_texto, titulo, subtitulo, cuerpo, cta_mostrar, cta_texto, cta_link, slides, lista")
+    .select("clave, imagen_url, imagen_bn, alt_texto, titulo, subtitulo, cuerpo, cta_mostrar, cta_texto, cta_link, slides, lista")
     .eq("clave", clave)
     .maybeSingle(); // maybeSingle: no explota si no hay fila, devuelve null
 

@@ -24,6 +24,8 @@ export async function updateSiteContent(formData: FormData): Promise<ActionRespo
     const raw = Object.fromEntries(formData.entries()) as Record<string, unknown>;
     raw.cta_mostrar = raw.cta_mostrar === "true" || raw.cta_mostrar === "on";
 
+    if ("imagen_bn" in raw) raw.imagen_bn = raw.imagen_bn === "true";
+
     const validated = siteContentSchema.safeParse(raw);
     if (!validated.success) {
       return {

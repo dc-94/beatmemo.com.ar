@@ -85,6 +85,7 @@ function pageHeroDraftSchema(origin: string) {
   return z
     .object({
       imagen_url: z.string().trim().max(2048).refine((v) => isSafePreviewImage(v, origin)),
+      imagen_bn: z.boolean(),
       alt_texto: texto(200),
       titulo: texto(120),
       subtitulo: texto(200),

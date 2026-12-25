@@ -25,6 +25,7 @@ const RUTAS_POR_TABLA = {
   // El bloque Museo del home usa las fotos marcadas.
   espacio_galeria: ["/", "/pub", "/admin/contenido"],
   whiskies: ["/pub", "/admin/contenido"],
+  museo_galeria: ["/museo", "/admin/contenido"],
   menus: ["/menu", "/qr", "/admin/menus"],
   audioguia_tracks: ["/audioguia", "/admin/audioguia"],
 } as const satisfies Record<string, readonly `/${string}`[]>;
