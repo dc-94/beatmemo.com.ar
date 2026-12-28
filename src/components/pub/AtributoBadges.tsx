@@ -13,6 +13,8 @@ interface Props {
   variant?: "light" | "dark";
   /** true = solo ícono siempre (para grillas muy chicas). Por defecto es responsive. */
   compact?: boolean;
+  /** true = hasta el tamaño de computadora se leen en palabras ("Vegetariano · Nuevo"), sin íconos. */
+  enPalabras?: boolean;
 }
 
 const BADGES = [
@@ -23,7 +25,7 @@ const BADGES = [
   { key: "es_recomendado", label: "Recomendado", Icon: Star },
 ] as const;
 
-export default function AtributoBadges({ item, max, variant = "light", compact = false }: Props) {
+export default function AtributoBadges({ item, max, variant = "light", compact = false, enPalabras = false }: Props) {
   const activos = BADGES.filter((b) => item[b.key as keyof typeof item]);
   if (activos.length === 0) return null;
 
@@ -36,8 +38,8 @@ export default function AtributoBadges({ item, max, variant = "light", compact =
     : "text-gold-oscuro border-gold-oscuro/40";
   const extra = variant === "dark" ? "text-gold-claro/70" : "text-gold-oscuro/70";
 
-  return (
-    <div className="flex flex-wrap gap-1.5 mt-2">
+  const insignias = (
+    <div className={`${enPalabras ? "hidden lg:flex" : "flex"} flex-wrap gap-1.5 mt-2`}>
       {visibles.map(({ key, label, Icon }) => (
         <span
           key={key}
@@ -55,5 +57,16 @@ export default function AtributoBadges({ item, max, variant = "light", compact =
         </span>
       )}
     </div>
+  );
+
+  if (!enPalabras) return insignias;
+
+  return (
+    <>
+      <p className="mt-1.5 font-sans text-base font-medium text-gold-oscuro lg:hidden">
+        {activos.map((b) => b.label).join(" · ")}
+      </p>
+      {insignias}
+    </>
   );
 }

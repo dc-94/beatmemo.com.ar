@@ -9,6 +9,9 @@ import { fechaEvento } from "@/utils/date";
 
 const TZ = "America/Argentina/Buenos_Aires";
 const CANTIDAD = 3;
+/** Título de cada bloque de esta página: lo usa también la carta (EnConstruccion.tsx). */
+export const TITULO_BLOQUE =
+  "font-serif text-[1.75rem] sm:text-3xl lg:text-4xl leading-tight text-brand-white-100";
 const LINK_ROJO =
   "toque inline-block font-sans font-bold text-brand-white-100 border-b-2 border-brand-red-100 pb-1 transition-colors duration-300 hover:border-brand-white-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold";
 
@@ -60,7 +63,7 @@ export default async function ProximasFechas({ whatsappNumero }: { whatsappNumer
 
   return (
     <section aria-labelledby="proximas-fechas">
-      <h2 id="proximas-fechas" className="pb-5 font-sans font-bold text-lg lg:text-xl text-brand-white-100">
+      <h2 id="proximas-fechas" className={`${TITULO_BLOQUE} pb-4 lg:pb-6`}>
         Próximos shows
       </h2>
 
@@ -85,7 +88,7 @@ export default async function ProximasFechas({ whatsappNumero }: { whatsappNumer
       )}
 
       <Link href="/agenda" className={`${LINK_ROJO} mt-6 inline-block text-base`}>
-        Ver más shows
+        Ver agenda completa
       </Link>
     </section>
   );

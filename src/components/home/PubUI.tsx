@@ -3,9 +3,10 @@
 
 import { useRef } from "react";
 import type { SiteContent } from "@/lib/site-content";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { motion, useInView, Variants } from "framer-motion";
+import VitrinaPlatos from "@/components/home/VitrinaPlatos";
 import AtributoBadges from "@/components/pub/AtributoBadges";
 import { getOptimizedImageUrl } from "@/lib/utils";
 
@@ -104,20 +105,20 @@ export default function PubUI({
           {/* ZONA SUPERIOR: hero grande (izq) + 2 horizontales apilados (der) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <BentoHero item={hero} />
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col lg:gap-6">
               {rest.slice(0, 2).map((item) => (
                 <BentoHorizontal key={item.id} item={item} />
               ))}
             </div>
           </div>
 
-          {/* ZONA INFERIOR: hasta 4 verticales, space-between si hay menos */}
+          {/* ZONA INFERIOR: hasta 4. Vitrina para deslizar; en computadora, grilla */}
           {rest.length > 2 && (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+            <VitrinaPlatos total={rest.slice(2, 6).length}>
               {rest.slice(2, 6).map((item) => (
                 <BentoVertical key={item.id} item={item} />
               ))}
-            </div>
+            </VitrinaPlatos>
           )}
         </motion.div>
 
@@ -142,37 +143,43 @@ export default function PubUI({
   );
 }
 
-// HERO: imagen grande, rótulo + título + descripción + badges sobre degradé.
+// En celular y tablet los tres formatos llevan el texto abajo o al lado de la foto
+// y los atributos en palabras. Desde lg vuelve el diseño de computadora.
+
+// HERO: foto grande. En computadora el texto va encima, sobre el degradé.
 function BentoHero({ item }: { item: PubItem }) {
   return (
-    <div className="group relative overflow-hidden rounded-sm bg-gray-200 aspect-[4/3] lg:aspect-auto lg:min-h-[440px]">
-      <Image
-        src={getOptimizedImageUrl(item.url_imagen, 800, 800)}
-        alt={item.nombre} fill
-        className="object-cover transition-transform duration-1000 group-hover:scale-105"
-        sizes="(max-width: 1024px) 100vw, 50vw"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-      <div className="absolute inset-0 flex flex-col justify-end p-5 lg:p-7">
-        <h3 className="font-serif text-white leading-tight text-2xl lg:text-4xl mb-2">
+    <div className="group relative lg:min-h-[440px]">
+      <div className="relative aspect-[5/4] overflow-hidden rounded-sm sm:aspect-[16/9] bg-gray-200 lg:absolute lg:inset-0 lg:aspect-auto">
+        <Image
+          src={getOptimizedImageUrl(item.url_imagen, 800, 800)}
+          alt={item.nombre} fill
+          className="object-cover transition-transform duration-1000 group-hover:scale-105"
+          sizes="(max-width: 1024px) 100vw, 50vw"
+        />
+        <div className="absolute inset-0 hidden bg-gradient-to-t from-black/80 via-black/15 to-transparent lg:block" />
+      </div>
+      <div className="pt-4 lg:absolute lg:inset-0 lg:flex lg:flex-col lg:justify-end lg:p-7">
+        <h3 className="font-serif text-2xl leading-tight text-brand-black-100 lg:mb-2 lg:text-4xl lg:text-white">
           {item.nombre}
         </h3>
         {item.descripcion && (
-          <p className="font-sans text-white/85 text-sm lg:text-base line-clamp-2 max-w-md mb-3">
+          <p className="mt-1 max-w-md font-sans text-base text-[#5C5852] line-clamp-3 lg:mb-3 lg:mt-0 lg:text-white/85 lg:line-clamp-2">
             {item.descripcion}
           </p>
         )}
-        <AtributoBadges item={item} variant="dark" />
+        <AtributoBadges item={item} variant="dark" enPalabras />
       </div>
     </div>
   );
 }
 
-// HORIZONTAL: imagen a la izquierda, texto al lado. Para los 2 del costado.
+// HORIZONTAL: renglón de carta (texto y foto chica a la derecha).
+// En computadora la foto va a la izquierda. Para los 2 del costado.
 function BentoHorizontal({ item }: { item: PubItem }) {
   return (
-    <div className="group flex gap-4 flex-1 min-h-[130px]">
-      <div className="relative w-32 lg:w-40 shrink-0 overflow-hidden rounded-sm bg-gray-200">
+    <div className="group flex items-center gap-4 border-t border-brand-black-100/15 py-5 lg:min-h-[130px] lg:flex-1 lg:items-stretch lg:border-t-0 lg:py-0">
+      <div className="relative order-2 size-26 shrink-0 overflow-hidden rounded-sm bg-gray-200 sm:size-32 lg:order-none lg:h-auto lg:w-40">
         <Image
           src={getOptimizedImageUrl(item.url_imagen, 320, 320)}
           alt={item.nombre} fill
@@ -180,41 +187,51 @@ function BentoHorizontal({ item }: { item: PubItem }) {
           sizes="160px"
         />
       </div>
-      <div className="flex flex-col justify-center py-2 pr-2 min-w-0">
-        <h3 className="font-serif text-brand-black-100 text-lg lg:text-xl leading-tight mb-1 line-clamp-2">
+      <div className="flex min-w-0 flex-1 flex-col justify-center lg:flex-initial lg:py-2 lg:pr-2">
+        <h3 className="mb-1 font-serif text-xl leading-tight text-brand-black-100 line-clamp-2">
           {item.nombre}
         </h3>
         {item.descripcion && (
-          <p className="font-sans text-[#5C5852] text-sm line-clamp-2">
+          <p className="font-sans text-base text-[#5C5852] line-clamp-2 lg:text-sm">
             {item.descripcion}
           </p>
         )}
-        <AtributoBadges item={item} />
+        <AtributoBadges item={item} enPalabras />
       </div>
     </div>
   );
 }
 
-// VERTICAL: nombre sobre la imagen con degradé + badges debajo. Para los 4 de abajo.
+// VERTICAL: tarjeta de la vitrina, con foto alta y texto abajo.
+// En computadora, foto apaisada con el nombre encima. Para los 4 de abajo.
 function BentoVertical({ item }: { item: PubItem }) {
+  // Dos recortes de la misma foto: el navegador baja solo el que va a mostrar.
+  const base = { alt: item.nombre, fill: true };
+  const { props: alta } = getImageProps({
+    ...base, src: getOptimizedImageUrl(item.url_imagen, 800, 1000), sizes: "(max-width: 639px) 80vw, 44vw",
+  });
+  const { props: apaisada } = getImageProps({
+    ...base, src: getOptimizedImageUrl(item.url_imagen, 400, 300), sizes: "300px",
+  });
+
   return (
-    <div className="group flex flex-col">
-      <div className="relative w-full aspect-[4/3] overflow-hidden rounded-sm bg-gray-200 mb-2">
-        <Image
-          src={getOptimizedImageUrl(item.url_imagen, 400, 300)}
-          alt={item.nombre} fill
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
-          sizes="(max-width: 768px) 100vw, 300px"
-        />
-        {/* Nombre sobre la imagen, con gradient que asegura lectura */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-        <div className="absolute bottom-0 left-0 right-0 p-3">
-          <h3 className="font-serif text-white text-base lg:text-lg leading-tight line-clamp-2">
-            {item.nombre}
-          </h3>
+    <li className="group flex w-4/5 shrink-0 snap-start flex-col sm:w-[44%] lg:w-auto">
+      <div className="relative lg:mb-2">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-gray-200 lg:aspect-[4/3]">
+          <picture>
+            <source media="(min-width: 1024px)" srcSet={apaisada.srcSet} sizes={apaisada.sizes} />
+            <img {...alta} alt={item.nombre} className="object-cover transition-transform duration-700 group-hover:scale-105" />
+          </picture>
+          <div className="absolute inset-0 hidden bg-gradient-to-t from-black/80 via-black/10 to-transparent lg:block" />
         </div>
+        <h3 className="mt-4 font-serif text-2xl leading-tight text-brand-black-100 line-clamp-2 lg:absolute lg:inset-x-3 lg:bottom-3 lg:mt-0 lg:text-lg lg:leading-tight lg:text-white">
+          {item.nombre}
+        </h3>
       </div>
-      <AtributoBadges item={item} max={3} />
-    </div>
+      {item.descripcion && (
+        <p className="mt-1 font-sans text-base text-[#5C5852] line-clamp-3 lg:hidden">{item.descripcion}</p>
+      )}
+      <AtributoBadges item={item} max={3} enPalabras />
+    </li>
   );
 }
