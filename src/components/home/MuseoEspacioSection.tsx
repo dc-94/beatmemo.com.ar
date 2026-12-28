@@ -56,7 +56,7 @@ export default function MuseoEspacioSection({
               También hay visitas privadas y para escuelas.
             </p>
             <Link href="/museo/visitas-guiadas"
-              className="mt-8 inline-block bg-[#C5A059] px-7 py-3.5 text-lg font-medium text-black transition-colors hover:bg-[#E6C987]">
+              className="mt-8 inline-block bg-brand-gold px-7 py-3.5 text-lg font-medium text-black transition-colors hover:bg-gold-claro">
               Ver las visitas guiadas
             </Link>
             {museoVisitas.escuelas.reservas_modo === "mensaje" && (

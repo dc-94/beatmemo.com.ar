@@ -125,7 +125,7 @@ export default function EventoModal({ evento, estiloTema, superficie = "dark", w
             <div className={`shrink-0 flex items-center justify-between gap-4 px-6 lg:px-7 py-4 border-t ${dark ? "border-white/10 bg-[#161616]" : "border-black/10 bg-white"}`}>
               <p className={`text-xl ${textoPrincipal}`}>{textoEntrada(evento)}</p>
               <a href={waLink} target="_blank" rel="noopener noreferrer"
-                className="bg-[#C5A059] hover:bg-[#E6C987] text-black font-medium text-lg px-8 py-3 transition-colors whitespace-nowrap">
+                className="bg-brand-gold hover:bg-gold-claro text-black font-medium text-lg px-8 py-3 transition-colors whitespace-nowrap">
                 Reservar
               </a>
             </div>

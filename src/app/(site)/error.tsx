@@ -26,14 +26,14 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       <div className="flex flex-col sm:flex-row gap-3">
         <button
           onClick={reset}
-          className="bg-[#C5A059] hover:bg-[#E6C987] text-black px-7 py-3 text-lg font-medium transition-colors"
+          className="bg-brand-gold hover:bg-gold-claro text-black px-7 py-3 text-lg font-medium transition-colors"
         >
           Reintentar
         </button>
         {/* Vuelve a donde estaba, no a un destino fijo. */}
         <button
           onClick={() => router.back()}
-          className="border border-[#C5A059]/50 text-[#C5A059] px-7 py-3 text-lg font-medium hover:border-[#C5A059] transition-colors"
+          className="border border-brand-gold/50 text-brand-gold px-7 py-3 text-lg font-medium hover:border-brand-gold transition-colors"
         >
           Volver
         </button>

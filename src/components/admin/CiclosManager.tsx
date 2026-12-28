@@ -6,13 +6,14 @@ import { toast } from "sonner";
 import { Plus, Trash2, Check, X } from "lucide-react";
 import { upsertCiclo, deleteCiclo } from "@/actions/ciclos";
 import { TIPOS_CICLO } from "@/lib/validations/ciclos";
+import { inputCls } from "./Campo";
 import ConfirmDialog from "../ui/ConfirmDialog";
 
 interface Ciclo { id: string; nombre: string; tipo: string; }
 
 const TIPO_LABEL: Record<string, string> = {
-  SHOW: "Show / Concierto",
-  EVENTO_CULTURAL: "Evento Cultural",
+  SHOW: "Show o concierto",
+  EVENTO_CULTURAL: "Evento cultural",
 };
 
 interface Props {
@@ -90,12 +91,10 @@ export default function CiclosManager({ ciclos, onCiclosChange }: Props) {
     return acc;
   }, {} as Record<string, Ciclo[]>);
 
-  const inputCls = "bg-neutral-900 border border-neutral-800 text-white p-2 rounded text-sm focus:border-brand-red outline-none";
-
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-neutral-400 text-xs">Los ciclos agrupan shows y eventos culturales por su tipo.</p>
+        <p className="text-neutral-400 text-xs">Un ciclo junta las fechas que se repiten, como un taller o una noche fija.</p>
         {editando === null && (
           <button type="button" onClick={abrirNuevo} className="toque flex items-center gap-1 text-brand-gold text-sm font-semibold hover:text-brand-gold/80 shrink-0">
             <Plus size={14} /> Nuevo ciclo
@@ -105,8 +104,8 @@ export default function CiclosManager({ ciclos, onCiclosChange }: Props) {
 
       {editando !== null && (
         <div className="flex flex-wrap gap-2 items-center p-3 bg-neutral-900 border border-brand-gold/30 rounded sm:flex-nowrap">
-          <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre del ciclo" className={`${inputCls} w-full sm:w-auto sm:flex-1`} autoFocus />
-          <select value={tipo} onChange={(e) => setTipo(e.target.value)} className={inputCls}>
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} aria-label="Nombre del ciclo" placeholder="Noches de jazz" className={`${inputCls} sm:flex-1`} autoFocus />
+          <select value={tipo} onChange={(e) => setTipo(e.target.value)} aria-label="Tipo de evento" className={`${inputCls} flex-1 sm:flex-none sm:w-44`}>
             {TIPOS_CICLO.map((t) => <option key={t} value={t}>{TIPO_LABEL[t]}</option>)}
           </select>
           <button type="button" onClick={guardar} disabled={guardando} aria-label="Guardar ciclo" className="grid size-11 shrink-0 place-items-center text-green-500 hover:text-green-400 disabled:opacity-50"><Check size={18} /></button>

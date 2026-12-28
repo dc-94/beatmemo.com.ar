@@ -89,13 +89,16 @@ export const LEGAL = {
   razonSocial: "BEATMEMO S.R.L.",
   cuit: "30-71883910-2",
   nombreFantasia: "Beatmemo",
+  /** Domicilio legal, del pub y del museo. */
   direccion: "Bv. Oroño 107 bis",
+  /** El Rooftop tiene entrada propia. */
+  direccionRooftop: "Bv. Oroño 111 bis",
   ciudad: "Rosario, Santa Fe, Argentina",
   /** Casilla para reclamos y pedidos sobre datos personales. Alguien la tiene que leer: la ley da 5 a 10 días. */
-  email: "beatlesmemo.adm@gmail.com",
+  email: "info@beatmemo.com",
   /** Fecha de la última modificación de cada página legal. */
-  terminos: "26 de diciembre de 2026",
-  privacidad: "26 de diciembre de 2026",
+  terminos: "27 de diciembre de 2026",
+  privacidad: "27 de diciembre de 2026",
 } as const;
 
 /**

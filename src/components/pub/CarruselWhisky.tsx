@@ -25,7 +25,7 @@ export default function CarruselWhisky({ whiskies }: { whiskies: Whisky[] }) {
         {loop.map((w, i) => (
           <div key={`${w.id}-${i}`} className="flex-none w-[150px] text-center relative" aria-hidden={i >= whiskies.length ? true : undefined}>
             {w.tiene_hh && (
-              <span className="absolute top-1 right-2 z-10 text-sm text-[#E6C987] bg-black/70 px-1.5">Happy hour</span>
+              <span className="absolute top-1 right-2 z-10 text-sm text-gold-claro bg-black/70 px-1.5">Happy hour</span>
             )}
             {/* Cuadrado 1:1: el logo se ajusta adentro sin desbordar (contain) */}
             <div className="relative w-[120px] h-[120px] mx-auto mb-3 bg-white/[0.03] rounded-sm">

@@ -92,10 +92,10 @@ export default function MuseoGaleria({ fotos }: { fotos: FotoRecorrido[] }) {
         style={{ top: "var(--chrome-h, 80px)", height: "calc(100svh - var(--chrome-h, 80px))" }}
       >
         <div className="sticky left-0 z-10 flex shrink-0 items-end justify-between px-4 pb-6 pt-5 md:px-20 md:pt-8">
-          <h2 className="font-serif text-3xl text-[#E6C987] lg:text-4xl">El recorrido</h2>
+          <h2 className="font-serif text-3xl text-gold-claro lg:text-4xl">El recorrido</h2>
           {!sinMovimiento && (
             <p aria-hidden="true" className="font-serif text-sm text-brand-white-100">
-              <span className="text-[22px] font-bold text-[#E6C987]">{dos(actual)}</span> / {dos(fotos.length)}
+              <span className="text-[22px] font-bold text-gold-claro">{dos(actual)}</span> / {dos(fotos.length)}
             </p>
           )}
         </div>
@@ -111,7 +111,7 @@ export default function MuseoGaleria({ fotos }: { fotos: FotoRecorrido[] }) {
         </motion.div>
 
         {!sinMovimiento && (
-          <motion.div aria-hidden="true" style={{ scaleX: scrollYProgress }} className="absolute inset-x-0 bottom-0 z-10 h-0.5 origin-left bg-[#C5A059]" />
+          <motion.div aria-hidden="true" style={{ scaleX: scrollYProgress }} className="absolute inset-x-0 bottom-0 z-10 h-0.5 origin-left bg-brand-gold" />
         )}
       </div>
     </section>
@@ -153,7 +153,7 @@ function Foto({ foto, tipo }: { foto: FotoRecorrido; tipo: Tipo }) {
       {/* pb-20 en móvil: el botón flotante de WhatsApp no tapa el texto. */}
       <figcaption className="absolute inset-x-0 bottom-0 p-4 pb-20 md:p-6">
         <h3 className="font-serif text-xl leading-tight text-brand-white-100 md:text-2xl">{foto.titulo}</h3>
-        {foto.epoca && <p className="mt-1 text-base text-[#E6C987]">{foto.epoca}</p>}
+        {foto.epoca && <p className="mt-1 text-base text-gold-claro">{foto.epoca}</p>}
         {/* Con mouse aparece al pasar por encima; en pantallas táctiles está siempre. */}
         {foto.descripcion && (
           <p className="mt-2 max-w-[48ch] text-sm leading-snug text-brand-white-300 md:pointer-fine:mt-0 md:pointer-fine:max-h-0 md:pointer-fine:overflow-hidden md:pointer-fine:opacity-0 md:pointer-fine:transition-all md:pointer-fine:duration-500 md:pointer-fine:group-hover:mt-2 md:pointer-fine:group-hover:max-h-40 md:pointer-fine:group-hover:opacity-100">

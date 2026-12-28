@@ -48,7 +48,7 @@ export default function MuseoHero({ c }: { c: HeroContenido | null }) {
         {c?.cuerpo && (
           <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
             <p className="text-lg lg:text-xl text-brand-white-200 leading-relaxed">
-              <span className="first-letter:float-left first-letter:text-5xl lg:first-letter:text-7xl first-letter:font-serif first-letter:text-[#C5A059] first-letter:pr-3 first-letter:pt-1 first-letter:leading-none">
+              <span className="first-letter:float-left first-letter:text-5xl lg:first-letter:text-7xl first-letter:font-serif first-letter:text-brand-gold first-letter:pr-3 first-letter:pt-1 first-letter:leading-none">
                 {c.cuerpo}
               </span>
             </p>

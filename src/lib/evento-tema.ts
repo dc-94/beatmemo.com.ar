@@ -52,10 +52,10 @@ export function getTema(estiloTema: string | null | undefined, superficie: Super
     case "gold":
     default:
       return {
-        flagbarColor: "#C5A059",
-        ciclo: dark ? "text-[#C5A059]" : "text-[#8A6D2F]",  // dorado oscuro sobre claro
+        flagbarColor: "var(--color-brand-gold)",
+        ciclo: dark ? "text-brand-gold" : "text-gold-oscuro",  // dorado oscuro sobre claro
         fondo: dark ? "bg-[#141414]" : "bg-white",
-        bordeModal: "border-t-[#C5A059]",
+        bordeModal: "border-t-brand-gold",
       };
   }
 }

@@ -1,12 +1,14 @@
+// src/components/rooftop/RooftopWordmarkLetters.tsx
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { motion, MotionConfig, useInView, type Variants } from "framer-motion";
 
 /**
  * Wordmark ROOFTOP partido en los grupos naturales del vector (R · OO · F · TO · P).
  * No son 7 letras aisladas porque el logo es estilizado y las letras se
  * superponen; estos son los grupos que el vector permite separar sin romper la
- * forma. Cada grupo sube escalonado (izq→der) al entrar en viewport.
+ * forma. Suben escalonados, de izquierda a derecha, cada vez que entran en pantalla.
  * La opacidad tenue de fondo la pone el contenedor (no acá).
  */
 const GRUPOS: string[] = [
@@ -17,32 +19,36 @@ const GRUPOS: string[] = [
   "M 10675.039999999999,2722.46 L 10675.039999999999,297.46000000000004 L 10675.039999999999,182.57000000000005 L 10789.929999999998,182.57000000000005 L 11148.369999999999,182.57000000000005 C 11444.23,182.57000000000005 11712.15,302.52000000000004 11906.079999999998,496.45000000000005 C 12099.999999999998,690.36 12219.959999999997,958.28 12219.959999999997,1254.14 C 12219.959999999997,1550.0100000000002 12100.009999999997,1817.93 11906.089999999997,2011.8400000000001 C 11712.169999999996,2205.75 11444.249999999996,2325.7200000000003 11148.369999999997,2325.7200000000003 L 10904.819999999998,2325.7200000000003 L 10904.819999999998,2722.4500000000003 L 10675.039999999997,2722.4500000000003 L 10675.039999999999,2722.46 M 10904.82,412.3499999999999 L 10904.82,2095.96 L 11148.369999999999,2095.96 C 11380.849999999999,2095.96 11591.329999999998,2001.73 11743.65,1849.42 C 11895.97,1697.1100000000001 11990.19,1486.6200000000001 11990.19,1254.15 C 11990.19,1021.69 11895.970000000001,811.22 11743.630000000001,658.8900000000001 C 11591.330000000002,506.5800000000001 11380.830000000002,412.35000000000014 11148.37,412.35000000000014 L 10904.820000000002,412.35000000000014 L 10904.82,412.3499999999999",
 ];
 
-export default function RooftopWordmarkLetters({
-  className = "",
-  duration = 0.85,
-  stagger = 0.12,
-  baseDelay = 0,
-  rise = 460,
-}: {
-  className?: string;
-  duration?: number;
-  stagger?: number;
-  baseDelay?: number;
-  rise?: number;
-}) {
-  const reduce = useReducedMotion();
+const contenedor: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.2, delayChildren: 0.15 } },
+};
+
+// 520 son unidades del dibujo: cerca de un 15 % del alto de la marca.
+const grupo: Variants = {
+  hidden: { opacity: 0, y: 520 },
+  visible: { opacity: 1, y: 0, transition: { duration: 1.6, ease: [0.19, 1, 0.22, 1] } },
+};
+
+export default function RooftopWordmarkLetters({ className = "" }: { className?: string }) {
+  const ref = useRef<SVGSVGElement>(null);
+  // Se mira el dibujo entero: con cada letra por separado, la animación
+  // arrancaba apenas asomaba la marca y en el celular no se llegaba a ver.
+  const visible = useInView(ref, { once: false, amount: 0.5 });
+
   return (
-    <svg className={`fill-current block h-auto ${className}`} viewBox="0 0 12219.98 3538.52" aria-hidden>
-      {GRUPOS.map((d, i) => (
-        <motion.path
-          key={i}
-          d={d}
-          initial={reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: rise }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-10%" }}
-          transition={{ duration, ease: [0.19, 1, 0.22, 1], delay: reduce ? 0 : baseDelay + i * stagger }}
-        />
-      ))}
-    </svg>
+    <MotionConfig reducedMotion="user">
+      <motion.svg
+        ref={ref}
+        className={`fill-current block h-auto ${className}`}
+        viewBox="0 0 12219.98 3538.52"
+        aria-hidden
+        variants={contenedor}
+        initial="hidden"
+        animate={visible ? "visible" : "hidden"}
+      >
+        {GRUPOS.map((d, i) => <motion.path key={i} d={d} variants={grupo} />)}
+      </motion.svg>
+    </MotionConfig>
   );
 }

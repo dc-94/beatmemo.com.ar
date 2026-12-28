@@ -70,3 +70,22 @@ export function diaComercialAR(ahora: Date = new Date()): number {
   const HORAS_A_RESTAR = 3 + 4; // UTC-3, más el corte de las 4
   return new Date(ahora.getTime() - HORAS_A_RESTAR * 3_600_000).getUTCDay();
 }
+
+/**
+ * "8:30 a 00:30" → [{ abre: "08:30", cierra: "00:30" }]. Acepta turnos cortados
+ * ("12 a 15 y 20 a 1"). Devuelve null si alguna parte no se entiende.
+ */
+export function leerTurnos(horario: string): { abre: string; cierra: string }[] | null {
+  const HORA = String.raw`(\d{1,2})(?:[:.](\d{2}))?\s*(?:hs?\.?)?`;
+  const TURNO = new RegExp(`^(?:de\\s+)?${HORA}\\s*(?:a|-|–)\\s*${HORA}$`);
+  const turnos = [];
+  for (const parte of horario.trim().toLowerCase().split(/\s*(?:,|\/|\sy\s)\s*/)) {
+    const m = parte.match(TURNO);
+    if (!m) return null;
+    const [h1, m1, h2, m2] = [m[1], m[2] ?? "00", m[3], m[4] ?? "00"].map(Number);
+    if (h1 > 24 || h2 > 24 || m1 > 59 || m2 > 59) return null;
+    const hhmm = (h: number, min: number) => `${String(h % 24).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+    turnos.push({ abre: hhmm(h1, m1), cierra: hhmm(h2, m2) });
+  }
+  return turnos;
+}

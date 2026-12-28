@@ -302,7 +302,7 @@ export default function AudioguiaPlayer({
     </div>
 
     {/* descripción con scroll dorado */}
-    <div className="flex-1 min-h-0 overflow-y-auto px-5 py-2 mx-1" style={{ scrollbarWidth: "thin", scrollbarColor: "#C5A059 transparent" }}>
+    <div className="flex-1 min-h-0 overflow-y-auto px-5 py-2 mx-1" style={{ scrollbarWidth: "thin", scrollbarColor: "var(--color-brand-gold) transparent" }}>
       {track.descripcion.split("\n").filter(Boolean).map((line, i) => (
         <p key={i} className={`font-serif text-[1rem] leading-relaxed mb-3 ${i === 0 ? "text-brand-white-100" : "text-brand-white-100/80"}`}>{line}</p>
       ))}
@@ -350,7 +350,7 @@ export default function AudioguiaPlayer({
           <button onClick={() => setQueueOpen(false)} className="-mr-2 min-h-11 px-2 text-base text-brand-gold">Cerrar</button>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto px-3"
-          style={{ scrollbarWidth: "thin", scrollbarColor: "#C5A059 transparent", paddingBottom: "max(2rem, env(safe-area-inset-bottom))" }}>
+          style={{ scrollbarWidth: "thin", scrollbarColor: "var(--color-brand-gold) transparent", paddingBottom: "max(2rem, env(safe-area-inset-bottom))" }}>
           {tracks.map((t, i) => (
             <button key={t.id} onClick={() => select(i)} className={`w-full flex items-center gap-3 p-2.5 rounded-lg text-left transition ${i === cur ? "bg-brand-red-100/12" : "hover:bg-white/5"}`}>
               <span className={`w-6 text-center font-bold text-lg ${i === cur ? "text-brand-red-100" : "text-brand-gold"}`} style={{ fontFamily: "var(--font-barlow-condensed)" }}>{String(i + 1).padStart(2, "0")}</span>

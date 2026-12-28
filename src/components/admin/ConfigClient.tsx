@@ -1,218 +1,212 @@
 // src/components/admin/ConfigClient.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 import { updateConfigSitio } from "@/actions/config-sitio";
 import Button from "@/components/ui/Button";
-import type { MuseoVisitas } from "@/lib/site-config";
-type Horario = { dias: string; horario: string };
+import Campo, { Casilla, ResumenErrores, inputCls } from "./Campo";
+import { leerTurnos, semanaDeHorarios, type FranjaHoraria } from "@/lib/horarios";
+import type { MuseoVisitas, SiteConfig } from "@/lib/site-config";
+import { campoFechaHoraAR } from "@/utils/date";
 
-export default function ConfigClient({ config }: { config: any }) {
-  const [horarios, setHorarios] = useState<Horario[]>(config?.horarios ?? []);
-  const [bannerActivo, setBannerActivo] = useState<boolean>(config?.banner_activo ?? false);
-  const [guardando, setGuardando] = useState(false);
-  const [museoVisitas, setMuseoVisitas] = useState<MuseoVisitas>(
-    config?.museo_visitas ?? {
-      guia_gratuita: { dia: "Domingos", hora: "11:00", nota: "Sin reserva previa." },
-      escuelas: { reservas_modo: "activas", mensaje: "", mostrar_whatsapp: true, idiomas_nota: "Disponible en Inglés y Español." },
-    }
+const ETIQUETAS = {
+  telefono_intl: "Teléfono",
+  whatsapp_numero: "WhatsApp",
+  horarios: "Horarios",
+  instagram_url: "Instagram",
+  facebook_url: "Facebook",
+  google_review_url: "Link de reseñas",
+  banner_mensaje: "Mensaje del aviso",
+  banner_vence: "Hasta cuándo se ve el aviso",
+  museo_visitas: "Visitas al museo",
+};
+
+type Errores = Partial<Record<keyof typeof ETIQUETAS, string[]>>;
+
+const VISITAS_INICIALES: MuseoVisitas = {
+  guia_gratuita: { dia: "Domingos", hora: "11:00", nota: "Sin reserva previa." },
+  escuelas: { reservas_modo: "activas", mensaje: "", mostrar_whatsapp: true, idiomas_nota: "Disponible en Inglés y Español." },
+};
+
+function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <section className="space-y-4 border-t border-neutral-800 pt-6">
+      <h2 className="font-serif text-lg text-white">{titulo}</h2>
+      {children}
+    </section>
   );
-  const addHorario = () => setHorarios([...horarios, { dias: "", horario: "" }]);
-  const rmHorario = (i: number) => setHorarios(horarios.filter((_, idx) => idx !== i));
-  const setHorario = (i: number, campo: keyof Horario, val: string) =>
+}
+
+export default function ConfigClient({ config }: { config: Partial<SiteConfig> | null }) {
+  const [horarios, setHorarios] = useState<FranjaHoraria[]>(config?.horarios ?? []);
+  const [bannerActivo, setBannerActivo] = useState<boolean>(config?.banner_activo ?? false);
+  const [museoVisitas, setMuseoVisitas] = useState<MuseoVisitas>(config?.museo_visitas ?? VISITAS_INICIALES);
+  const [guardando, setGuardando] = useState(false);
+  const [errores, setErrores] = useState<Errores>({});
+
+  const { guia_gratuita: guia, escuelas } = museoVisitas;
+
+  const setHorario = (i: number, campo: keyof FranjaHoraria, val: string) =>
     setHorarios(horarios.map((h, idx) => (idx === i ? { ...h, [campo]: val } : h)));
- const setGuia = (campo: keyof MuseoVisitas["guia_gratuita"], val: string) =>
+  const setGuia = (campo: keyof MuseoVisitas["guia_gratuita"], val: string) =>
     setMuseoVisitas((m) => ({ ...m, guia_gratuita: { ...m.guia_gratuita, [campo]: val } }));
   const setEscuelas = <K extends keyof MuseoVisitas["escuelas"]>(campo: K, val: MuseoVisitas["escuelas"][K]) =>
     setMuseoVisitas((m) => ({ ...m, escuelas: { ...m.escuelas, [campo]: val } }));
-    const handleSubmit = async (formData: FormData) => {
+
+  // La misma lectura que usan el sitio y Google: si acá no se entiende, allá tampoco.
+  const completos = horarios.filter((h) => h.dias.trim() && h.horario.trim());
+  const horariosClaros =
+    completos.length === 0 || (semanaDeHorarios(completos) !== null && completos.every((h) => leerTurnos(h.horario) !== null));
+
+  // onSubmit y no action: con action, React vacía lo escrito aunque el guardado falle.
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    formData.set("horarios", JSON.stringify(completos));
+    formData.set("banner_activo", String(bannerActivo));
+    formData.set("museo_visitas", JSON.stringify(museoVisitas));
+
     setGuardando(true);
+    setErrores({});
     try {
-      formData.set("horarios", JSON.stringify(horarios.filter(h => h.dias && h.horario)));
-      formData.set("banner_activo", bannerActivo ? "true" : "false");
-      formData.set("museo_visitas", JSON.stringify(museoVisitas)); 
       const res = await updateConfigSitio(formData);
       if (res.success) toast.success("Configuración guardada");
       else {
         toast.error(res.error || "No se pudo guardar");
-        if (res.fieldErrors) Object.values(res.fieldErrors).flat().forEach(m => m && toast.error(m));
+        setErrores((res.fieldErrors as Errores | undefined) ?? {});
       }
-    } catch (e) {
-      console.error("[ConfigClient]", e);
-      toast.error("Error de conexión.");
+    } catch (err) {
+      console.error("[ConfigClient]", err);
+      toast.error("No hay conexión. Probá de nuevo.");
     } finally {
       setGuardando(false);
     }
   };
 
-  const inputCls = "w-full bg-neutral-900 border border-neutral-800 text-white p-2.5 rounded text-sm focus:border-brand-red outline-none";
-  const labelCls = "block text-sm text-neutral-400 mb-1";
-
   return (
-    <form action={handleSubmit} className="space-y-8 max-w-2xl">
+    <form onSubmit={handleSubmit} noValidate className="max-w-2xl space-y-8">
       <div>
-        <h1 className="text-2xl font-serif text-white">Configuración del sitio</h1>
-        <p className="text-neutral-400 text-sm">Contacto, horarios, redes y avisos.</p>
-        <p className="text-neutral-500 text-xs mt-1">
-          El aviso y el link del Rooftop ahora están en{" "}
+        <h1 className="font-serif text-2xl text-white">Configuración del sitio</h1>
+        <p className="text-sm text-neutral-400">
+          Vale para todas las páginas. El aviso y el link del Rooftop se editan en{" "}
           <Link href="/admin/rooftop?seccion=aviso" className="text-brand-gold underline underline-offset-2">Rooftop</Link>.
         </p>
       </div>
 
-      {/* CONTACTO */}
-      <section className="space-y-4">
-        <h2 className="text-sm uppercase tracking-widest text-brand-gold font-bold">Contacto</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className={labelCls}>Teléfono (con código país)</label>
-            <input name="telefono_intl" defaultValue={config?.telefono_intl ?? ""} placeholder="+5493412023737" className={inputCls} />
-          </div>
-          <div>
-            <label className={labelCls}>WhatsApp <span className="text-neutral-600">(solo números)</span></label>
-            <input name="whatsapp_numero" defaultValue={config?.whatsapp_numero ?? ""} placeholder="5493412023737" className={inputCls} />
-          </div>
+      <Seccion titulo="Contacto">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Campo etiqueta="Teléfono" ayuda="Con el código de país, para que se pueda llamar desde el sitio." error={errores.telefono_intl?.[0]}>
+            {(p) => <input {...p} name="telefono_intl" type="tel" defaultValue={config?.telefono_intl ?? ""} placeholder="+5493412023737" />}
+          </Campo>
+          <Campo etiqueta="WhatsApp" ayuda="Solo números, sin + ni espacios." error={errores.whatsapp_numero?.[0]}>
+            {(p) => <input {...p} name="whatsapp_numero" inputMode="numeric" defaultValue={config?.whatsapp_numero ?? ""} placeholder="5493412023737" />}
+          </Campo>
         </div>
-      </section>
+      </Seccion>
 
-      {/* HORARIOS */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm uppercase tracking-widest text-brand-gold font-bold">Horarios</h2>
-          <button type="button" onClick={addHorario} className="toque flex items-center gap-1 text-brand-gold text-sm font-semibold hover:text-brand-gold/80">
-            <Plus size={14} /> Agregar franja
-          </button>
-        </div>
-        {horarios.length === 0 && <p className="text-neutral-600 text-sm">Sin horarios cargados. Agregá una franja.</p>}
+      <Seccion titulo="Horarios">
+        <p className="text-sm text-neutral-400">Se ven en el sitio y son los que lee Google.</p>
         <div className="space-y-2">
           {horarios.map((h, i) => (
-            <div key={i} className="flex gap-2 items-center">
-              <input value={h.dias} onChange={e => setHorario(i, "dias", e.target.value)} placeholder="Lunes a jueves" className={`${inputCls} flex-1`} />
-              <input value={h.horario} onChange={e => setHorario(i, "horario", e.target.value)} placeholder="8:30 a 00:30" className={`${inputCls} flex-1`} />
-              <button type="button" onClick={() => rmHorario(i)} aria-label={`Quitar ${h.dias || "la franja"}`} className="grid size-11 shrink-0 place-items-center text-red-500 hover:text-red-400"><Trash2 size={16} /></button>
+            <div key={i} className="flex items-center gap-2">
+              <input value={h.dias} onChange={(e) => setHorario(i, "dias", e.target.value)} aria-label={`Días, renglón ${i + 1}`} placeholder="Lunes a jueves" className={inputCls} />
+              <input value={h.horario} onChange={(e) => setHorario(i, "horario", e.target.value)} aria-label={`Horario, renglón ${i + 1}`} placeholder="8:30 a 00:30" className={inputCls} />
+              <button type="button" onClick={() => setHorarios(horarios.filter((_, idx) => idx !== i))} aria-label={`Quitar ${h.dias || "el renglón"}`} className="grid size-11 shrink-0 place-items-center text-red-500 hover:text-red-400">
+                <Trash2 size={16} />
+              </button>
             </div>
           ))}
         </div>
-      </section>
-
-      {/* REDES */}
-      <section className="space-y-4">
-        <h2 className="text-sm uppercase tracking-widest text-brand-gold font-bold">Redes y reseñas</h2>
-        <div>
-          <label className={labelCls}>Instagram</label>
-          <input name="instagram_url" defaultValue={config?.instagram_url ?? ""} className={inputCls} />
-        </div>
-        <div>
-          <label className={labelCls}>Facebook</label>
-          <input name="facebook_url" defaultValue={config?.facebook_url ?? ""} className={inputCls} />
-        </div>
-        <div>
-          <label className={labelCls}>Link de reseña de Google</label>
-          <input name="google_review_url" defaultValue={config?.google_review_url ?? ""} className={inputCls} />
-        </div>
-      </section>
-
-      {/* BANNER */}
-      <section className="space-y-3">
-        <h2 className="text-sm uppercase tracking-widest text-brand-gold font-bold">Aviso temporal</h2>
-        <div className="border border-neutral-800 rounded p-4 space-y-3">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={bannerActivo} onChange={e => setBannerActivo(e.target.checked)} className="w-4 h-4 accent-brand-red" />
-            <span className="text-sm text-white font-medium">Mostrar barra de aviso arriba del sitio</span>
-          </label>
-          {bannerActivo && (
-            <div className="space-y-3 pt-1">
-              <div>
-                <label className={labelCls}>Mensaje</label>
-                <input name="banner_mensaje" defaultValue={config?.banner_mensaje ?? ""} placeholder="Cerrado el 25/12 · ¡Felices fiestas!" className={inputCls} />
-              </div>
-              <div>
-                <label className={labelCls}>Se apaga solo el <span className="text-neutral-600">(opcional)</span></label>
-                <input type="datetime-local" name="banner_vence" defaultValue={config?.banner_vence ? new Date(config.banner_vence).toISOString().slice(0,16) : ""} className={` ${inputCls} `} />
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-    {/* MUSEO · VISITAS */}
-      <section className="space-y-4">
-        <h2 className="text-sm uppercase tracking-widest text-brand-gold font-bold">Museo · Visitas</h2>
-
-        <div className="border border-neutral-800 rounded p-4 space-y-3">
-          <p className="text-xs uppercase tracking-widest text-neutral-500 font-bold">Guía gratuita</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className={labelCls}>Día</label>
-              <input value={museoVisitas.guia_gratuita.dia} onChange={(e) => setGuia("dia", e.target.value)} placeholder="Domingos" className={inputCls} />
-            </div>
-            <div>
-              <label className={labelCls}>Hora</label>
-              <input value={museoVisitas.guia_gratuita.hora} onChange={(e) => setGuia("hora", e.target.value)} placeholder="11:00" className={inputCls} />
-            </div>
-            <div>
-              <label className={labelCls}>Nota</label>
-              <input value={museoVisitas.guia_gratuita.nota} onChange={(e) => setGuia("nota", e.target.value)} placeholder="Sin reserva previa." className={inputCls} />
-            </div>
-          </div>
-        </div>
-
-        <div className="border border-neutral-800 rounded p-4 space-y-3">
-          <p className="text-xs uppercase tracking-widest text-neutral-500 font-bold">Instituciones educativas</p>
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setEscuelas("reservas_modo", "activas")}
-              className={`flex-1 rounded border p-2.5 text-sm font-medium transition ${museoVisitas.escuelas.reservas_modo === "activas" ? "border-brand-red bg-brand-red/10 text-white" : "border-neutral-800 text-neutral-400 hover:border-neutral-700"}`}
-            >
-              Reservas activas
-            </button>
-            <button
-              type="button"
-              onClick={() => setEscuelas("reservas_modo", "mensaje")}
-              className={`flex-1 rounded border p-2.5 text-sm font-medium transition ${museoVisitas.escuelas.reservas_modo === "mensaje" ? "border-brand-red bg-brand-red/10 text-white" : "border-neutral-800 text-neutral-400 hover:border-neutral-700"}`}
-            >
-              Mostrar mensaje
-            </button>
-          </div>
-
-          <p className="text-xs text-neutral-500">
-            {museoVisitas.escuelas.reservas_modo === "activas"
-              ? "Se muestra el calendario de reservas (Calendly) en el sitio."
-              : "Se oculta el calendario y se muestra el mensaje (home, museo y visitas guiadas)."}
+        {!horariosClaros && (
+          <p role="status" className="text-sm text-amber-400">
+            Hay un renglón que Google no va a entender. Escribilo así: «Viernes y sábados» y «8:30 a 2:00». Los días que no abren no se cargan.
           </p>
+        )}
+        {errores.horarios?.[0] && <p role="alert" className="text-sm text-red-400">{errores.horarios[0]}</p>}
+        <Button type="button" variant="secondary" size="sm" onClick={() => setHorarios([...horarios, { dias: "", horario: "" }])}>
+          <Plus size={16} /> Agregar horario
+        </Button>
+      </Seccion>
 
-          {museoVisitas.escuelas.reservas_modo === "mensaje" && (
-            <div className="space-y-3 pt-1">
-              <div>
-                <label className={labelCls}>Mensaje de aviso</label>
-                <textarea
-                  value={museoVisitas.escuelas.mensaje}
-                  onChange={(e) => setEscuelas("mensaje", e.target.value)}
-                  rows={3}
-                  maxLength={500}
-                  placeholder="Las reservas para instituciones educativas se habilitarán a partir de febrero."
-                  className={inputCls}
-                />
-              </div>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={museoVisitas.escuelas.mostrar_whatsapp} onChange={(e) => setEscuelas("mostrar_whatsapp", e.target.checked)} className="w-4 h-4 accent-brand-red" />
-                <span className="text-sm text-white font-medium">Mostrar botón de WhatsApp para consultas</span>
-              </label>
-            </div>
-          )}
+      <Seccion titulo="Redes y reseñas">
+        <Campo etiqueta="Instagram" error={errores.instagram_url?.[0]}>
+          {(p) => <input {...p} name="instagram_url" type="url" defaultValue={config?.instagram_url ?? ""} placeholder="https://www.instagram.com/…" />}
+        </Campo>
+        <Campo etiqueta="Facebook" error={errores.facebook_url?.[0]}>
+          {(p) => <input {...p} name="facebook_url" type="url" defaultValue={config?.facebook_url ?? ""} placeholder="https://www.facebook.com/…" />}
+        </Campo>
+        <Campo etiqueta="Link para dejar una reseña en Google" ayuda="Lo usan el botón del inicio y el del menú QR." error={errores.google_review_url?.[0]}>
+          {(p) => <input {...p} name="google_review_url" type="url" defaultValue={config?.google_review_url ?? ""} placeholder="https://g.page/r/…" />}
+        </Campo>
+      </Seccion>
 
-          <div>
-            <label className={labelCls}>Nota de idiomas</label>
-            <input value={museoVisitas.escuelas.idiomas_nota} onChange={(e) => setEscuelas("idiomas_nota", e.target.value)} placeholder="Disponible en Inglés y Español." className={inputCls} />
-          </div>
+      <Seccion titulo="Aviso temporal">
+        <Casilla etiqueta="Mostrar un aviso arriba de todo el sitio" checked={bannerActivo} onChange={(e) => setBannerActivo(e.target.checked)} />
+        {/* Se oculta en vez de quitarse: así, apagar el aviso no borra el texto. */}
+        <div hidden={!bannerActivo} className="space-y-4">
+          <Campo etiqueta="Mensaje" error={errores.banner_mensaje?.[0]}>
+            {(p) => <input {...p} name="banner_mensaje" maxLength={200} defaultValue={config?.banner_mensaje ?? ""} placeholder="El 25 de diciembre no abrimos. ¡Felices fiestas!" />}
+          </Campo>
+          <Campo etiqueta="Se ve hasta" opcional ayuda="A esa hora se apaga solo. Vacío, queda hasta que lo apagues." error={errores.banner_vence?.[0]}>
+            {(p) => <input {...p} type="datetime-local" name="banner_vence" defaultValue={config?.banner_vence ? campoFechaHoraAR(config.banner_vence) : ""} />}
+          </Campo>
         </div>
-      </section>
+      </Seccion>
+
+      <Seccion titulo="Visita guiada gratuita">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Campo etiqueta="Día">
+            {(p) => <input {...p} value={guia.dia} onChange={(e) => setGuia("dia", e.target.value)} maxLength={40} placeholder="Domingos" />}
+          </Campo>
+          <Campo etiqueta="Hora">
+            {(p) => <input {...p} value={guia.hora} onChange={(e) => setGuia("hora", e.target.value)} maxLength={20} placeholder="11:00" />}
+          </Campo>
+          <Campo etiqueta="Aclaración" opcional>
+            {(p) => <input {...p} value={guia.nota} onChange={(e) => setGuia("nota", e.target.value)} maxLength={120} placeholder="Sin reserva previa." />}
+          </Campo>
+        </div>
+      </Seccion>
+
+      <Seccion titulo="Visitas de escuelas">
+        <fieldset>
+          <legend className="mb-2 text-sm text-neutral-300">Qué ve una escuela que quiere reservar</legend>
+          {([
+            ["activas", "El calendario para elegir fecha"],
+            ["mensaje", "Un mensaje, sin calendario"],
+          ] as const).map(([modo, texto]) => (
+            <label key={modo} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-white">
+              <input type="radio" name="reservas_modo" checked={escuelas.reservas_modo === modo} onChange={() => setEscuelas("reservas_modo", modo)} className="size-5 shrink-0 accent-brand-red" />
+              {texto}
+            </label>
+          ))}
+        </fieldset>
+
+        {escuelas.reservas_modo === "mensaje" && (
+          <>
+            <Campo etiqueta="Mensaje" ayuda="Se ve en el inicio, en el museo y en visitas guiadas." error={errores.museo_visitas?.[0]}>
+              {(p) => (
+                <textarea {...p} value={escuelas.mensaje} onChange={(e) => setEscuelas("mensaje", e.target.value)} rows={3} maxLength={500}
+                  placeholder="Las reservas para escuelas abren en febrero." />
+              )}
+            </Campo>
+            <Casilla etiqueta="Agregar un botón de WhatsApp para consultas" checked={escuelas.mostrar_whatsapp} onChange={(e) => setEscuelas("mostrar_whatsapp", e.target.checked)} />
+          </>
+        )}
+
+        <Campo etiqueta="Idiomas" opcional>
+          {(p) => <input {...p} value={escuelas.idiomas_nota} onChange={(e) => setEscuelas("idiomas_nota", e.target.value)} maxLength={120} placeholder="Disponible en Inglés y Español." />}
+        </Campo>
+      </Seccion>
+
+      <div className="border-t border-neutral-800 pt-6">
+        <ResumenErrores errores={errores} etiquetas={ETIQUETAS} />
         <Button type="submit" disabled={guardando} className="px-6">
           {guardando ? "Guardando…" : "Guardar configuración"}
         </Button>
+      </div>
     </form>
   );
 }

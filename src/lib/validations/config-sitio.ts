@@ -24,20 +24,25 @@ const museoVisitasSchema = z.object({
   }),
 });
 
+// Estos links se imprimen en el sitio: solo https, para que nadie cuele un "javascript:".
+const link = z.string().trim().max(500)
+  .refine((v) => !v || /^https:\/\/[^\s]+$/i.test(v), "Pegá el link completo, empezando con https://")
+  .default("");
+
 export const configSitioSchema = z.object({
   telefono_intl: z.string().trim().max(20).default(""),
   whatsapp_numero: z.string().trim().regex(/^\d*$/, "Solo números, sin + ni espacios").max(20).default(""),
   horarios: z.array(horarioItem).default([]),
-  instagram_url: z.string().trim().default(""),
-  facebook_url: z.string().trim().default(""),
-  google_review_url: z.string().trim().default(""),
+  instagram_url: link,
+  facebook_url: link,
+  google_review_url: link,
   banner_activo: z.boolean().default(false),
   banner_mensaje: z.string().trim().max(200).default(""),
-  banner_vence: z.string().trim().default(""),
+  banner_vence: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})?$/, "Revisá la fecha y la hora").default(""),
   museo_visitas: museoVisitasSchema,
 }).superRefine((data, ctx) => {
   if (data.banner_activo && !data.banner_mensaje) {
-    ctx.addIssue({ code: "custom", path: ["banner_mensaje"], message: "Poné el mensaje del banner" });
+    ctx.addIssue({ code: "custom", path: ["banner_mensaje"], message: "Poné el mensaje del aviso" });
   }
 });
 

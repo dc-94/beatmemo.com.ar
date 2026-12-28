@@ -76,7 +76,7 @@ export default function PromoCard({ promo, preview = false, vigente, vencimiento
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
             <div className="absolute inset-0 flex flex-col justify-end p-4">
               {promo.entidad && (
-                <span className="text-[#E6C987] text-sm mb-0.5">
+                <span className="text-gold-claro text-sm mb-0.5">
                   {promo.entidad}
                 </span>
               )}
@@ -89,7 +89,7 @@ export default function PromoCard({ promo, preview = false, vigente, vencimiento
                 </p>
               )}
               {vencimiento && (
-                <span className="inline-flex items-center gap-1 text-[#E6C987] text-sm mt-1.5">
+                <span className="inline-flex items-center gap-1 text-gold-claro text-sm mt-1.5">
                   <CalendarClock size={12} /> {vencimiento}
                 </span>
               )}
@@ -112,7 +112,7 @@ export default function PromoCard({ promo, preview = false, vigente, vencimiento
                   <Image src={promo.logo_url} alt="" fill className="object-contain object-center" sizes="96px" />
                 </div>
               ) : (
-                <span className="inline-flex items-center justify-center w-14 h-14 text-[#7D6841]">
+                <span className="inline-flex items-center justify-center w-14 h-14 text-gold-oscuro">
                   <Icon size={24} strokeWidth={1.6} />
                 </span>
               )}
@@ -121,7 +121,7 @@ export default function PromoCard({ promo, preview = false, vigente, vencimiento
             {/* TEXTO — derecha, todo junto */}
             <div className="min-w-0 flex-1">
               {promo.entidad && (
-                <span itemProp="seller" className="block text-[#7D6841] text-sm mb-0.5">
+                <span itemProp="seller" className="block text-gold-oscuro text-sm mb-0.5">
                   {promo.entidad}
                 </span>
               )}
@@ -150,7 +150,7 @@ export default function PromoCard({ promo, preview = false, vigente, vencimiento
           ambos estados; solo cambia el color del texto. */}
       {badgeTexto && (
         <div className={`absolute top-2 right-2 z-20 text-sm px-2 py-0.5 rounded-sm ${
-          vigente ? "bg-brand-black-100 text-[#E6C987]" : "bg-brand-white-200 text-brand-black-100"
+          vigente ? "bg-brand-black-100 text-gold-claro" : "bg-brand-white-200 text-brand-black-100"
         }`}>
           {badgeTexto}
         </div>

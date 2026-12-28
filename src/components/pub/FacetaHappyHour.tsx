@@ -35,7 +35,7 @@ export default function FacetaHappyHour({ contenido }: { contenido: SiteContent 
           </h2>
           {contenido?.cuerpo && <p className="text-white/75 leading-relaxed mb-6 max-w-md">{contenido.cuerpo}</p>}
 
-          <p className="max-w-md text-lg leading-relaxed text-[#E6C987]">{enLista(cobertura)}.</p>
+          <p className="max-w-md text-lg leading-relaxed text-gold-claro">{enLista(cobertura)}.</p>
           {contenido?.cta_mostrar && contenido.cta_texto && contenido.cta_link && (
             <div className="mt-6"><CTALink href={contenido.cta_link} texto={contenido.cta_texto} /></div>
           )}

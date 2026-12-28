@@ -14,12 +14,13 @@ html {
   --color-brand-white-200: #E6E6E6;
   --color-brand-white-300: #AAAAAA;
 
-  /* 🥇 Accents & Brand Gold */
-  --color-brand-gold: #A6936A;
-  --color-accent-gold-dark: #A6936A;
+  /* 🥇 Dorados. Uno por uso; para cambiar el tono de todo el sitio, se cambia acá.
+     brand-gold: fondos, líneas e íconos. gold-claro: letra sobre negro.
+     gold-oscuro: letra sobre crema. vibrant: la palabra de la portada y el aviso. */
+  --color-brand-gold: #C5A059;
+  --color-gold-claro: #E6C987;
+  --color-gold-oscuro: #7D6841;
   --color-accent-gold-vibrant: #EAB64E;
-  --color-accent-gold-light: #FFE894;
-  --color-accent-gold-accent: #F9DB15;
 
   /* 🟥 Brand Reds */
   /* Sin número: el que usa el panel para campos activos y botones. */

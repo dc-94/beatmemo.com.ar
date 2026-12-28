@@ -1,3 +1,4 @@
+// src/actions/roles.ts
 "use server";
 
 import { guardAction } from "@/lib/guard";
@@ -84,7 +85,7 @@ export async function invitarAdmin(formData: FormData): Promise<ActionResponse> 
       if (!filas || filas.length === 0) {
         return { success: false, error: "No se pudo aplicar el cambio (sin permisos o usuario inexistente)." };
       }
-      await logAdminAction("UPDATE_ROLE", "user_roles", user.id, { target_email: email, nuevo_rol: rol, via: "invitar-existente" }, userId);
+      await logAdminAction("UPDATE_ROLE", "user_roles", user.id, { email: user.email, target_email: email, nuevo_rol: rol, via: "invitar-existente" }, userId);
     } else {
       // No existe aún → allowlist para su primer login.
       const { data: filas, error } = await supabase
@@ -96,7 +97,7 @@ export async function invitarAdmin(formData: FormData): Promise<ActionResponse> 
       if (!filas || filas.length === 0) {
         return { success: false, error: "No se pudo guardar la invitación (sin permisos)." };
       }
-      await logAdminAction("INVITE_ADMIN", "admin_invitados", user.id, { target_email: email, rol }, null);
+      await logAdminAction("INVITE_ADMIN", "admin_invitados", user.id, { email: user.email, target_email: email, rol }, null);
       const { subject, html } = emailInvitacion(email, rol);
       await sendMail({ to: email, subject, html });  
     }
@@ -139,7 +140,10 @@ export async function cambiarRol(formData: FormData): Promise<ActionResponse> {
       return { success: false, error: "No se pudo aplicar el cambio (sin permisos o usuario inexistente)." };
     }
 
-    await logAdminAction("UPDATE_ROLE", "user_roles", user.id, { target_user: userId, nuevo_rol: rol }, userId);
+    // El correo sale de la base, no del formulario: el historial tiene que ser confiable.
+    const { data: admins } = await supabase.rpc("listar_admins");
+    const target_email = (admins as { user_id: string; email: string }[] | null)?.find((a) => a.user_id === userId)?.email;
+    await logAdminAction("UPDATE_ROLE", "user_roles", user.id, { email: user.email, target_user: userId, target_email, nuevo_rol: rol }, userId);
     revalidatePath("/admin/usuarios");
     return { success: true };
   } catch (e) {
@@ -181,7 +185,7 @@ export async function revocarAcceso(formData: FormData): Promise<ActionResponse>
       await supabase.from("admin_invitados").delete().eq("email", email.toLowerCase());
     }
 
-    await logAdminAction("REVOKE_ADMIN", "user_roles", user.id, { target_user: userId, target_email: email }, userId);
+    await logAdminAction("REVOKE_ADMIN", "user_roles", user.id, { email: user.email, target_user: userId, target_email: email }, userId);
     revalidatePath("/admin/usuarios");
     return { success: true };
   } catch (e) {
@@ -202,7 +206,7 @@ export async function borrarInvitado(formData: FormData): Promise<ActionResponse
     const { error } = await guard.supabase.from("admin_invitados").delete().eq("email", email);
     if (error) return { success: false, error: "No se pudo borrar." };
 
-    await logAdminAction("DELETE_INVITE", "admin_invitados", guard.user.id, { email }, null);
+    await logAdminAction("DELETE_INVITE", "admin_invitados", guard.user.id, { email: guard.user.email, target_email: email }, null);
     revalidatePath("/admin/usuarios");
     return { success: true };
   } catch (e) {
@@ -225,7 +229,7 @@ export async function denegarInvitado(formData: FormData): Promise<ActionRespons
       .upsert({ email, rol: "CM", estado: "denegado", invitado_por: guard.user.id }, { onConflict: "email" });
     if (error) return { success: false, error: "No se pudo denegar." };
 
-    await logAdminAction("DENY_INVITE", "admin_invitados", guard.user.id, { email }, null);
+    await logAdminAction("DENY_INVITE", "admin_invitados", guard.user.id, { email: guard.user.email, target_email: email }, null);
     revalidatePath("/admin/usuarios");
     return { success: true };
   } catch (e) {
@@ -259,7 +263,7 @@ export async function reenviarInvitacion(formData: FormData): Promise<ActionResp
     const ok = await sendMail({ to: email, subject, html });
     if (!ok) return { success: false, error: "No se pudo reenviar el mail." };  // acá el mail SÍ es el objetivo
 
-    await logAdminAction("RESEND_INVITE", "admin_invitados", user.id, { target_email: email }, null);
+    await logAdminAction("RESEND_INVITE", "admin_invitados", user.id, { email: user.email, target_email: email }, null);
     return { success: true };
   } catch (e) {
     console.error("[reenviarInvitacion] fatal:", e);

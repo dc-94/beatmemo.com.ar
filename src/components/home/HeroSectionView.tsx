@@ -99,7 +99,7 @@ export default function HeroSectionView({
               {[...tickerItems, ...tickerItems].map((it, i) => (
                 // La segunda vuelta existe solo para que el movimiento no se corte.
                 <span key={i} aria-hidden={i >= tickerItems.length} className="inline-flex items-baseline gap-3 font-sans text-base text-brand-white-100">
-                  <span className={it.hoy ? "font-medium text-brand-red-300" : "text-[#E6C987] first-letter:uppercase inline-block"}>{it.when}</span>
+                  <span className={it.hoy ? "font-medium text-brand-red-300" : "text-gold-claro first-letter:uppercase inline-block"}>{it.when}</span>
                   {it.text}
                   {it.tag && <span className="text-brand-white-300">{it.tag}</span>}
                 </span>

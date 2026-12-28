@@ -39,7 +39,7 @@ export const ADMIN_NAV: NavItem[] = [
   {
     name: "Sistema", href: "/admin/logs", icon: ShieldAlert,
     subItems: [
-      { name: "Auditoría", href: "/admin/logs", icon: ShieldAlert },
+      { name: "Historial", href: "/admin/logs", icon: ShieldAlert },
       { name: "Errores", href: "/admin/errores", icon: AlertTriangle, badge: true },
       { name: "Usuarios", href: "/admin/usuarios", icon: UserCog, superadminOnly: true },
     ],

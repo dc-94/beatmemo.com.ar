@@ -10,6 +10,11 @@ export function fechaHoraAR(iso: string): string {
   });
 }
 
+/** Para un campo de fecha y hora: "2026-12-31T23:00", en hora argentina. */
+export function campoFechaHoraAR(iso: string): string {
+  return new Date(iso).toLocaleString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" }).slice(0, 16).replace(" ", "T");
+}
+
 /** Fecha de hoy en Argentina: "2026-12-31". El servidor corre en UTC, 3 h adelante. */
 export function hoyAR(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });

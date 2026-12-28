@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { AlertTriangle, FileCheck, UploadCloud } from "lucide-react";
 import { upsertMenu, deleteMenu } from "@/actions/menus";
 
+import Campo, { Casilla } from "./Campo";
 import CompresorModal from "./CompresorModal";
 
 import { createClient } from "@/lib/supabase/client";
@@ -142,7 +143,7 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
 
   const handleSave = async () => {
     if (nombre.trim().length < 2) { toast.error("Falta el nombre de la carta."); return; }
-    if (!tipo) { toast.error("Falta el identificador."); return; }
+    if (!tipo) { toast.error("Falta la dirección de la carta."); return; }
     if (!archivo && !urlArchivo) { toast.error("Elegí el PDF antes de guardar."); return; }
     ocupado.current = true;
     setSaving(true);
@@ -223,38 +224,30 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-5">
-          {/* NOMBRE */}
-          <div>
-            <label className="block text-sm text-neutral-400 mb-1">Nombre *</label>
-            <input
-              value={nombre}
-              onChange={(e) => handleNombreChange(e.target.value)}
-              placeholder="Carta Principal"
-              className="w-full p-2.5 bg-neutral-950 border border-neutral-800 rounded text-white focus:border-brand-red outline-none"
-            />
-          </div>
+          <Campo etiqueta="Nombre de la carta" ayuda="Es lo que ve la gente al elegir una carta.">
+            {(p) => <input {...p} value={nombre} onChange={(e) => handleNombreChange(e.target.value)} placeholder="Carta principal" />}
+          </Campo>
 
-          {/* TIPO / SLUG */}
-          <div>
-            <label className="block text-sm text-neutral-400 mb-1">
-              Identificador {isEditing && <span className="text-neutral-600">(no editable)</span>}
-            </label>
-            <input
-              value={tipo}
-              onChange={(e) => setTipo(e.target.value.normalize("NFD").toLowerCase().replace(/[^a-z0-9-]/g, ""))}
-              disabled={isEditing}
-              placeholder="carta-principal"
-              className="w-full p-2.5 bg-neutral-950 border border-neutral-800 rounded text-white focus:border-brand-red outline-none disabled:opacity-50 disabled:cursor-not-allowed font-mono text-sm"
-            />
-            <p className="text-neutral-600 text-xs mt-1">Se usa en la URL del QR y como nombre del archivo.</p>
-          </div>
+          <Campo
+            etiqueta="Dirección de la carta"
+            ayuda={isEditing ? "No se puede cambiar: los QR impresos dejarían de funcionar." : "Se arma sola con el nombre. Después de guardar no se puede cambiar."}
+          >
+            {(p) => (
+              <input
+                {...p}
+                value={tipo}
+                onChange={(e) => setTipo(e.target.value.normalize("NFD").toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+                disabled={isEditing}
+                placeholder="carta-principal"
+                className={`${p.className} disabled:cursor-not-allowed disabled:opacity-50`}
+              />
+            )}
+          </Campo>
 
           {/* UPLOAD — Carta en PDF (modelo único: misma carta para móvil y desktop) */}
           <div>
-            <label className="block text-sm text-neutral-400 mb-2">
-              Carta en PDF <span className="text-red-500">*</span>
-            </label>
-            <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-neutral-800 rounded-lg p-6 cursor-pointer hover:border-neutral-600 transition">
+            <p className="mb-2 text-sm text-neutral-300">Archivo PDF</p>
+            <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-neutral-800 rounded-lg p-6 cursor-pointer hover:border-neutral-600 transition focus-within:border-brand-red">
               {revisando ? (
                 <span className="text-neutral-400 text-sm">Revisando el PDF…</span>
               ) : archivo ? (
@@ -275,7 +268,7 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
                   <span className="text-neutral-400 text-sm">Elegir la carta en PDF (ideal: menos de {IDEAL})</span>
                 </>
               )}
-              <input type="file" accept="application/pdf,.pdf" onChange={handleFileChange} className="hidden" disabled={busy} />
+              <input type="file" accept="application/pdf,.pdf" onChange={handleFileChange} aria-label="Elegir el PDF" className="sr-only" disabled={busy} />
             </label>
           </div>
           {aviso ? (
@@ -286,7 +279,7 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
                 <button
                   type="button"
                   onClick={abrirCompresor}
-                  className="min-h-11 px-4 rounded bg-[#C5A059] text-black text-sm font-bold hover:bg-[#E6C987] transition-colors"
+                  className="min-h-11 px-4 rounded bg-brand-gold text-black text-sm font-bold hover:bg-white transition-colors"
                 >
                   Comprimir el PDF
                 </button>
@@ -296,25 +289,16 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
             <button
               type="button"
               onClick={abrirCompresor}
-              className="text-xs text-[#C5A059] hover:text-[#E6C987] underline underline-offset-2"
+              className="toque text-sm text-brand-gold hover:text-white underline underline-offset-2"
             >
               ¿La carta pesa mucho? Comprimí el PDF acá
             </button>
           )}
 
-          {/* ACTIVO */}
-          <label className="flex items-center gap-2 cursor-pointer text-white text-sm">
-            <input
-              type="checkbox"
-              checked={activo}
-              onChange={(e) => setActivo(e.target.checked)}
-              className="w-4 h-4 accent-brand-red"
-            />
-            Carta activa (visible en el visor)
-          </label>
+          <Casilla etiqueta="Visible en el sitio y en el QR" checked={activo} onChange={(e) => setActivo(e.target.checked)} />
         </div>
 
-        <div className="p-4 md:p-6 border-t border-neutral-800 flex flex-col md:flex-row gap-3 mb-24">
+        <div className="p-4 md:p-6 border-t border-neutral-800 flex flex-col md:flex-row gap-3">
           {isEditing && (
             <Button variant="danger" onClick={handleDelete} disabled={busy} className="w-full md:w-auto">
               {deleting ? "Borrando…" : "Eliminar"}
@@ -324,7 +308,7 @@ export default function MenuDrawer({ isOpen, onClose, menuToEdit }: Props) {
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={busy} fullWidth className="flex-1">
-            {subiendo ? "Subiendo el PDF…" : saving ? "Guardando…" : isEditing ? "Actualizar" : "Guardar"}
+            {subiendo ? "Subiendo el PDF…" : saving ? "Guardando…" : "Guardar"}
           </Button>
         </div>
       </div>

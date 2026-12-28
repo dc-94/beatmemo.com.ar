@@ -58,10 +58,10 @@ export default function HeroEditor({ seccion }: { seccion: SiteContent }) {
 
   const guardar = async (): Promise<boolean> => {
     // UX: avisamos antes de ir al server (que revalida igual con Zod).
-    if (borrador.slides.length === 0) return avisar("Agregá al menos 1 slide");
+    if (borrador.slides.length === 0) return avisar("Agregá al menos una foto");
     for (const [i, s] of borrador.slides.entries()) {
-      if (!s.imagen) return avisar(`El slide ${i + 1} no tiene imagen`);
-      if (!s.palabra.trim()) return avisar(`El slide ${i + 1} no tiene palabra`);
+      if (!s.imagen) return avisar(`Falta la imagen de la foto ${i + 1}`);
+      if (!s.palabra.trim()) return avisar(`Falta la palabra de la foto ${i + 1}`);
     }
     setGuardando(true);
     try {
@@ -103,7 +103,7 @@ export default function HeroEditor({ seccion }: { seccion: SiteContent }) {
       onPublicar={guardar}
     >
       <div>
-        <label className={labelCls} htmlFor="hero-subtitulo">Línea superior</label>
+        <label className={labelCls} htmlFor="hero-subtitulo">Línea chica de arriba</label>
         <input id="hero-subtitulo" value={borrador.subtitulo} onChange={(e) => set("subtitulo", e.target.value)} className={inputCls} maxLength={200} />
       </div>
       <div>
@@ -111,22 +111,22 @@ export default function HeroEditor({ seccion }: { seccion: SiteContent }) {
         <input id="hero-titulo" value={borrador.titulo} onChange={(e) => set("titulo", e.target.value)} className={inputCls} maxLength={120} />
       </div>
       <div>
-        <label className={labelCls} htmlFor="hero-cuerpo">Bajada</label>
+        <label className={labelCls} htmlFor="hero-cuerpo">Texto debajo del título</label>
         <textarea id="hero-cuerpo" value={borrador.cuerpo} onChange={(e) => set("cuerpo", e.target.value)} rows={3} className={inputCls} maxLength={2000} />
       </div>
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <p className="text-sm text-neutral-400">Slides <span className="text-neutral-600">(imagen + palabra de “Descubrí…”)</span></p>
+          <p className="text-sm text-neutral-400">Fotos que van pasando, cada una con su palabra para “Descubrí…”</p>
           <span className="text-xs text-neutral-500">{borrador.slides.length}/{MAX_SLIDES}</span>
         </div>
 
         {borrador.slides.map((s, i) => (
           <div key={i} className="flex gap-3 items-start p-3 bg-neutral-950 border border-neutral-800 rounded-lg">
             <div className="flex flex-col gap-1 pt-1">
-              <button type="button" onClick={() => moverSlide(i, -1)} disabled={i === 0} className="toque text-neutral-400 hover:text-white disabled:opacity-20 p-0.5" aria-label={`Subir slide ${i + 1}`}><ArrowUp size={15} /></button>
+              <button type="button" onClick={() => moverSlide(i, -1)} disabled={i === 0} className="toque text-neutral-400 hover:text-white disabled:opacity-20 p-0.5" aria-label={`Subir foto ${i + 1}`}><ArrowUp size={15} /></button>
               <span className="text-[10px] text-center text-neutral-600 font-mono">{i + 1}</span>
-              <button type="button" onClick={() => moverSlide(i, 1)} disabled={i === borrador.slides.length - 1} className="toque text-neutral-400 hover:text-white disabled:opacity-20 p-0.5" aria-label={`Bajar slide ${i + 1}`}><ArrowDown size={15} /></button>
+              <button type="button" onClick={() => moverSlide(i, 1)} disabled={i === borrador.slides.length - 1} className="toque text-neutral-400 hover:text-white disabled:opacity-20 p-0.5" aria-label={`Bajar foto ${i + 1}`}><ArrowDown size={15} /></button>
             </div>
 
             <div className="w-24 shrink-0">
@@ -154,7 +154,7 @@ export default function HeroEditor({ seccion }: { seccion: SiteContent }) {
               />
             </div>
 
-            <button type="button" onClick={() => set("slides", borrador.slides.filter((_, idx) => idx !== i))} className="toque text-neutral-400 hover:text-red-400 p-1 mt-5" aria-label={`Eliminar slide ${i + 1}`}><Trash2 size={16} /></button>
+            <button type="button" onClick={() => set("slides", borrador.slides.filter((_, idx) => idx !== i))} className="toque text-neutral-400 hover:text-red-400 p-1 mt-5" aria-label={`Eliminar foto ${i + 1}`}><Trash2 size={16} /></button>
           </div>
         ))}
 
@@ -164,7 +164,7 @@ export default function HeroEditor({ seccion }: { seccion: SiteContent }) {
           disabled={borrador.slides.length >= MAX_SLIDES}
           className="inline-flex items-center gap-1.5 text-sm text-brand-gold hover:text-brand-gold/80 disabled:opacity-40"
         >
-          <Plus size={15} /> Agregar slide
+          <Plus size={15} /> Agregar foto
         </button>
       </div>
     </EditorShell>

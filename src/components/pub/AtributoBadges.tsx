@@ -32,9 +32,9 @@ export default function AtributoBadges({ item, max, variant = "light", compact =
 
   // Clases estáticas (Tailwind las compila). Nada de template con split().
   const estilo = variant === "dark"
-    ? "text-[#E6C987] border-[#E6C987]/40"
-    : "text-[#7D6841] border-[#7D6841]/40";
-  const extra = variant === "dark" ? "text-[#E6C987]/70" : "text-[#7D6841]/70";
+    ? "text-gold-claro border-gold-claro/40"
+    : "text-gold-oscuro border-gold-oscuro/40";
+  const extra = variant === "dark" ? "text-gold-claro/70" : "text-gold-oscuro/70";
 
   return (
     <div className="flex flex-wrap gap-1.5 mt-2">

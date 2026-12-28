@@ -98,7 +98,7 @@ export async function updateLista(clave: string, listaRaw: unknown): Promise<Act
       return { success: false, error: "No se pudo guardar la lista." };
     }
 
-    await logAdminAction("UPDATE_LISTA", "site_content", user.id, { clave, count: parsed.data.length }, clave);
+    await logAdminAction("UPDATE_LISTA", "site_content", user.id, { email: user.email, clave, count: parsed.data.length }, clave);
     revalidatePath(rutaRevalidar(clave));
     return { success: true };
   } catch (e) {

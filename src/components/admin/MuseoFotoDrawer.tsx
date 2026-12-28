@@ -1,11 +1,12 @@
 "use client";
 // src/components/admin/MuseoFotoDrawer.tsx
 // Alta y edición de una foto del recorrido de /museo.
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { toast } from "sonner";
+import Campo, { Casilla, ResumenErrores } from "./Campo";
 import ImagenCampo from "./editor/ImagenCampo";
 import { useImagenesLocales } from "./editor/useImagenesLocales";
 import ConfirmDialog from "../ui/ConfirmDialog";
@@ -34,7 +35,13 @@ const valores = (f?: FotoRecorridoAdmin): Entrada => ({
   activo: f?.activo ?? true,
 });
 
-const inputCls = "w-full p-2.5 bg-neutral-950 border border-neutral-800 rounded text-white focus:border-brand-red outline-none text-sm";
+const ETIQUETAS = {
+  imagen_url: "Foto",
+  titulo: "Título",
+  epoca: "Lugar y época",
+  descripcion: "Descripción",
+  alt_texto: "Qué se ve en la foto",
+};
 
 export default function MuseoFotoDrawer({ isOpen, onClose, foto }: Props) {
   const [borrando, setBorrando] = useState(false);
@@ -131,7 +138,7 @@ export default function MuseoFotoDrawer({ isOpen, onClose, foto }: Props) {
         <div className="flex-1 overflow-y-auto p-6">
           <form id="museo-foto-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <ImagenCampo
-              etiqueta="Imagen"
+              etiqueta="Foto"
               valor={imagen}
               accion="guardar"
               error={errors.imagen_url?.message}
@@ -141,25 +148,27 @@ export default function MuseoFotoDrawer({ isOpen, onClose, foto }: Props) {
               }}
               onQuitar={() => setValue("imagen_url", "", { shouldDirty: true })}
             />
-            <Campo id="mf-titulo" etiqueta="Título *" error={errors.titulo?.message}>
-              <input id="mf-titulo" {...register("titulo")} maxLength={60} placeholder="The Cavern" className={inputCls} />
+            <Campo etiqueta="Título" error={errors.titulo?.message}>
+              {(p) => <input {...p} {...register("titulo")} maxLength={60} placeholder="The Cavern" />}
             </Campo>
-            <Campo id="mf-epoca" etiqueta="Lugar y época" error={errors.epoca?.message}>
-              <input id="mf-epoca" {...register("epoca")} maxLength={40} placeholder="Matthew Street · 1961–1963" className={inputCls} />
+            <Campo etiqueta="Lugar y época" opcional error={errors.epoca?.message}>
+              {(p) => <input {...p} {...register("epoca")} maxLength={40} placeholder="Mathew Street, 1961 a 1963" />}
             </Campo>
-            <Campo id="mf-descripcion" etiqueta="Descripción" error={errors.descripcion?.message}>
-              <textarea id="mf-descripcion" {...register("descripcion")} maxLength={400} rows={4} placeholder="Qué pasó ahí, en una o dos frases." className={inputCls} />
+            <Campo etiqueta="Descripción" opcional error={errors.descripcion?.message}>
+              {(p) => <textarea {...p} {...register("descripcion")} maxLength={400} rows={4} placeholder="Qué pasó ahí, en una o dos frases" />}
             </Campo>
-            <Campo id="mf-alt" etiqueta="Qué se ve en la foto (para Google y personas ciegas)" error={errors.alt_texto?.message}>
-              <input id="mf-alt" {...register("alt_texto")} maxLength={120} placeholder="Los Beatles tocando en un sótano de ladrillo" className={inputCls} />
+            <Campo etiqueta="Qué se ve en la foto" opcional ayuda="Lo leen Google y las personas que no ven la imagen." error={errors.alt_texto?.message}>
+              {(p) => <input {...p} {...register("alt_texto")} maxLength={120} placeholder="Los Beatles tocando en un sótano de ladrillo" />}
             </Campo>
-            <label className="flex items-center gap-2 cursor-pointer text-white text-sm p-4 bg-neutral-950 border border-neutral-800 rounded">
-              <input type="checkbox" {...register("activo")} className="w-4 h-4 accent-brand-red" /> Visible en el sitio
-            </label>
+            <div className="rounded border border-neutral-800 bg-neutral-950 px-4 py-2">
+              <Casilla etiqueta="Visible en el sitio" {...register("activo")} />
+            </div>
           </form>
         </div>
 
-        <div className="p-6 border-t border-neutral-800 flex flex-wrap gap-3 mb-24">
+        <div className="shrink-0 border-t border-neutral-800 p-4 md:p-6">
+          <ResumenErrores errores={errors} etiquetas={ETIQUETAS} />
+          <div className="flex flex-wrap gap-3">
           {foto && (
             <Button variant="danger" onClick={() => setConfirmar(true)} disabled={ocupado}>
               Eliminar
@@ -167,8 +176,9 @@ export default function MuseoFotoDrawer({ isOpen, onClose, foto }: Props) {
           )}
           <Button variant="ghost" onClick={cerrar} disabled={ocupado}>Cancelar</Button>
           <Button type="submit" form="museo-foto-form" disabled={ocupado} className="flex-1">
-            {isSubmitting ? "Guardando…" : foto ? "Actualizar" : "Guardar"}
+            {isSubmitting ? "Guardando…" : "Guardar"}
           </Button>
+          </div>
         </div>
       </div>
 
@@ -183,15 +193,5 @@ export default function MuseoFotoDrawer({ isOpen, onClose, foto }: Props) {
         onCancel={() => setConfirmar(false)}
       />
     </>
-  );
-}
-
-function Campo({ id, etiqueta, error, children }: { id: string; etiqueta: string; error?: string; children: ReactNode }) {
-  return (
-    <div>
-      <label htmlFor={id} className="block text-sm text-neutral-400 mb-1">{etiqueta}</label>
-      {children}
-      {error && <p role="alert" className="text-red-500 text-xs mt-1">{error}</p>}
-    </div>
   );
 }

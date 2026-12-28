@@ -31,7 +31,7 @@ export default function EventoCard({ evento, estiloTema, superficie = "dark", on
   return (
     <button
       onClick={onClick}
-      className={`text-left ${tema.fondo} border rounded-none overflow-hidden group w-full h-full flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059] ${dark ? "border-white/10" : "border-black/15"}`}
+      className={`text-left ${tema.fondo} border rounded-none overflow-hidden group w-full h-full flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold ${dark ? "border-white/10" : "border-black/15"}`}
     >
       {/* Franja: primer hijo, sin nada que la despegue del borde */}
       {tema.segmentos ? (

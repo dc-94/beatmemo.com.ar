@@ -4,6 +4,7 @@
 import { useDrawerA11y } from "@/hooks/useDrawerA11y";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Campo, { Casilla, ResumenErrores } from "./Campo";
 import ImagenCampo from "./editor/ImagenCampo";
 import { useImagenesLocales } from "./editor/useImagenesLocales";
 import { upsertEvento, deleteEvento } from "@/actions/eventos";
@@ -28,6 +29,19 @@ interface DrawerProps {
   userRole?: string;
 }
 
+// Nombres para el aviso de "Revisá: …".
+const ETIQUETAS = {
+  tipo: "Tipo de evento",
+  ciclo_id: "Ciclo",
+  titulo: "Título",
+  integrantes: "Integrantes",
+  fecha: "Fecha",
+  hora: "Hora",
+  descripcion: "Descripción",
+  precio: "Precio de la entrada",
+  url_imagen: "Imagen",
+};
+
 export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, userRole }: DrawerProps) {
   const isEditing = !!eventToEdit;
   const [isDeleting, setIsDeleting] = useState(false);
@@ -35,7 +49,7 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
   // Sin rol conocido asumimos el peor caso (permanente). Over-warnear es seguro;
   // decir "recuperable" cuando en realidad borra es la falla peligrosa.
   const borradoPermanente = userRole !== "CM";
-  const { register, handleSubmit, setValue, watch, reset,setError, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, setValue, watch, reset, setError, clearErrors, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(eventSchema),
     defaultValues: { es_gratuito: false, precio: null, tipo: "SHOW", ciclo_id: "" },
   });
@@ -48,6 +62,7 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
 
   const esGratuito = watch("es_gratuito");
   const tipoEvento = watch("tipo");
+  const esShow = tipoEvento === "SHOW";
   const urlImagen = watch("url_imagen") ?? "";
   const ciclosFiltrados = ciclos.filter((c) => c.tipo === tipoEvento);
  
@@ -141,95 +156,76 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
       <div ref={drawerRef} className="fixed top-0 right-0 h-full w-full md:w-[60%] lg:w-[40%] bg-neutral-950 border-l border-neutral-800 z-50 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
         
         <div className="p-6 border-b border-neutral-800 bg-neutral-900 flex justify-between">
-          <h2 className="text-xl font-bold text-white">{isEditing ? "Editar Evento" : "Nuevo Evento"}</h2>
-          <button type="button" onClick={cerrar} aria-label="Cerrar" className="text-white">✕</button>
+          <h2 className="text-xl font-bold text-white">{isEditing ? "Editar evento" : "Nuevo evento"}</h2>
+          <button type="button" onClick={cerrar} aria-label="Cerrar" className="toque text-white">✕</button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
           <form id="event-form" onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            
-            {/* TIPO Y CICLO (Grid de 2 columnas) */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm text-neutral-400 mb-1">Tipo de Evento *</label>
-                <select {...register("tipo")} onChange={(e) => { register("tipo").onChange(e); setValue("ciclo_id", "");}} className="w-full p-2.5 bg-neutral-900 border border-neutral-800 rounded text-white focus:border-brand-red outline-none">
-                  <option value="SHOW">Show / Concierto</option>
-                  <option value="EVENTO_CULTURAL">Evento Cultural</option>
-                </select>
-                {errors.tipo && <p className="text-red-500 text-xs mt-1">{errors.tipo.message as string}</p>}
-              </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Campo etiqueta="Tipo de evento" error={errors.tipo?.message}>
+                {(p) => (
+                  <select {...p} {...register("tipo")} onChange={(e) => { register("tipo").onChange(e); setValue("ciclo_id", ""); clearErrors(["titulo", "ciclo_id"]); }}>
+                    <option value="SHOW">Show o concierto</option>
+                    <option value="EVENTO_CULTURAL">Evento cultural</option>
+                  </select>
+                )}
+              </Campo>
+              <Campo
+                etiqueta="Ciclo"
+                opcional={esShow}
+                ayuda={esShow ? "Agrupa fechas que se repiten." : "Hace falta si no ponés un título."}
+                error={errors.ciclo_id?.message}
+              >
+                {(p) => (
+                  <select {...p} {...register("ciclo_id")}>
+                    <option value="">Sin ciclo</option>
+                    {ciclosFiltrados.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                  </select>
+                )}
+              </Campo>
+            </div>
 
-              <div>
-                <label className="block text-sm text-neutral-400 mb-1">Ciclo *</label>
-                <select {...register("ciclo_id")} className="w-full p-2.5 bg-neutral-900 border border-neutral-800 rounded text-white focus:border-brand-red outline-none">
-                  <option value="">Selecciona un ciclo</option>
-                  {ciclosFiltrados.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-                </select>
-                {errors.ciclo_id && <p className="text-red-500 text-xs mt-1">{errors.ciclo_id.message as string}</p>}
-              </div>
-            </div>
-            {/* TÍTULO */}
-            <div>
-              <label className="block text-sm text-neutral-400 mb-1">
-                {tipoEvento === "SHOW"
-                  ? <>Título <span className="text-red-500">*</span></>
-                  : <>Título <span className="text-neutral-500 text-xs font-normal">(opcional — si lo dejás vacío se usa el ciclo)</span></>}
-              </label>
-              <input {...register("titulo")} placeholder={tipoEvento === "SHOW" ? "Nombre de la banda" : "Opcional"} className="w-full p-2.5 bg-neutral-900 border border-neutral-800 rounded text-white focus:border-brand-red outline-none" />
-              {errors.titulo && <p className="text-red-500 text-xs mt-1">{errors.titulo.message as string}</p>}
-            </div>
-            {/* INTEGRANTES (Condicional: Solo para SHOWS) */}
-            {tipoEvento === "SHOW" && (
-              <div className="animate-in fade-in slide-in-from-top-2 duration-300">
-                <label className="block text-sm text-neutral-400 mb-1">Integrantes / Artistas</label>
-                <textarea 
-                  {...register("integrantes")} 
-                  rows={2} 
-                  placeholder="Separá los nombres con coma para que se muestren como listado" 
-                  className="w-full p-2.5 bg-neutral-900 border border-neutral-800 rounded text-white focus:border-brand-red outline-none" 
-                />
-                {errors.integrantes && <p className="text-red-500 text-xs mt-1">{errors.integrantes.message as string}</p>}
-              </div>
+            <Campo
+              etiqueta={esShow ? "Título" : "Título propio"}
+              opcional={!esShow}
+              ayuda={esShow ? undefined : "Si lo dejás vacío, se muestra el nombre del ciclo."}
+              error={errors.titulo?.message}
+            >
+              {(p) => <input {...p} {...register("titulo")} placeholder={esShow ? "Nombre de la banda o del artista" : undefined} />}
+            </Campo>
+
+            {esShow && (
+              <Campo etiqueta="Integrantes" opcional ayuda="Separá los nombres con comas: se muestran como lista." error={errors.integrantes?.message}>
+                {(p) => <textarea {...p} {...register("integrantes")} rows={2} placeholder="Ana Pérez, Juan Gómez" />}
+              </Campo>
             )}
-            {/* FECHA Y HORA */}
+
             <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm text-neutral-400 mb-1">Fecha *</label>
-                <input type="date" {...register("fecha")} className="w-full p-2.5 bg-neutral-900 border border-neutral-800 rounded text-white focus:border-brand-red outline-none [color-scheme:dark]" />
-                {errors.fecha && <p className="text-red-500 text-xs mt-1">{errors.fecha.message as string}</p>}
-              </div>
-              <div>
-                <label className="block text-sm text-neutral-400 mb-1">Hora *</label>
-                <input type="time" {...register("hora")} className="w-full p-2.5 bg-neutral-900 border border-neutral-800 rounded text-white focus:border-brand-red outline-none [color-scheme:dark]" />
-                {errors.hora && <p className="text-red-500 text-xs mt-1">{errors.hora.message as string}</p>}
-              </div>
+              <Campo etiqueta="Fecha" error={errors.fecha?.message}>
+                {(p) => <input {...p} type="date" {...register("fecha")} />}
+              </Campo>
+              <Campo etiqueta="Hora de inicio" error={errors.hora?.message}>
+                {(p) => <input {...p} type="time" {...register("hora")} />}
+              </Campo>
             </div>
 
-            {/* DESCRIPCIÓN */}
-            <div>
-              <label className="block text-sm text-neutral-400 mb-1">Descripción *</label>
-              <textarea {...register("descripcion")} rows={3} placeholder="Detalles del evento..." className="w-full p-2.5 bg-neutral-900 border border-neutral-800 rounded text-white focus:border-brand-red outline-none" />
-              {errors.descripcion && <p className="text-red-500 text-xs mt-1">{errors.descripcion.message as string}</p>}
-            </div>
+            <Campo etiqueta="Descripción" opcional error={errors.descripcion?.message}>
+              {(p) => <textarea {...p} {...register("descripcion")} rows={3} placeholder="Qué se va a escuchar o a ver, en dos o tres frases" />}
+            </Campo>
 
-            {/* PRECIO Y GRATUIDAD */}
-            <div className="flex items-center gap-6 p-4 bg-neutral-900 border border-neutral-800 rounded">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" {...register("es_gratuito")} className="w-5 h-5 accent-brand-red cursor-pointer" />
-                <span className="text-white text-sm">Es evento gratuito</span>
-              </label>
-
+            <div className="space-y-3 rounded border border-neutral-800 bg-neutral-900 p-4">
+              <Casilla etiqueta="La entrada es gratuita" {...register("es_gratuito")} />
               {!esGratuito && (
-                <div className="flex-1">
-                  <input type="number" step="0.01" {...register("precio")} placeholder="Precio entrada ($)" className="w-full p-2 bg-neutral-950 border border-neutral-800 rounded text-white focus:border-brand-red outline-none" />
-                  {errors.precio && <p className="text-red-500 text-xs mt-1">{errors.precio.message as string}</p>}
-                </div>
+                <Campo etiqueta="Precio de la entrada, en pesos" opcional ayuda="Si lo dejás vacío, el sitio dice «Consultá el valor»." error={errors.precio?.message}>
+                  {(p) => <input {...p} type="number" inputMode="decimal" min="0" step="0.01" {...register("precio")} placeholder="15000" />}
+                </Campo>
               )}
             </div>
 
-            {/* IMAGEN: local hasta guardar */}
+            {/* Local hasta guardar */}
             <ImagenCampo
-              etiqueta="Imagen promocional *"
+              etiqueta="Imagen del evento"
               valor={urlImagen}
               accion="guardar"
               error={errors.url_imagen?.message as string | undefined}
@@ -238,18 +234,12 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
                 if (url) setValue("url_imagen", url, { shouldValidate: true, shouldDirty: true });
               }}
             />
-
           </form>    
         </div>
 
         {/* FOOTER fijo: el form scrollea arriba, esto queda siempre visible */}
         <div className="shrink-0 p-4 md:p-6 border-t border-neutral-800 bg-neutral-900">
-          {Object.keys(errors).length > 0 && (
-            <p className="text-amber-500 text-xs mb-3 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-              Faltan campos por completar ({Object.keys(errors).length})
-            </p>
-          )}
+          <ResumenErrores errores={errors} etiquetas={ETIQUETAS} />
           <div className="flex flex-col md:flex-row gap-3">
             {isEditing && (
               <Button variant="danger" onClick={handleDelete} disabled={isDeleting || isSubmitting} className="w-full md:w-auto">
@@ -258,7 +248,7 @@ export default function EventDrawer({ ciclos, isOpen, onClose, eventToEdit, user
             )}
             <Button variant="ghost" onClick={cerrar} disabled={isSubmitting || isDeleting}>Cancelar</Button>
             <Button type="submit" form="event-form" disabled={isSubmitting || isDeleting} className="flex-1">
-              {isSubmitting ? "Guardando…" : (isEditing ? "Actualizar" : "Guardar")}
+              {isSubmitting ? "Guardando…" : "Guardar"}
             </Button>
           </div>
         </div>

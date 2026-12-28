@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import Campo, { Casilla, ResumenErrores } from "./Campo";
 import ImagenCampo from "./editor/ImagenCampo";
 import { useImagenesLocales } from "./editor/useImagenesLocales";
 import { upsertEspacio, deleteEspacio } from "@/actions/espacio";
@@ -20,6 +21,14 @@ interface Props {
   /** Valores para una foto NUEVA. Pasá un objeto ESTABLE: está en las deps del reset. */
   inicial?: { mostrar_home?: boolean };
 }
+
+// Nombres para el aviso de "Revisá: …".
+const ETIQUETAS = {
+  imagen_url: "Foto",
+  titulo: "Título",
+  epigrafe: "Epígrafe",
+  orden: "Posición",
+};
 
 export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: Props) {
   const isEditing = !!fotoToEdit;
@@ -105,8 +114,6 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: 
     } finally { setIsDeleting(false); }
   };
   
-  const inputCls = "w-full p-2.5 bg-neutral-950 border border-neutral-800 rounded text-white focus:border-brand-red outline-none text-sm";
-
   return (
     <>
       <div className="fixed inset-0 bg-black/60 z-40" onClick={cerrar} />
@@ -117,7 +124,7 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: 
         <div className="flex-1 overflow-y-auto p-6">
           <form id="espacio-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <ImagenCampo
-              etiqueta="Imagen *"
+              etiqueta="Foto"
               valor={imagenUrl}
               accion="guardar"
               error={errors.imagen_url?.message as string | undefined}
@@ -126,35 +133,26 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: 
                 if (url) setValue("imagen_url", url, { shouldValidate: true, shouldDirty: true });
               }}
             />
-            <div>
-              <label className="block text-sm text-neutral-400 mb-1">Título</label>
-              <input {...register("titulo")} placeholder="La barra" className={inputCls} />
-            </div>
-            <div>
-              <label className="block text-sm text-neutral-400 mb-1">Epígrafe</label>
-              <input {...register("epigrafe")} placeholder="Donde nacen los tragos de autor" className={inputCls} />
-            </div>
-            <div>
-              <label className="block text-sm text-neutral-400 mb-1">Orden</label>
-              <input type="number" {...register("orden")} className={inputCls} />
-            </div>
-            <div className="p-4 bg-neutral-950 border border-neutral-800 rounded space-y-3">
-              <span className="block text-sm text-neutral-400">Clasificación y visibilidad</span>
-              <label className="flex items-center gap-2 cursor-pointer text-white text-sm">
-                <input type="checkbox" {...register("es_museo")} className="w-4 h-4 accent-brand-red" />
-                Es del museo <span className="text-neutral-500 text-xs">(si no, es del bar / espacio)</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer text-white text-sm">
-                <input type="checkbox" {...register("mostrar_home")} className="w-4 h-4 accent-amber-500" />
-                Mostrar en el home <span className="text-neutral-500 text-xs">(sección museo del inicio)</span>
-              </label>
-            </div>
-            <label className="flex items-center gap-2 cursor-pointer text-white text-sm p-4 bg-neutral-950 border border-neutral-800 rounded">
-              <input type="checkbox" {...register("visible")} className="w-4 h-4 accent-brand-red" /> Visible en el sitio
-            </label>
+            <Campo etiqueta="Título" opcional error={errors.titulo?.message}>
+              {(p) => <input {...p} {...register("titulo")} maxLength={80} placeholder="La barra" />}
+            </Campo>
+            <Campo etiqueta="Epígrafe" opcional ayuda="La frase que acompaña a la foto." error={errors.epigrafe?.message}>
+              {(p) => <input {...p} {...register("epigrafe")} maxLength={200} placeholder="Donde nacen los tragos de autor" />}
+            </Campo>
+            <Campo etiqueta="Posición en la galería" opcional ayuda="Se muestran de menor a mayor: la 0 va primero." error={errors.orden?.message}>
+              {(p) => <input {...p} type="number" inputMode="numeric" min="0" {...register("orden")} />}
+            </Campo>
+            <fieldset className="rounded border border-neutral-800 bg-neutral-950 px-4 py-3">
+              <legend className="px-1 text-sm text-neutral-300">Dónde se ve</legend>
+              <Casilla etiqueta="Visible en el sitio" {...register("visible")} />
+              <Casilla etiqueta="Mostrar en el inicio" ayuda="En la sección del museo." {...register("mostrar_home")} />
+              <Casilla etiqueta="Es una foto del museo" ayuda="Si no la marcás, cuenta como foto del bar." {...register("es_museo")} />
+            </fieldset>
           </form>
         </div>
-        <div className="p-6 border-t border-neutral-800 flex gap-3 mb-24">
+        <div className="shrink-0 border-t border-neutral-800 p-4 md:p-6">
+          <ResumenErrores errores={errors} etiquetas={ETIQUETAS} />
+          <div className="flex flex-wrap gap-3">
           {isEditing && (
             <Button variant="danger" onClick={handleDelete} disabled={isDeleting || isSubmitting} className="w-full md:w-auto">
               {isDeleting ? "Borrando…" : "Eliminar"}
@@ -162,8 +160,9 @@ export default function EspacioDrawer({ isOpen, onClose, fotoToEdit, inicial }: 
           )}
           <Button variant="ghost" onClick={cerrar} disabled={isSubmitting || isDeleting}>Cancelar</Button>
           <Button type="submit" form="espacio-form" disabled={isSubmitting || isDeleting} className="flex-1">
-            {isSubmitting ? "Guardando…" : (isEditing ? "Actualizar" : "Guardar")}
+            {isSubmitting ? "Guardando…" : "Guardar"}
           </Button>
+          </div>
         </div>
       </div>
     <ConfirmDialog

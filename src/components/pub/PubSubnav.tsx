@@ -43,7 +43,7 @@ export default function PubSubnav({ secciones }: { secciones: { id: string; labe
             href={`#${s.id}`}
             aria-current={activa === s.id ? "true" : undefined}
             className={`flex min-h-11 min-w-11 shrink-0 items-center justify-center text-base whitespace-nowrap border-b-2 md:min-h-0 md:py-1 transition-colors ${
-              activa === s.id ? "text-[#2C2924] border-[#8A6D2F]" : "text-[#5C5852] border-transparent hover:text-[#2C2924]"
+              activa === s.id ? "text-[#2C2924] border-gold-oscuro" : "text-[#5C5852] border-transparent hover:text-[#2C2924]"
             }`}
           >
             {s.label}

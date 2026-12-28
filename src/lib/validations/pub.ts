@@ -18,7 +18,7 @@ export const FACETA_LABEL: Record<Faceta, string> = {
 export const pubItemSchema = z.object({
   nombre: z.string().min(2, { message: "El nombre es obligatorio" }),
 
-  categoria: z.string().min(1, { message: "Selecciona una categoría" }),
+  categoria: z.string().min(1, { message: "Elegí una categoría" }),
 
   descripcion: z.string().optional(),
 

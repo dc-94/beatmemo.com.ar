@@ -93,8 +93,8 @@ export default function UsuariosClient({
   };
   const handleRevocar = (a: Admin) => {
     setConfirm({
-      titulo: "Revocar acceso",
-      mensaje: `${a.email} bajará a VISITOR y saldrá de la allowlist.`,
+      titulo: "Quitar el acceso",
+      mensaje: `${a.email} ya no va a poder entrar al panel.`,
       palabra: a.email,
       peligro: true,
       onOk: () => {
@@ -129,21 +129,21 @@ export default function UsuariosClient({
         </h2>
         <div className="flex flex-col sm:flex-row gap-2">
           <input
-            type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-            placeholder="email@gmail.com"
+            type="email" aria-label="Correo de Google de la persona" value={email} onChange={(e) => setEmail(e.target.value)}
+            placeholder="nombre@gmail.com"
             className="flex-1 bg-neutral-950 border border-neutral-800 text-white p-2.5 rounded text-sm outline-none focus:border-brand-red"
           />
           <select
-            value={rol} onChange={(e) => setRol(e.target.value as "CM" | "SUPERADMIN")}
+            value={rol} aria-label="Qué puede hacer" onChange={(e) => setRol(e.target.value as "CM" | "SUPERADMIN")}
             className="bg-neutral-950 border border-neutral-800 text-white p-2.5 rounded text-sm"
           >
-            <option value="CM">CM</option>
+            <option value="CM">Editor</option>
             <option value="SUPERADMIN">Superadmin</option>
           </select>
           <Button onClick={handleInvitar} disabled={saving || !email}>Invitar</Button>
         </div>
         <p className="text-xs text-neutral-500">
-          Si el email ya se logueó, se le asigna el rol directo. Si no, queda pendiente hasta su primer ingreso.
+          El editor carga contenido. El superadmin, además, maneja usuarios y ve el historial. Si la persona nunca entró, la invitación queda pendiente hasta su primer ingreso.
         </p>
       </section>
 
@@ -162,18 +162,19 @@ export default function UsuariosClient({
             </div>
             <select
               value={a.role}
+              aria-label={`Permisos de ${a.email}`}
               onChange={(e) => handleCambiar(a, e.target.value)}
               disabled={saving || a.user_id === miUserId}
               className="bg-neutral-950 border border-neutral-800 text-white p-1.5 rounded text-xs disabled:opacity-40 ml-11 mr-auto sm:mx-0"
             >
               <option value="SUPERADMIN">Superadmin</option>
-              <option value="CM">CM</option>
+              <option value="CM">Editor</option>
             </select>
             <button
               onClick={() => handleRevocar(a)}
               disabled={saving || a.user_id === miUserId}
               className="text-neutral-500 hover:text-red-400 disabled:opacity-30 grid size-11 shrink-0 place-items-center"
-              aria-label="Revocar acceso"
+              aria-label={`Quitar el acceso a ${a.email}`}
             >
               <Trash2 size={16} />
             </button>
@@ -196,7 +197,7 @@ export default function UsuariosClient({
                 </span>
                 <p className="min-w-0 flex-1 basis-[calc(100%-3rem)] text-sm text-neutral-400 truncate sm:basis-0">{i.email}</p>
                 <span className="mr-auto text-xs text-neutral-400 flex-none sm:mr-0">
-                  {denegado ? "Bloqueado" : `${i.rol} · pendiente`}
+                  {denegado ? "Bloqueado" : `${i.rol === "SUPERADMIN" ? "Superadmin" : "Editor"}, pendiente`}
                 </span>
                 {!denegado && (
                   <button onClick={() => handleReenviar(i.email)} disabled={saving}

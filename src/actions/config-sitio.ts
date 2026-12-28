@@ -21,7 +21,7 @@ export async function updateConfigSitio(formData: FormData): Promise<ActionRespo
     } catch {
       return { success: false, error: "Los horarios tienen un formato inválido." };
     }
-        try {
+    try {
       raw.museo_visitas = raw.museo_visitas ? JSON.parse(raw.museo_visitas as string) : undefined;
     } catch {
       return { success: false, error: "La config del museo tiene un formato inválido." };
@@ -44,7 +44,8 @@ export async function updateConfigSitio(formData: FormData): Promise<ActionRespo
       google_review_url: d.google_review_url || null,
       banner_activo: d.banner_activo,
       banner_mensaje: d.banner_mensaje || null,
-      banner_vence: d.banner_vence || null,
+      // El formulario manda la hora argentina sin zona; sin el -03:00 la base la leía en UTC.
+      banner_vence: d.banner_vence ? `${d.banner_vence}:00-03:00` : null,
       museo_visitas: d.museo_visitas,
     };
 

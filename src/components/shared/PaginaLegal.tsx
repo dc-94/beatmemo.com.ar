@@ -1,6 +1,7 @@
 // src/components/shared/PaginaLegal.tsx
 // Diseño compartido de /terminos y /privacidad: índice a la izquierda, texto a la
-// derecha. Cada página aporta solo su contenido.
+// derecha. Cada página aporta solo su contenido. Los números de cláusula salen del
+// orden de la lista.
 import type { ReactNode } from "react";
 import Link from "next/link";
 
@@ -11,7 +12,7 @@ export interface SeccionLegal {
   texto: ReactNode;
 }
 
-const FOCO = "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6D2F]";
+const FOCO = "focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-oscuro";
 
 /** Link dentro del texto. Los que salen del sitio se abren en otra pestaña.
  *  toque: para los que van solos en un renglón. */
@@ -32,7 +33,7 @@ export default function PaginaLegal({
   otra,
 }: {
   titulo: string;
-  /** Lo esencial en dos o tres frases, para quien no va a leer el resto. */
+  /** Lo esencial en dos o tres frases. Es orientativo: vale lo que dicen las cláusulas. */
   resumen: ReactNode;
   actualizado: string;
   secciones: SeccionLegal[];
@@ -51,10 +52,10 @@ export default function PaginaLegal({
         <div className="mt-12 grid gap-12 lg:mt-20 lg:grid-cols-[15rem_minmax(0,42rem)] lg:gap-20">
           <nav aria-label="En esta página" className="border-y border-[#D1CCC0] py-5 lg:sticky lg:top-28 lg:self-start lg:border-y-0 lg:py-0">
             <ol className="lg:space-y-1">
-              {secciones.map((s) => (
+              {secciones.map((s, i) => (
                 <li key={s.id}>
                   <a href={`#${s.id}`} className={`flex min-h-11 items-center text-[#5C5852] lg:min-h-0 lg:py-1 transition-colors hover:text-[#2C2924] ${FOCO}`}>
-                    {s.titulo}
+                    {i + 1}. {s.titulo}
                   </a>
                 </li>
               ))}
@@ -62,10 +63,10 @@ export default function PaginaLegal({
           </nav>
 
           <div className="space-y-12">
-            {secciones.map((s) => (
+            {secciones.map((s, i) => (
               <section key={s.id} id={s.id} className="scroll-mt-28">
-                <h2 className="mb-4 font-serif text-2xl leading-snug">{s.titulo}</h2>
-                <div className="space-y-4 leading-relaxed [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:marker:text-[#8A6D2F]">
+                <h2 className="mb-4 font-serif text-2xl leading-snug">{i + 1}. {s.titulo}</h2>
+                <div className="space-y-4 leading-relaxed [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:marker:text-gold-oscuro">
                   {s.texto}
                 </div>
               </section>

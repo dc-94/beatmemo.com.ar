@@ -14,7 +14,7 @@ export default function MuseoTimeline({ hitos }: { hitos: Hito[] }) {
           key={h.anio}
           className="grid gap-3 border-t border-brand-black-300 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-12 lg:py-12"
         >
-          <p className="font-serif text-5xl leading-none text-[#E6C987] lg:text-7xl">{h.anio}</p>
+          <p className="font-serif text-5xl leading-none text-gold-claro lg:text-7xl">{h.anio}</p>
           <div>
             <h3 className="font-serif text-2xl leading-snug text-brand-white-100 lg:text-3xl">{h.titulo}</h3>
             <p className="mt-3 max-w-[38rem] text-lg leading-relaxed text-brand-white-200">{h.texto}</p>

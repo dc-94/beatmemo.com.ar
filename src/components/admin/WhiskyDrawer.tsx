@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import Campo, { Casilla, ResumenErrores } from "./Campo";
 import ImagenCampo from "./editor/ImagenCampo";
 import { useImagenesLocales } from "./editor/useImagenesLocales";
 import { upsertWhisky, deleteWhisky } from "@/actions/whiskies";
@@ -18,6 +19,15 @@ interface Props {
   onClose: () => void;
   whiskyToEdit?: any;
 }
+
+// Nombres para el aviso de "Revisá: …".
+const ETIQUETAS = {
+  marca: "Marca",
+  expresion: "Etiqueta o añada",
+  coleccion: "Colección",
+  logo_url: "Logo",
+  orden: "Posición",
+};
 
 export default function WhiskyDrawer({ isOpen, onClose, whiskyToEdit }: Props) {
   const isEditing = !!whiskyToEdit;
@@ -116,8 +126,6 @@ export default function WhiskyDrawer({ isOpen, onClose, whiskyToEdit }: Props) {
     } finally { setIsDeleting(false); }
   };
 
-  const inputCls = "w-full p-2.5 bg-neutral-950 border border-neutral-800 rounded text-white focus:border-brand-red outline-none text-sm";
-
   return (
     <>
       <div className="fixed inset-0 bg-black/60 z-40" onClick={cerrar} />
@@ -128,35 +136,24 @@ export default function WhiskyDrawer({ isOpen, onClose, whiskyToEdit }: Props) {
 
         <div className="flex-1 overflow-y-auto p-4 md:p-6">
           <form id="whisky-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {/* MARCA */}
-            <div>
-              <label className="block text-sm text-neutral-400 mb-1">Marca *</label>
-              <input {...register("marca")} placeholder="Johnnie Walker" className={inputCls} />
-              {errors.marca && <p className="text-red-500 text-xs mt-1">{errors.marca.message as string}</p>}
-            </div>
+            <Campo etiqueta="Marca" error={errors.marca?.message}>
+              {(p) => <input {...p} {...register("marca")} placeholder="Johnnie Walker" />}
+            </Campo>
 
-            {/* EXPRESIÓN */}
-            <div>
-              <label className="block text-sm text-neutral-400 mb-1">
-                Expresión / añada <span className="text-neutral-600">(la que hay en stock)</span>
-              </label>
-              <input {...register("expresion")} placeholder="Blue Label · 18 años · John Lennon" className={inputCls} />
-            </div>
+            <Campo etiqueta="Etiqueta o añada" opcional ayuda="La que tienen en stock." error={errors.expresion?.message}>
+              {(p) => <input {...p} {...register("expresion")} placeholder="Blue Label, 18 años" />}
+            </Campo>
 
-            {/* COLECCIÓN */}
-            <div>
-              <label className="block text-sm text-neutral-400 mb-1">Colección *</label>
-              <select {...register("coleccion")} className={inputCls}>
-                {COLECCIONES.map((c) => (
-                  <option key={c} value={c}>{COLECCION_LABEL[c]}</option>
-                ))}
-              </select>
-              {errors.coleccion && <p className="text-red-500 text-xs mt-1">{errors.coleccion.message as string}</p>}
-            </div>
+            <Campo etiqueta="Colección" error={errors.coleccion?.message}>
+              {(p) => (
+                <select {...p} {...register("coleccion")}>
+                  {COLECCIONES.map((c) => <option key={c} value={c}>{COLECCION_LABEL[c]}</option>)}
+                </select>
+              )}
+            </Campo>
 
-            {/* LOGO */}
             <ImagenCampo
-              etiqueta={<>Logo de la marca <span className="text-neutral-600">(PNG transparente, se muestra sobre fondo oscuro)</span></>}
+              etiqueta="Logo de la marca (opcional). PNG transparente: se ve sobre fondo oscuro"
               valor={logoUrl}
               ajuste="contain"
               accion="guardar"
@@ -168,48 +165,35 @@ export default function WhiskyDrawer({ isOpen, onClose, whiskyToEdit }: Props) {
               onQuitar={() => setValue("logo_url", "", { shouldValidate: true, shouldDirty: true })}
             />
 
-            {/* FLAGS */}
-            <div className="p-4 bg-neutral-950 border border-neutral-800 rounded space-y-3">
-              <label className="flex items-center gap-2 cursor-pointer text-white text-sm">
-                <input type="checkbox" {...register("tiene_hh")} className="w-4 h-4 accent-brand-red" />
-                Tiene Happy Hour (muestra el sello)
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer text-white text-sm">
-                <input type="checkbox" {...register("disponible")} className="w-4 h-4 accent-brand-red" />
-                Disponible (visible en el sitio)
-              </label>
+
+            <div className="rounded border border-neutral-800 bg-neutral-950 px-4 py-2">
+              <Casilla etiqueta="Disponible" ayuda="Si lo desmarcás, deja de verse en el sitio." {...register("disponible")} />
+              <Casilla etiqueta="Entra en el happy hour" ayuda="Le agrega el sello en el carrusel." {...register("tiene_hh")} />
             </div>
-            {/* ORDEN */}
-            <div>
-              <label className="block text-sm text-neutral-400 mb-1">Orden en el carrusel</label>
-              <input type="number" {...register("orden")} className={inputCls} />
-            </div>
+
+            <Campo etiqueta="Posición en el carrusel" opcional ayuda="Se muestran de menor a mayor: el 0 va primero." error={errors.orden?.message}>
+              {(p) => <input {...p} type="number" inputMode="numeric" min="0" {...register("orden")} />}
+            </Campo>
           </form>
         </div>
         <div className="shrink-0 p-4 md:p-6 border-t border-neutral-800">
-          {Object.keys(errors).length > 0 && (
-            <p className="text-amber-500 text-xs mb-3 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-              Faltan campos por completar ({Object.keys(errors).length})
-            </p>
-          )}
+          <ResumenErrores errores={errors} etiquetas={ETIQUETAS} />
           <div className="flex flex-col md:flex-row gap-3">
             {isEditing && (
               <Button variant="danger" onClick={handleDelete} disabled={isDeleting || isSubmitting} className="w-full md:w-auto">
                 {isDeleting ? "Borrando…" : "Eliminar"}
               </Button>
             )}
-            {/* Antes apuntaba a "pub-form" (copiado de PubDrawer): el botón no enviaba nada. */}
             <Button variant="ghost" onClick={cerrar} disabled={isSubmitting || isDeleting}>Cancelar</Button>
             <Button type="submit" form="whisky-form" disabled={isSubmitting || isDeleting} className="flex-1">
-              {isSubmitting ? "Guardando…" : (isEditing ? "Actualizar" : "Guardar")}
+              {isSubmitting ? "Guardando…" : "Guardar"}
             </Button>
           </div>
         </div>
       <ConfirmDialog
         open={confirmOpen} danger loading={isDeleting}
         title="¿Eliminar este whisky?"
-        message="Se oculta de la carta de whiskies. Queda guardado y podés recuperarlo."
+        message="Se oculta de la carta de whiskies. Queda archivado."
         confirmLabel="Eliminar"
         onConfirm={confirmDelete}
         onCancel={() => setConfirmOpen(false)}

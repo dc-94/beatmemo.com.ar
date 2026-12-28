@@ -68,7 +68,7 @@ export default async function MuseoPage() {
 
       <p className="mx-auto max-w-7xl px-4 py-8 text-lg leading-relaxed text-brand-white-200 sm:px-6 lg:px-16 lg:text-xl">
         Se puede visitar todos los días. Hay visita guiada gratuita: {guia_gratuita.dia.toLowerCase()} a las {guia_gratuita.hora}.{" "}
-        <a href="#visitas" className="text-brand-white-100 underline decoration-[#C5A059] underline-offset-4 hover:decoration-2">
+        <a href="#visitas" className="text-brand-white-100 underline decoration-brand-gold underline-offset-4 hover:decoration-2">
           Ver visitas privadas y para escuelas
         </a>
       </p>
@@ -82,7 +82,7 @@ export default async function MuseoPage() {
       {/* AUDIOGUÍA */}
       <section className="w-full bg-brand-black-100 px-4 py-16 lg:py-24">
         <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-2 lg:items-end lg:gap-16">
-          <h2 className="font-serif text-3xl leading-tight text-[#E6C987] lg:text-5xl">Llevate a alguien que te cuente</h2>
+          <h2 className="font-serif text-3xl leading-tight text-gold-claro lg:text-5xl">Llevate a alguien que te cuente</h2>
           <p className="text-lg leading-relaxed text-brand-white-200 lg:text-xl">
             Escaneá el código QR de la entrada y escuchá la audioguía en tu idioma, al ritmo que quieras.
           </p>
@@ -122,12 +122,12 @@ export default async function MuseoPage() {
   );
 }
 
-const ENLACE = "text-brand-white-100 underline decoration-[#C5A059] underline-offset-4 hover:decoration-2";
+const ENLACE = "text-brand-white-100 underline decoration-brand-gold underline-offset-4 hover:decoration-2";
 
 function Opcion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <div className="grid gap-2 border-t border-brand-black-300 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-12">
-      <dt className="font-serif text-xl text-[#E6C987] lg:text-2xl">{titulo}</dt>
+      <dt className="font-serif text-xl text-gold-claro lg:text-2xl">{titulo}</dt>
       <dd className="text-lg leading-relaxed text-brand-white-200">{children}</dd>
     </div>
   );

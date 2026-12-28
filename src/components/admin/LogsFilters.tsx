@@ -2,17 +2,9 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-
-// Tipos de acción conocidos, para el dropdown. Derivados del trail real.
-const ACTION_TYPES = [
-  "", // todos
-  "LOGIN_SUCCESS",
-  "CREATE_SHOW", "UPDATE_SHOW", "SOFT_DELETE_SHOW", "HARD_DELETE_SHOW", "ARCHIVE_SHOWS_MONTH",
-  "CREATE_PUB_ITEM", "UPDATE_PUB_ITEM", "SOFT_DELETE_PUB_ITEM",
-  "CREATE_MENU", "UPDATE_MENU", "SOFT_DELETE_MENU", "REORDER_MENUS", "UPLOAD_MENU_PDF",
-  "CREATE_PROMO", "UPDATE_PROMO", "SOFT_DELETE_PROMO",
-];
+import { useEffect, useState } from "react";
+import Campo from "./Campo";
+import { GRUPOS_ACCION } from "@/lib/acciones-log";
 
 export default function LogsFilters({
   currentAction,
@@ -31,11 +23,10 @@ export default function LogsFilters({
 
   const [email, setEmail] = useState(currentEmail);
 
-  // Debounce del email: no dispara una query por cada tecla.
+  // Espera a que se deje de escribir: no consulta la base por cada tecla.
   useEffect(() => {
-    const t = setTimeout(() => {
-      updateParam("email", email);
-    }, 400);
+    if (email === currentEmail) return;
+    const t = setTimeout(() => updateParam("email", email), 400);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [email]);
@@ -48,44 +39,33 @@ export default function LogsFilters({
     router.push(`${pathname}?${next.toString()}`);
   }
 
-  const inputCls =
-    "bg-neutral-950 border border-neutral-800 text-white p-2.5 rounded text-sm focus:border-brand-red outline-none";
-
   return (
-    <div className="bg-neutral-900 border border-neutral-800 rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-      <select
-        value={currentAction}
-        onChange={(e) => updateParam("action", e.target.value)}
-        className={inputCls}
-      >
-        {ACTION_TYPES.map((a) => (
-          <option key={a} value={a}>{a === "" ? "Todas las acciones" : a}</option>
-        ))}
-      </select>
-
-      <input
-        type="text"
-        placeholder="Filtrar por email…"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        className={inputCls}
-      />
-
-      <input
-        type="date"
-        value={currentDesde}
-        onChange={(e) => updateParam("desde", e.target.value)}
-        className={`${inputCls} [color-scheme:dark]`}
-        aria-label="Desde"
-      />
-
-      <input
-        type="date"
-        value={currentHasta}
-        onChange={(e) => updateParam("hasta", e.target.value)}
-        className={`${inputCls} [color-scheme:dark]`}
-        aria-label="Hasta"
-      />
+    <div className="grid grid-cols-2 gap-3 rounded-lg border border-neutral-800 bg-neutral-900 p-4 lg:grid-cols-4">
+      <div className="col-span-2 lg:col-span-1">
+        <Campo etiqueta="Qué hizo">
+          {(p) => (
+            <select {...p} value={currentAction} onChange={(e) => updateParam("action", e.target.value)}>
+              <option value="">Todo</option>
+              {Object.entries(GRUPOS_ACCION).map(([grupo, acciones]) => (
+                <optgroup key={grupo} label={grupo}>
+                  {Object.entries(acciones).map(([clave, texto]) => <option key={clave} value={clave}>{texto}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          )}
+        </Campo>
+      </div>
+      <div className="col-span-2 lg:col-span-1">
+        <Campo etiqueta="Quién">
+          {(p) => <input {...p} type="search" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Parte del correo" />}
+        </Campo>
+      </div>
+      <Campo etiqueta="Desde">
+        {(p) => <input {...p} type="date" value={currentDesde} onChange={(e) => updateParam("desde", e.target.value)} />}
+      </Campo>
+      <Campo etiqueta="Hasta">
+        {(p) => <input {...p} type="date" value={currentHasta} onChange={(e) => updateParam("hasta", e.target.value)} />}
+      </Campo>
     </div>
   );
 }

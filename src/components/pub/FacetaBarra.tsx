@@ -32,12 +32,12 @@ export default function FacetaBarra({ contenido, items }: { contenido: SiteConte
               </div>
               {/* El nombre de la canción es el protagonista, más grande que los ingredientes */}
               <div className="min-w-0 flex-1">
-              <h3 className="font-serif italic text-xl leading-snug text-[#E6C987] px-4 pt-4 pb-2 sm:px-5">{trago.nombre}</h3>
+              <h3 className="font-serif italic text-xl leading-snug text-gold-claro px-4 pt-4 pb-2 sm:px-5">{trago.nombre}</h3>
               {trago.ingredientes && trago.ingredientes.length > 0 && (
                 <ul className="px-4 pb-2 sm:px-5">
                   {trago.ingredientes.map((ing, i) => (
                     <li key={i} className="text-sm text-white/75 py-1 border-b border-white/5 pl-3 relative">
-                      <span className="absolute left-0 text-[#C5A059]">·</span>{ing}
+                      <span className="absolute left-0 text-brand-gold">·</span>{ing}
                     </li>
                   ))}
                 </ul>

@@ -5,6 +5,7 @@ import { useDrawerA11y } from "@/hooks/useDrawerA11y";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { UploadCloud, FileCheck } from "lucide-react";
+import Campo, { Casilla } from "./Campo";
 import ImagenCampo from "./editor/ImagenCampo";
 import { useImagenesLocales } from "./editor/useImagenesLocales";
 import { upsertAudioguiaTrack, deleteAudioguiaTrack } from "@/actions/audioguia";
@@ -156,7 +157,6 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
   };
 
   const busy = saving || deleting || uploading;
-  const inputCls = "w-full p-2.5 bg-neutral-950 border border-neutral-800 rounded text-white focus:border-brand-red outline-none text-sm";
 
   return (
     <>
@@ -167,22 +167,18 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-5">
-          {/* TÍTULO (el año) */}
-          <div>
-            <label className="block text-sm text-neutral-400 mb-1">Título / año *</label>
-            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="1957 - El místico encuentro" className={inputCls} />
-          </div>
+          <Campo etiqueta="Año y título" ayuda="Primero el año, un guion y el nombre: así se separan en la audioguía.">
+            {(p) => <input {...p} value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="1957 - El místico encuentro" />}
+          </Campo>
 
-          {/* DESCRIPCIÓN */}
-          <div>
-            <label className="block text-sm text-neutral-400 mb-1">Descripción</label>
-            <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} rows={5} placeholder="El texto que se lee mientras suena el audio. Usá saltos de línea para separar ideas." className={inputCls} />
-          </div>
+          <Campo etiqueta="Texto" opcional ayuda="Se lee mientras suena el audio. Separá las ideas con un salto de línea.">
+            {(p) => <textarea {...p} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} rows={5} />}
+          </Campo>
 
           {/* AUDIO (Supabase Storage) */}
           <div>
-            <label className="block text-sm text-neutral-400 mb-2">Audio (MP3) *</label>
-            <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-neutral-800 rounded-lg p-6 cursor-pointer hover:border-neutral-600 transition">
+            <p className="mb-2 text-sm text-neutral-300">Audio en MP3</p>
+            <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-neutral-800 rounded-lg p-6 cursor-pointer hover:border-neutral-600 transition focus-within:border-brand-red">
               {uploading ? (
                 <span className="text-neutral-400 text-sm">Subiendo…</span>
               ) : audioUrl ? (
@@ -194,10 +190,10 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
               ) : (
                 <>
                   <UploadCloud className="text-neutral-500" size={28} />
-                  <span className="text-neutral-400 text-sm">Subir MP3 (máx. 20MB)</span>
+                  <span className="text-neutral-400 text-sm">Elegir el MP3 (ideal: menos de 5 MB)</span>
                 </>
               )}
-              <input type="file" accept="audio/mpeg,.mp3" onChange={handleAudio} className="hidden" disabled={uploading} />
+              <input type="file" accept="audio/mpeg,.mp3" onChange={handleAudio} aria-label="Elegir el audio" className="sr-only" disabled={uploading} />
             </label>
             {audioUrl && (
               <audio controls preload="none" src={audioUrl} className="w-full mt-2 h-9" />
@@ -206,7 +202,7 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
 
           {/* IMAGEN: local hasta guardar */}
           <ImagenCampo
-            etiqueta="Imagen"
+            etiqueta="Foto (opcional)"
             valor={imagenUrl}
             accion="guardar"
             onElegir={(file) => {
@@ -216,11 +212,9 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
             onQuitar={() => setImagenUrl("")}
           />
 
-          {/* ACTIVO */}
-          <label className="flex items-center gap-2 cursor-pointer text-white text-sm p-4 bg-neutral-950 border border-neutral-800 rounded">
-            <input type="checkbox" checked={activo} onChange={(e) => setActivo(e.target.checked)} className="w-4 h-4 accent-brand-red" />
-            Pista activa (visible en la audioguía)
-          </label>
+          <div className="rounded border border-neutral-800 bg-neutral-950 px-4 py-2">
+            <Casilla etiqueta="Visible en la audioguía" checked={activo} onChange={(e) => setActivo(e.target.checked)} />
+          </div>
         </div>
 
         {/* FOOTER fijo */}
@@ -234,7 +228,7 @@ export default function AudioguiaDrawer({ isOpen, onClose, trackToEdit, nextOrde
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={busy} fullWidth className="flex-1">
-            {saving ? "Guardando…" : isEditing ? "Actualizar" : "Guardar"}
+            {saving ? "Guardando…" : "Guardar"}
           </Button>
         </div>
       </div>

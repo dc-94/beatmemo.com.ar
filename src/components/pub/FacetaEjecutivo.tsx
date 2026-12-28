@@ -18,7 +18,7 @@ export default function FacetaEjecutivo({ contenido, items }: { contenido: SiteC
         </h2>
         {contenido?.cuerpo && <p className="text-white/75 max-w-lg mx-auto mb-8">{contenido.cuerpo}</p>}
 
-        <p className="mb-12 text-lg text-[#E6C987] lg:text-xl">Incluye entrada, principal, bebida y postre o café.</p>
+        <p className="mb-12 text-lg text-gold-claro lg:text-xl">Incluye entrada, principal, bebida y postre o café.</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
           {items.slice(0, 3).map((item) => (

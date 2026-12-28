@@ -19,7 +19,7 @@ export default function CalendlyVisitas() {
     const label = idiomaReservado ? CALENDLY_VISITAS[idiomaReservado]?.label : null;
     return (
       <div className="w-full max-w-3xl mx-auto text-center">
-        <div className="bg-[#C5A059] px-6 py-8">
+        <div className="bg-brand-gold px-6 py-8">
           <svg className="w-12 h-12 mx-auto mb-4 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" />
           </svg>
@@ -39,7 +39,7 @@ export default function CalendlyVisitas() {
                 document.getElementById("reservar")?.scrollIntoView({ behavior: "smooth", block: "start" });
               });
             }}
-            className="font-sans font-bold uppercase tracking-widest text-xs text-[#C5A059] border-2 border-[#C5A059] px-6 py-3 hover:bg-[#C5A059] hover:text-black transition-colors"
+            className="font-sans font-bold uppercase tracking-widest text-xs text-brand-gold border-2 border-brand-gold px-6 py-3 hover:bg-brand-gold hover:text-black transition-colors"
           >
             Reservar otra visita
           </button>
@@ -59,7 +59,7 @@ export default function CalendlyVisitas() {
   if (!idioma) {
     return (
       <div className="w-full max-w-5xl mx-auto">
-        <p className="text-center font-sans font-bold tracking-[0.2em] uppercase text-xs text-[#E6C987] mb-2">
+        <p className="text-center font-sans font-bold tracking-[0.2em] uppercase text-xs text-gold-claro mb-2">
           Paso 1 de 2
         </p>
         <p className="text-center font-serif text-2xl lg:text-3xl text-brand-white-100 mb-8">
@@ -75,12 +75,12 @@ export default function CalendlyVisitas() {
                 type="button"
                 onClick={() => setIdioma(k)}
                 className="group flex flex-col items-center justify-center gap-2 py-12 px-6
-                           bg-[#111111] border border-[#8B6D3B]/30
-                           hover:border-[#C5A059] hover:bg-[#161616]
-                           focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A059]
+                           bg-[#111111] border border-gold-oscuro/30
+                           hover:border-brand-gold hover:bg-[#161616]
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold
                            transition-colors"
               >
-                <span className="font-serif text-3xl lg:text-4xl text-[#E6C987] group-hover:text-[#C5A059] transition-colors">
+                <span className="font-serif text-3xl lg:text-4xl text-gold-claro group-hover:text-brand-gold transition-colors">
                   {op.label}
                 </span>
                 <span className="font-sans text-brand-white-300 text-sm">{op.ayuda}</span>
@@ -101,7 +101,7 @@ export default function CalendlyVisitas() {
       {/* CONFIRMACIÓN — contraste máximo: dorado sólido, texto negro, con
           check. Es la última defensa visual contra reservar el idioma
           equivocado, así que grita a propósito. */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#C5A059] px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-brand-gold px-5 py-4">
         <span className="flex items-center gap-2.5 font-sans font-bold uppercase tracking-[0.15em] text-black text-sm">
           <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" />
@@ -116,7 +116,7 @@ export default function CalendlyVisitas() {
           onClick={() => setIdioma(otro)}
           className="font-sans font-bold text-sm text-black
                      min-h-11 border-2 border-black/70 px-3
-                     hover:bg-black hover:text-[#C5A059] transition-colors"
+                     hover:bg-black hover:text-brand-gold transition-colors"
         >
           Cambiar a {CALENDLY_VISITAS[otro].label}
         </button>
@@ -127,7 +127,7 @@ export default function CalendlyVisitas() {
           La solución no es scrollear mejor: es que TODO entre sin scroll. */}
       <div
         className="h-[1250px] sm:h-[900px] md:h-[700px] min-w-[320px]
-                   bg-[#111111] border border-[#8B6D3B]/30 border-t-0 shadow-2xl overflow-hidden"
+                   bg-[#111111] border border-gold-oscuro/30 border-t-0 shadow-2xl overflow-hidden"
       >
         <iframe
           key={idioma}
@@ -145,7 +145,7 @@ export default function CalendlyVisitas() {
         <a  href={whatsappLink("Hola! Quiero consultar por una visita guiada para mi institución educativa.")}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#C5A059] font-bold border-b border-[#C5A059] pb-0.5 hover:text-[#E6C987] hover:border-[#E6C987] transition-colors"
+          className="text-brand-gold font-bold border-b border-brand-gold pb-0.5 hover:text-gold-claro hover:border-gold-claro transition-colors"
         >
           Escribinos por WhatsApp
         </a>

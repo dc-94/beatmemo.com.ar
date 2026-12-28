@@ -10,7 +10,7 @@ import type { MuseoVisitas } from "@/lib/site-config";
 function Visita({ id, titulo, children }: { id?: string; titulo: string; children: ReactNode }) {
   return (
     <section id={id} className="grid scroll-mt-28 gap-4 border-t border-brand-black-300 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16 lg:py-16">
-      <h2 className="font-serif text-3xl leading-tight text-[#E6C987] lg:text-4xl">{titulo}</h2>
+      <h2 className="font-serif text-3xl leading-tight text-gold-claro lg:text-4xl">{titulo}</h2>
       <div className="space-y-4 text-lg leading-relaxed text-brand-white-200 lg:text-xl">{children}</div>
     </section>
   );
@@ -49,7 +49,7 @@ export default function VisitasGuiadasView({
               href={whatsappLink(WA_MESSAGES.visitaGuiada, whatsappNumero)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block bg-[#C5A059] px-7 py-3 text-lg font-medium text-black transition-colors hover:bg-[#E6C987]"
+              className="inline-block bg-brand-gold px-7 py-3 text-lg font-medium text-black transition-colors hover:bg-gold-claro"
             >
               Consultar por WhatsApp
             </a>

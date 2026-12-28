@@ -5,9 +5,9 @@
 import type { ReactNode } from "react";
 
 const COLOR = {
-  oscuro: "text-[#E6C987]",
+  oscuro: "text-gold-claro",
   // Dorado oscurecido: el de la marca no se lee sobre crema (contraste 2,3; el mínimo es 4,5).
-  claro: "text-[#7D6841]",
+  claro: "text-gold-oscuro",
 } as const;
 
 export default function Volanta({

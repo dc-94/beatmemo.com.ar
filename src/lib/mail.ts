@@ -1,6 +1,8 @@
 // src/lib/mail.ts
+// Correos automáticos del panel (invitaciones y avisos de error).
 import "server-only";
 import { Resend } from "resend";
+import { LEGAL } from "@/lib/config";
 
 const FROM = process.env.RESEND_FROM || "Beatmemo <no-reply@beatmemo.com.ar>";
 
@@ -21,7 +23,7 @@ export async function sendMail({ to, subject, html }: MailInput): Promise<boolea
       to,
       subject,
       html,
-      replyTo: "info@beatmemo.com", // respuestas a un buzón real de Ferozo
+      replyTo: LEGAL.email, // un buzón que alguien lee
     });
     if (error) { console.error("[mail] Resend:", error); return false; }
     return true;

@@ -1,12 +1,30 @@
-
+// src/lib/structured-data.ts
+// Ficha del bar y del Rooftop para Google (JSON-LD de schema.org).
+import { LEGAL } from "@/lib/config";
+import { leerTurnos, semanaDeHorarios, type FranjaHoraria } from "@/lib/horarios";
 import type { SiteConfig } from "@/lib/site-config";
 
-const HORARIOS_SCHEMA = [
-  { dias: ["Monday", "Tuesday", "Wednesday", "Thursday"], opens: "08:30", closes: "00:30" },
-  { dias: ["Friday"], opens: "08:30", closes: "02:00" },
-  { dias: ["Saturday"], opens: "09:00", closes: "02:00" },
-  { dias: ["Sunday"], opens: "09:00", closes: "01:00" },
-];
+/** Mismo orden que semanaDeHorarios(): 0 es domingo. */
+const DIAS_SCHEMA = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/**
+ * Los horarios de Configuración, como los pide Google. Si una fila no se entiende
+ * no se manda ninguno: es mejor que Google no los tenga a que muestre uno viejo.
+ */
+function horariosSchema(franjas: FranjaHoraria[]) {
+  const semana = semanaDeHorarios(franjas);
+  if (!semana) return undefined;
+  const filas = [];
+  for (const [i, { horario }] of semana.entries()) {
+    if (!horario) continue; // ese día no abre
+    const turnos = leerTurnos(horario);
+    if (!turnos) return undefined;
+    for (const { abre, cierra } of turnos) {
+      filas.push({ "@type": "OpeningHoursSpecification", dayOfWeek: DIAS_SCHEMA[i], opens: abre, closes: cierra });
+    }
+  }
+  return filas;
+}
 
 export function buildBeatmemoSchema(config: SiteConfig, siteUrl: string) {
   const sameAs = [config.instagram_url, config.facebook_url].filter(Boolean);
@@ -25,7 +43,7 @@ export function buildBeatmemoSchema(config: SiteConfig, siteUrl: string) {
     acceptsReservations: "True",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Bv. Oroño 107 bis",
+      streetAddress: LEGAL.direccion,
       addressLocality: "Rosario",
       addressRegion: "Santa Fe",
       addressCountry: "AR",
@@ -37,12 +55,7 @@ export function buildBeatmemoSchema(config: SiteConfig, siteUrl: string) {
     },
     image: `${siteUrl}/og/home.jpg`,
     menu: `${siteUrl}/menu`,
-    openingHoursSpecification: HORARIOS_SCHEMA.map((h) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: h.dias,
-      opens: h.opens,
-      closes: h.closes,
-    })),
+    openingHoursSpecification: horariosSchema(config.horarios),
     sameAs: sameAs.length ? sameAs : undefined,
     amenityFeature: {
       "@type": "LocationFeatureSpecification",
@@ -68,7 +81,7 @@ export function buildRooftopSchema(siteUrl: string) {
     priceRange: "$$",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Bv. Oroño 111 bis",
+      streetAddress: LEGAL.direccionRooftop,
       addressLocality: "Rosario",
       addressRegion: "Santa Fe",
       addressCountry: "AR",

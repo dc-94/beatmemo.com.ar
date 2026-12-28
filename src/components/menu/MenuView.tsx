@@ -189,7 +189,7 @@ export default async function MenuView({
           <a  href={config.google_review_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex items-center justify-center gap-2 bg-[#C5A059] text-black px-6 py-3.5 font-bold uppercase tracking-wider text-sm hover:bg-[#E6C987] transition-colors"
+            className="w-full flex items-center justify-center gap-2 bg-brand-gold text-black px-6 py-3.5 font-bold uppercase tracking-wider text-sm hover:bg-gold-claro transition-colors"
           >
             <Star size={14} /> Dejanos tu reseña
           </a>
