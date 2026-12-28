@@ -26,7 +26,7 @@ const VARIANTS: Record<Variant, string> = {
 };
 
 const SIZES: Record<Size, string> = {
-  sm: "px-4 py-2 text-sm",
+  sm: "min-h-11 px-4 py-2 text-sm md:min-h-0",
   md: "px-4 py-3 text-sm",
 };
 

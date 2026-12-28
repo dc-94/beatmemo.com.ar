@@ -1,3 +1,4 @@
+// src/components/admin/AudioguiaClient.tsx
 "use client";
 
 import { useState, useEffect } from "react";
@@ -70,10 +71,10 @@ export default function AudioguiaClient({ tracks: initial }: { tracks: any[] }) 
 
       <div className="space-y-2">
         {tracks.map((t, i) => (
-          <div key={t.id} className="flex items-center gap-3 bg-neutral-900 border border-white/10 rounded-lg p-2.5">
+          <div key={t.id} className="flex items-center gap-2 bg-neutral-900 border border-white/10 rounded-lg p-1 sm:gap-3 sm:p-2.5">
             <div className="flex flex-col">
-              <button onClick={() => move(i, -1)} disabled={i === 0} className="text-neutral-500 hover:text-white disabled:opacity-20 p-0.5"><ArrowUp size={15} /></button>
-              <button onClick={() => move(i, 1)} disabled={i === tracks.length - 1} className="text-neutral-500 hover:text-white disabled:opacity-20 p-0.5"><ArrowDown size={15} /></button>
+              <button onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Subir ${t.titulo}`} className="grid size-11 place-items-center text-neutral-400 hover:text-white disabled:opacity-20 sm:size-7"><ArrowUp size={15} /></button>
+              <button onClick={() => move(i, 1)} disabled={i === tracks.length - 1} aria-label={`Bajar ${t.titulo}`} className="grid size-11 place-items-center text-neutral-400 hover:text-white disabled:opacity-20 sm:size-7"><ArrowDown size={15} /></button>
             </div>
             <span className="w-6 text-center text-gold font-mono text-sm text-brand-gold">{i + 1}</span>
             <div className="w-12 h-12 rounded bg-neutral-800 bg-cover bg-center flex-none flex items-center justify-center"
@@ -81,14 +82,16 @@ export default function AudioguiaClient({ tracks: initial }: { tracks: any[] }) 
               {!t.imagen_url && <Music size={16} className="text-neutral-600" />}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-white truncate">{t.titulo}</p>
+              <p className="text-sm font-semibold text-white line-clamp-2 sm:line-clamp-1">{t.titulo}</p>
               <p className="text-xs text-neutral-500 flex items-center gap-2">
                 {t.audio_url ? <span className="text-green-500">♪ audio ok</span> : <span className="text-amber-500">sin audio</span>}
                 {!t.activo && <span className="text-neutral-600">· oculta</span>}
               </p>
             </div>
-            <button onClick={() => copiarLink(t.id)} title="Copiar link para el QR del sector" aria-label="Copiar link para QR" className="text-neutral-400 hover:text-brand-gold p-2"><LinkIcon size={16} /></button>
-            <button onClick={() => openEdit(t)} title="Editar" aria-label="Editar" className="text-neutral-400 hover:text-white p-2"><Pencil size={16} /></button>
+            <div className="flex flex-col sm:flex-row">
+            <button onClick={() => copiarLink(t.id)} title="Copiar link para el QR del sector" aria-label="Copiar link para QR" className="grid size-11 place-items-center text-neutral-400 hover:text-brand-gold"><LinkIcon size={16} /></button>
+            <button onClick={() => openEdit(t)} title="Editar" aria-label="Editar" className="grid size-11 place-items-center text-neutral-400 hover:text-white"><Pencil size={16} /></button>
+            </div>
           </div>
         ))}
       </div>

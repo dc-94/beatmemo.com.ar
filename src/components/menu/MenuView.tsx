@@ -78,14 +78,14 @@ export default async function MenuView({
               href={whatsappLink(WA_MESSAGES.cartaNoCarga, whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 bg-[#2C2924] text-[#FAF7F2] px-6 py-3.5 font-bold uppercase tracking-widest text-[11px] hover:bg-[#413c35] transition-colors"
+              className="flex items-center justify-center gap-2 bg-[#2C2924] text-[#FAF7F2] px-6 py-3.5 font-bold uppercase tracking-wider text-sm hover:bg-[#413c35] transition-colors"
             >
               <MessageCircle size={14} /> Pedirla por WhatsApp
             </a>
             {/* <a> y no <Link>: tiene que volver a pedir la página al servidor. */}
             <a
               href={basePath}
-              className="flex items-center justify-center border border-[#A68966] text-[#A68966] px-6 py-3.5 font-bold uppercase tracking-widest text-[11px] hover:bg-[#A68966] hover:text-white transition-colors"
+              className="flex items-center justify-center border border-[#A68966] text-[#A68966] px-6 py-3.5 font-bold uppercase tracking-wider text-sm hover:bg-[#A68966] hover:text-white transition-colors"
             >
               Reintentar
             </a>
@@ -106,7 +106,7 @@ export default async function MenuView({
           <div className="flex justify-center mb-4">
             {/* Vuelve a la carta y no al sitio: hasta el cambio de dominio,
                 beatmemo.com.ar muestra una advertencia de certificado. */}
-            <Link href={basePath} aria-label="Beatmemo, volver a la carta">
+            <Link href={basePath} aria-label="Beatmemo, volver a la carta" className="toque block">
               <Image
                 src="/brand/logo_BLANCO.svg"
                 alt="Beatmemo"
@@ -132,7 +132,7 @@ export default async function MenuView({
                      href={`${basePath}?tipo=${m.tipo}`}
                     scroll={false}
                     aria-current={isActive ? "page" : undefined}
-                    className={`block px-4 py-2 text-[11px] font-bold uppercase tracking-widest border transition-colors ${
+                    className={`flex min-h-11 items-center px-4 text-sm font-bold uppercase tracking-wider border transition-colors ${
                       isActive
                         ? "bg-[#2C2924] text-[#FAF7F2] border-[#2C2924]"
                         : "bg-transparent text-[#5C5852] border-[#D1CCC0] hover:border-[#A68966] hover:text-[#A68966]"
@@ -169,7 +169,7 @@ export default async function MenuView({
            <a href={whatsappLink(WA_MESSAGES.reservaMesa, whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex items-center justify-center gap-2 bg-[#2C2924] text-[#FAF7F2] px-6 py-3.5 font-bold uppercase tracking-widest text-[11px] hover:bg-[#413c35] transition-colors"
+            className="w-full flex items-center justify-center gap-2 bg-[#2C2924] text-[#FAF7F2] px-6 py-3.5 font-bold uppercase tracking-wider text-sm hover:bg-[#413c35] transition-colors"
           >
             <MessageCircle size={14} /> Reservá tu mesa
           </a>
@@ -178,7 +178,7 @@ export default async function MenuView({
           {isQr && (
             
             <a  href={`${SITE_URL}/agenda`}
-              className="w-full flex items-center justify-center gap-2 border border-[#A68966] text-[#A68966] px-6 py-3.5 font-bold uppercase tracking-widest text-[11px] hover:bg-[#A68966] hover:text-white transition-colors"
+              className="w-full flex items-center justify-center gap-2 border border-[#A68966] text-[#A68966] px-6 py-3.5 font-bold uppercase tracking-wider text-sm hover:bg-[#A68966] hover:text-white transition-colors"
             >
               <CalendarDays size={14} /> Ver agenda de shows
             </a>
@@ -189,7 +189,7 @@ export default async function MenuView({
           <a  href={config.google_review_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex items-center justify-center gap-2 bg-[#C5A059] text-black px-6 py-3.5 font-bold uppercase tracking-widest text-[11px] hover:bg-[#E6C987] transition-colors"
+            className="w-full flex items-center justify-center gap-2 bg-[#C5A059] text-black px-6 py-3.5 font-bold uppercase tracking-wider text-sm hover:bg-[#E6C987] transition-colors"
           >
             <Star size={14} /> Dejanos tu reseña
           </a>
@@ -198,7 +198,7 @@ export default async function MenuView({
           {isQr && (
             <div className="flex items-center justify-between pt-3 border-t border-[#D1CCC0]/50 mt-3">
               <div className="flex items-center gap-1">
-                <span className="text-[10px] uppercase tracking-widest text-[#8A857C] mr-1">Seguinos</span>
+                <span className="text-sm text-[#6F6A62] mr-1">Seguinos</span>
 
                 {config.instagram_url && (
                   
@@ -243,7 +243,7 @@ export default async function MenuView({
 
 {/*               
                <a href={SITE_URL}
-                className="flex items-center gap-1 text-[11px] uppercase tracking-widest text-[#5C5852] hover:text-[#A68966] transition-colors px-2 py-2"
+                className="flex items-center gap-1 min-h-11 text-sm text-[#5C5852] hover:text-[#A68966] transition-colors px-2"
               >
                 Ver sitio completo <ArrowRight size={12} />
               </a> */}

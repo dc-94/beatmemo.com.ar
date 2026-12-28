@@ -2,7 +2,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import FullAgendaWrapper from "@/components/agenda/FullAgendaWrapper";
-import AgendaScrollHint from "@/components/agenda/AgendaScrollHint";
 import BrandSpinner from "@/components/ui/BrandSpinner";
 import { getSiteContent } from "@/lib/site-content";
 import { getShowsByView } from "@/lib/shows-data";
@@ -70,21 +69,15 @@ export default async function AgendaPage({ searchParams }: Props) {
   const hayProximos = nextResult.ok && nextResult.data.length > 0;
 
   return (
-    <main className="min-h-screen bg-brand-black-200 text-brand-white-100 font-sans pb-32">
-      {/* Sección Hero */}
+    <div className="min-h-screen bg-brand-black-200 text-brand-white-100 font-sans pb-32">
       <AgendaHero c={contenido} />
-      {/* Tabs sin estilo de botón */}
       <AgendaTabs view={view} proximoMes={proximoMes} hayProximos={hayProximos} />
 
-      {/* Contenido */}
       <section className="max-w-7xl mx-auto px-4 min-h-[40vh]">
         <Suspense fallback={<BrandSpinner />}>
           <FullAgendaWrapper view={view} year={params.year} mes={params.mes} />
         </Suspense>
       </section>
-
-      {/* Desplazamiento sutil al entrar, para asomar la primera fila */}
-      <AgendaScrollHint />
-    </main>
+    </div>
   );
 }

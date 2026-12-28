@@ -5,13 +5,12 @@ import { useRef } from "react";
 import type { SiteContent } from "@/lib/site-content";
 import Image from "next/image";
 import Link from "next/link";
-import { WheatOff, Leaf } from "lucide-react";
 import { motion, useInView, Variants } from "framer-motion";
 import AtributoBadges from "@/components/pub/AtributoBadges";
 import { getOptimizedImageUrl } from "@/lib/utils";
 
 export interface PubItem {
-    id: string;
+  id: string;
   nombre: string;
   categoria: string;
   descripcion: string | null;
@@ -44,18 +43,17 @@ export default function PubUI({
   if (!hero) return null;
 
   return (
-    <section   ref={containerRef} className="w-full bg-[#F5F4F0] py-16 sm:py-20 lg:py-28 px-4 sm:px-6 lg:px-8 overflow-hidden"
-    >
+    <section ref={containerRef} className="w-full bg-[#F5F4F0] py-16 sm:py-20 lg:py-28 px-4 sm:px-6 lg:px-8 overflow-hidden">
       <div className="max-w-7xl mx-auto flex flex-col gap-16 sm:gap-24 lg:gap-40">
         {/* BLOQUE A: SPLIT EDITORIAL */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
           <motion.div
             variants={fadeUpVariant} initial="hidden"
             animate={isInView ? "visible" : "hidden"}
-            className="relative w-full aspect-[5/4] lg:aspect-[3/4] rounded-sm overflow-hidden shadow-xl"
+            className="relative w-full aspect-[5/4] lg:aspect-[3/4] overflow-hidden"
           >
             <Image
-                            // Foto editable desde el admin; la histórica queda de respaldo.
+              // Foto editable desde el admin; la histórica queda de respaldo.
               src={contenido?.imagen_url
                 ? getOptimizedImageUrl(contenido.imagen_url, 1200, 1500)
                 : "https://res.cloudinary.com/djmbcrliu/image/upload/v1781528975/DSC_0168_qcrypi.jpg"}
@@ -65,8 +63,8 @@ export default function PubUI({
             />
             {/* Título sobre la imagen SOLO en móvil */}
             <div className="lg:hidden absolute inset-0 flex items-end bg-gradient-to-t from-black/75 via-black/10 to-transparent p-5">
-              <h2 className="font-serif font-bold text-white text-3xl leading-tight tracking-tight">
-                {contenido?.titulo ?? <>Classic Pub. Premium Taste.</>}
+              <h2 className="font-serif text-white text-3xl leading-tight tracking-tight">
+                {contenido?.titulo ?? "Classic Pub, Premium Taste"}
               </h2>
             </div>
           </motion.div>
@@ -74,21 +72,16 @@ export default function PubUI({
             variants={fadeUpVariant} initial="hidden"
             animate={isInView ? "visible" : "hidden"}
             className="flex flex-col justify-center"
-          >           
-            
-            <h2 className="hidden lg:block font-serif font-bold text-4xl lg:text-6xl text-brand-black-100 tracking-tight leading-tight mb-8">
-              {contenido?.titulo ?? <>Classic Pub.<br />Premium Taste.</>}
+          >
+            <h2 className="hidden lg:block font-serif text-4xl lg:text-6xl text-brand-black-100 tracking-tight leading-tight mb-8">
+              {contenido?.titulo ?? "Classic Pub, Premium Taste"}
             </h2>
-            <p className="font-sans text-gray-600 text-base lg:text-lg leading-relaxed mb-10 max-w-lg">
+            <p className="font-sans text-[#5C5852] text-lg lg:text-xl leading-relaxed max-w-lg">
               {contenido?.cuerpo ??
-                "No solo somos el templo del rock, somos el punto de encuentro donde la gastronomía de alto vuelo se cruza con la historia. Descubrí nuestra selección de hamburguesas artesanales, tapeo de autor y coctelería clásica."}
+                "Rock, buena mesa y mucha historia en el mismo lugar. Hamburguesas artesanales, tapeo y coctelería clásica."}
             </p>
-            <blockquote className="border-l-2 border-accent-gold-vibrant px-6 mt-4 max-w-lg">
-              <p className="font-sans text-accent-gold-dark text-sm lg:text-md italic leading-relaxed mb-2">
-                En gastronomía se descarta cerca de 2,5&nbsp;kg de comida por local
-                cada día, y casi un tercio son sobras que quedan en el plato.
-              </p>
-              <p className="font-sans text-gray-500 text-sm lg:text-lg font-medium leading-relaxed">
+            <blockquote className="mt-10 max-w-lg border-l-2 border-accent-gold-vibrant px-6">
+              <p className="font-sans text-sm font-medium leading-relaxed text-[#5C5852] lg:text-lg">
                 Cocinamos en cantidad justa: menos desperdicio, más frescura.
                 Y si algo te sobra, pedilo para llevar — que no quede nada en el camino.
               </p>
@@ -96,59 +89,49 @@ export default function PubUI({
           </motion.div>
         </div>
 
-        {/* BLOQUE B: BENTO. Solo si hay items destacados. */}
-        {hero && (
-          <motion.div
-            variants={fadeUpVariant} initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
-            className="flex flex-col gap-8 lg:gap-10"
-          >
-          <div className="mb-8 bg-brand-white-100 rounded-md px-6 py-4 lg:px-10 lg:py-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
-            <div className="flex items-center justify-between gap-4 ">
-              <span className="text-brand-black-100 uppercase tracking-[0.3em]  text-lg sm:text-sm font-bold">
-                {contenido?.subtitulo ?? "Nuestra Cocina"}
-              </span>
-              <div className="hidden sm:block"><SelloDietario /></div>
-            </div>
-            {/* Móvil: sellos en banda propia */}
-            <div className="sm:hidden mt-4 flex items-center justify-center gap-4 border-y border-brand-black-100/10 py-3">
-              <SelloDietario />
+      {/* BLOQUE B: destacados de la cocina */}
+        <motion.div
+          variants={fadeUpVariant} initial="hidden"
+          animate={isInView ? "visible" : "hidden"}
+          className="flex flex-col gap-8 lg:gap-10"
+        >
+          <div className="flex flex-col gap-2 border-b border-brand-black-100/20 pb-4 sm:flex-row sm:items-baseline sm:justify-between">
+            <h2 className="font-serif text-3xl lg:text-4xl text-brand-black-100">
+              {contenido?.subtitulo ?? "Nuestra cocina"}
+            </h2>
+            <p className="font-sans text-base text-[#5C5852]">Hay platos sin TACC y vegetarianos</p>
+          </div>
+          {/* ZONA SUPERIOR: hero grande (izq) + 2 horizontales apilados (der) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <BentoHero item={hero} />
+            <div className="flex flex-col gap-6">
+              {rest.slice(0, 2).map((item) => (
+                <BentoHorizontal key={item.id} item={item} />
+              ))}
             </div>
           </div>
-            {/* ZONA SUPERIOR: hero grande (izq) + 2 horizontales apilados (der) */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <BentoHero item={hero} />
-              <div className="flex flex-col gap-6">
-                {rest.slice(0, 2).map((item) => (
-                  <BentoHorizontal key={item.id} item={item} />
-                ))}
-              </div>
+
+          {/* ZONA INFERIOR: hasta 4 verticales, space-between si hay menos */}
+          {rest.length > 2 && (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+              {rest.slice(2, 6).map((item) => (
+                <BentoVertical key={item.id} item={item} />
+              ))}
             </div>
+          )}
+        </motion.div>
 
-            {/* ZONA INFERIOR: hasta 4 verticales, space-between si hay menos */}
-            {rest.length > 2 && (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-                {rest.slice(2, 6).map((item) => (
-                  <BentoVertical key={item.id} item={item} />
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
-
-        {/* BLOQUE C: BANNER CONVERSIÓN — conservá el tuyo si difiere */}
+        {/* BLOQUE C: paso a la carta */}
         <motion.div
           variants={fadeUpVariant} initial="hidden"
           animate={isInView ? "visible" : "hidden"}
           className="w-full bg-brand-black-100 p-10 lg:p-16 rounded-sm flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl"
         >
-          <div className="max-w-xl">
-            <h3 className="font-serif font-bold text-3xl lg:text-4xl text-brand-white-100 leading-tight mb-4 text-center md:text-left">
-              Explorá la experiencia completa.
-            </h3>
-          </div>
+          <h2 className="max-w-xl font-serif text-3xl lg:text-4xl text-brand-white-100 leading-tight text-center md:text-left">
+            Explorá la experiencia completa.
+          </h2>
           <Link
-            href="/pub"
+            href="/menu"
             className="shrink-0 bg-brand-white-100 text-brand-black-100 px-10 py-4 rounded-sm font-sans font-bold tracking-widest uppercase text-xs hover:bg-white transition-colors"
           >
             Descubrí nuestra Carta
@@ -159,65 +142,10 @@ export default function PubUI({
   );
 }
 
-// Tarjeta del bento. 
-function getTipoItem(categoria: string): "comida" | "trago" {
-  const cat = (categoria || "").trim().toLowerCase();
-  const esTrago = cat === "cocktail" || cat === "tragos" || cat === "bebida";
-  return esTrago ? "trago" : "comida";
-}
-
-// Ícono en glassmorphism, esquina sup-der. Sutil, sin texto, sobrevive en card chica.
-function TipoIcon({ categoria }: { categoria: string }) {
-  const tipo = getTipoItem(categoria);
-  return (
-    <div role="img"
-      className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm
-                 border border-accent-gold-vibrant flex items-center justify-center text-white/90"
-      title={tipo === "trago" ? "Coctelería" : "Cocina"}
-    >
-      {tipo === "trago" ? (
-        // copa de cóctel
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 4h16l-8 9z" /><line x1="12" y1="13" x2="12" y2="21" /><line x1="8" y1="21" x2="16" y2="21" />
-        </svg>
-      ) : (
-        // tenedor + cuchillo
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 3v6a2 2 0 0 0 2 2v10M8 3v5M10 3v5M18 3c-1.5 0-3 1.5-3 5s1.5 4 3 4v9" />
-        </svg>
-      )}
-    </div>
-  );
-}
-
-// Sello dietario del home: "Somos" + Sin TACC + Vegetariano. 
-function SelloDietario() {
-  const badges = (
-    <>
-      <span className="inline-flex items-center gap-1.5 bg-brand-white-100 rounded-full border border-brand-black-100/15 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-accent-gold-dark">
-        <WheatOff size={13} strokeWidth={2} className="text-accent-gold-dark" aria-hidden="true" />
-        Sin T.A.C.C.
-      </span>
-      <span className="inline-flex items-center gap-1.5 bg-brand-white-100 rounded-full border border-brand-black-100/15 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-accent-gold-dark">
-        <Leaf size={13} strokeWidth={2} className="text-accent-gold-dark" aria-hidden="true" />
-        Vegetariano
-      </span>
-    </>
-  );
-
-  return (
-    <div className="flex items-center gap-2.5 shrink-0 text-accent-gold-dark">
-      <span className="text-xs font-bold uppercase tracking-[0.25em] shrink-0">Somos</span>
-      <div className="flex items-center gap-2 flex-wrap">{badges}</div>
-    </div>
-  );
-}
-
 // HERO: imagen grande, rótulo + título + descripción + badges sobre degradé.
 function BentoHero({ item }: { item: PubItem }) {
   return (
     <div className="group relative overflow-hidden rounded-sm bg-gray-200 aspect-[4/3] lg:aspect-auto lg:min-h-[440px]">
-      <TipoIcon categoria={item.categoria} />
       <Image
         src={getOptimizedImageUrl(item.url_imagen, 800, 800)}
         alt={item.nombre} fill
@@ -226,7 +154,7 @@ function BentoHero({ item }: { item: PubItem }) {
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
       <div className="absolute inset-0 flex flex-col justify-end p-5 lg:p-7">
-        <h3 className="font-sans font-bold text-white uppercase tracking-wide leading-tight text-2xl lg:text-4xl mb-2">
+        <h3 className="font-serif text-white leading-tight text-2xl lg:text-4xl mb-2">
           {item.nombre}
         </h3>
         {item.descripcion && (
@@ -234,7 +162,7 @@ function BentoHero({ item }: { item: PubItem }) {
             {item.descripcion}
           </p>
         )}
-        <AtributoBadges item={item} />
+        <AtributoBadges item={item} variant="dark" />
       </div>
     </div>
   );
@@ -243,9 +171,8 @@ function BentoHero({ item }: { item: PubItem }) {
 // HORIZONTAL: imagen a la izquierda, texto al lado. Para los 2 del costado.
 function BentoHorizontal({ item }: { item: PubItem }) {
   return (
-    <div className="group flex gap-4 bg-white/50 rounded-sm overflow-hidden p-2 flex-1 min-h-[130px]">
+    <div className="group flex gap-4 flex-1 min-h-[130px]">
       <div className="relative w-32 lg:w-40 shrink-0 overflow-hidden rounded-sm bg-gray-200">
-        <TipoIcon categoria={item.categoria} />
         <Image
           src={getOptimizedImageUrl(item.url_imagen, 320, 320)}
           alt={item.nombre} fill
@@ -254,11 +181,11 @@ function BentoHorizontal({ item }: { item: PubItem }) {
         />
       </div>
       <div className="flex flex-col justify-center py-2 pr-2 min-w-0">
-        <h4 className="font-sans font-bold text-brand-black-100 uppercase tracking-wide text-base lg:text-lg leading-tight mb-1 truncate">
+        <h3 className="font-serif text-brand-black-100 text-lg lg:text-xl leading-tight mb-1 line-clamp-2">
           {item.nombre}
-        </h4>
+        </h3>
         {item.descripcion && (
-          <p className="font-sans text-gray-600 text-xs lg:text-sm line-clamp-2 mb-2">
+          <p className="font-sans text-[#5C5852] text-sm line-clamp-2">
             {item.descripcion}
           </p>
         )}
@@ -273,7 +200,6 @@ function BentoVertical({ item }: { item: PubItem }) {
   return (
     <div className="group flex flex-col">
       <div className="relative w-full aspect-[4/3] overflow-hidden rounded-sm bg-gray-200 mb-2">
-        <TipoIcon categoria={item.categoria} />
         <Image
           src={getOptimizedImageUrl(item.url_imagen, 400, 300)}
           alt={item.nombre} fill
@@ -283,7 +209,7 @@ function BentoVertical({ item }: { item: PubItem }) {
         {/* Nombre sobre la imagen, con gradient que asegura lectura */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 p-3">
-          <h3 className="font-serif font-bold text-white text-sm lg:text-base leading-tight line-clamp-2">
+          <h3 className="font-serif text-white text-base lg:text-lg leading-tight line-clamp-2">
             {item.nombre}
           </h3>
         </div>

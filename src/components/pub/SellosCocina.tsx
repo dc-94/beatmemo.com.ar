@@ -1,3 +1,4 @@
+// src/components/pub/SellosCocina.tsx
 // Sin TACC + Meat Free Monday, pegados a cocina.
 import type { SiteContent } from "@/lib/site-content";
 
@@ -7,14 +8,14 @@ export default function SellosCocina({ sello1, sello2 }: { sello1: SiteContent |
       <div className="max-w-5xl mx-auto px-4 grid md:grid-cols-2 gap-12">
         {sello1 && (
           <div>
-            <h3 className="font-sans text-lg font-bold text-[#A68966] mb-2">{sello1.titulo}</h3>
-            {sello1.cuerpo && <p className="text-[#5C5852] text-sm leading-relaxed">{sello1.cuerpo}</p>}
+            <h3 className="font-serif text-xl text-[#2C2924] mb-2">{sello1.titulo}</h3>
+            {sello1.cuerpo && <p className="text-[#5C5852] text-base leading-relaxed">{sello1.cuerpo}</p>}
           </div>
         )}
         {sello2 && (
           <div>
-            <h3 className="font-sans text-lg font-bold text-[#A68966] mb-2">{sello2.titulo}</h3>
-            {sello2.cuerpo && <p className="text-[#5C5852] text-sm leading-relaxed">{sello2.cuerpo}</p>}
+            <h3 className="font-serif text-xl text-[#2C2924] mb-2">{sello2.titulo}</h3>
+            {sello2.cuerpo && <p className="text-[#5C5852] text-base leading-relaxed">{sello2.cuerpo}</p>}
           </div>
         )}
       </div>

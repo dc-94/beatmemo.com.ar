@@ -91,7 +91,7 @@ export default function MenusClient({ menus: initialMenus }: Props) {
         <button
           onClick={saveOrder}
           disabled={!orderDirty || saving}
-          className={`shrink-0 text-sm font-semibold px-4 py-2 rounded-lg transition ${
+          className={`shrink-0 min-h-11 text-sm font-semibold px-4 rounded-lg transition ${
             orderDirty && !saving
               ? "bg-white text-black hover:bg-neutral-200"
               : "bg-white/5 text-neutral-600 cursor-not-allowed"
@@ -110,14 +110,14 @@ export default function MenusClient({ menus: initialMenus }: Props) {
           {menus.map((menu, index) => (
             <div
               key={menu.id}
-              className="flex items-center gap-4 bg-white/5 border border-white/10 rounded-xl p-4"
+              className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl p-2 sm:gap-4 sm:p-4"
             >
               {/* Flechas de orden */}
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col">
                 <button
                   onClick={() => move(index, -1)}
                   disabled={index === 0}
-                  className="text-neutral-500 hover:text-white disabled:opacity-20 disabled:hover:text-neutral-500"
+                  className="grid size-11 place-items-center text-neutral-400 hover:text-white disabled:opacity-20 disabled:hover:text-neutral-400 sm:size-8"
                   aria-label={`Subir ${menu.nombre}`}
                 >
                   <ArrowUp size={16} />
@@ -125,7 +125,7 @@ export default function MenusClient({ menus: initialMenus }: Props) {
                 <button
                   onClick={() => move(index, 1)}
                   disabled={index === menus.length - 1}
-                  className="text-neutral-500 hover:text-white disabled:opacity-20 disabled:hover:text-neutral-500"
+                  className="grid size-11 place-items-center text-neutral-400 hover:text-white disabled:opacity-20 disabled:hover:text-neutral-400 sm:size-8"
                   aria-label={`Bajar ${menu.nombre}`}
                 >
                   <ArrowDown size={16} />
@@ -150,7 +150,7 @@ export default function MenusClient({ menus: initialMenus }: Props) {
 
               <button
                 onClick={() => openEdit(menu)}
-                className="flex items-center gap-2 text-neutral-400 hover:text-white text-sm px-3 py-2 rounded-lg hover:bg-white/5 transition"
+                className="flex items-center gap-2 text-neutral-400 hover:text-white text-sm min-h-11 px-3 rounded-lg hover:bg-white/5 transition"
               >
                 <Pencil size={15} /> Editar
               </button>

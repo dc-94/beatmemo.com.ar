@@ -4,21 +4,19 @@ import { getUpcomingShows } from "@/lib/shows-data";
 import { getSiteConfig } from "@/lib/site-config";
 import { publicClient } from "@/lib/supabase/public";
 import { isPromoVigente, type PromoData } from "@/lib/promo-helpers";
+import { hoyAR } from "@/utils/date";
+import { nombreEvento, tieneTitulo } from "@/lib/evento-texto";
 import type { ComponentProps } from "react";
 import HeroSectionView, { type TickerItem } from "./HeroSectionView";
-
-function hoyAr(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
-}
 
 // fecha/hora ya son wall-clock AR: NO reconvertir zona. Formateo literal.
 function formatWhen(fecha: string, hora: string, hoy: string): string {
   const hh = (hora ?? "").slice(0, 5);
-  if (fecha === hoy) return `Hoy · ${hh}`;
+  if (fecha === hoy) return `Hoy, ${hh} h`;
   const dia = new Date(`${fecha}T12:00:00Z`).toLocaleDateString("es-AR", {
     weekday: "short", day: "numeric", timeZone: "America/Argentina/Buenos_Aires",
   });
-  return `${dia} · ${hh}`;
+  return `${dia}, ${hh} h`;
 }
 
 // Arma las props del hero con datos publicados. La usa también el espejo
@@ -35,7 +33,7 @@ export async function getHeroProps(): Promise<ComponentProps<typeof HeroSectionV
       .eq("activo", true),
   ]);
 
-  const hoy = hoyAr();
+  const hoy = hoyAR();
   const items: TickerItem[] = [];
 
   // Slides desde la DB. Si están vacíos (o mal), el View usa su fallback.
@@ -43,20 +41,20 @@ export async function getHeroProps(): Promise<ComponentProps<typeof HeroSectionV
     .filter((s) => s?.imagen && s?.palabra)
     .map((s) => ({ word: s.palabra, img: s.imagen, alt: s.palabra }));
 
-  // Shows reales. LIVE TODAY el de hoy; el resto, LIVE.
+  // El próximo show. Si es hoy, va destacado.
   if (showsRes.ok && showsRes.data.length > 0) {
     const s = showsRes.data[0];
     items.push({
       when: formatWhen(s.fecha, s.hora, hoy),
-      text: s.titulo,
-      tag: s.ciclos?.nombre ?? undefined,
-      live: s.fecha === hoy ? "today" : "soon",
+      text: nombreEvento(s),
+      tag: tieneTitulo(s) ? s.ciclos?.nombre : undefined,
+      hoy: s.fecha === hoy,
     });
   }
 
   // Guía gratuita (siempre presente → el ticker nunca queda vacío, sin mock).
   const g = config.museo_visitas.guia_gratuita;
-  items.push({ when: `${g.dia} ${g.hora} hs`, text: "Free Tour del Museo", tag: "Entrada libre" });
+  items.push({ when: `${g.dia}, ${g.hora} h`, text: "Visita guiada al museo", tag: "Entrada libre" });
 
   // Promos vigentes hoy (misma regla que el resto del sitio).
   const promos = (promosRes.data as PromoData[] | null) ?? [];

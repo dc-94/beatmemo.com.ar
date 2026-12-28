@@ -26,7 +26,7 @@ export default function AgendaTabs({ view, proximoMes, hayProximos }: Props) {
 
   return (
     <nav className="max-w-7xl mx-auto px-4 py-8 lg:py-10 w-full">
-      <div className="grid  grid-cols-3 items-end gap-2 border-b border-[#C5A059]/30 pb-3">
+      <div className="grid grid-cols-3 items-end gap-2 border-b border-[#C5A059]/30">
         {tabs.map((t) => {
           const activo = view === t.key;
           if (!t.visible) return <span key={t.key} aria-hidden="true" />;
@@ -37,10 +37,10 @@ export default function AgendaTabs({ view, proximoMes, hayProximos }: Props) {
               href={t.href}
               scroll={false}
               aria-current={activo ? "page" : undefined}
-              className={`text-center font-serif font-bold capitalize leading-none truncate transition-all duration-300 ${
+              className={`text-center font-serif first-letter:uppercase leading-tight truncate pt-3 pb-3 transition-all duration-300 ${
                 activo
                   ? "text-xl sm:text-3xl lg:text-4xl text-brand-white-100"
-                  : "text-sm sm:text-base text-brand-white-300 hover:text-[#C5A059] pb-1"
+                  : "text-base sm:text-lg text-brand-white-300 hover:text-[#E6C987]"
               }`}
             >
               {t.label}

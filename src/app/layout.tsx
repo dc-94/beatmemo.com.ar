@@ -1,59 +1,47 @@
-// src/app/layout.tsx
-import type { Metadata } from "next";
-import Script from "next/script";
-import { Barlow, Libre_Baskerville } from "next/font/google";
-import "./globals.css";
+// src/app/(site)/layout.tsx
+
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import WhatsAppFAB from "@/components/layout/WhatsAppFAB";
+import { getSiteConfig, bannerVisible } from "@/lib/site-config";
+import AvisoBanner from "@/components/layout/AvisoBanner";
+import SplashLoader from "@/components/layout/SplashLoader";
+import { buildBeatmemoSchema } from "@/lib/structured-data";
 import { SITE_URL } from "@/lib/config";
+import CabeceraSimple from "@/components/construccion/CabeceraSimple";
+import SkipToContent from "@/components/layout/SkipToContent";
 
-const barlow = Barlow({
-  variable: "--font-barlow",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
-});
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const config = await getSiteConfig();
+  const mostrarBanner = bannerVisible(config);
+  const schema = buildBeatmemoSchema(config, SITE_URL);
 
-const libreBaskerville = Libre_Baskerville({
-  variable: "--font-libre-baskerville",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-});
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  // Sin canonical acá: lo heredarían todas las páginas. Cada una declara el suyo
-  // con metadataPagina().
-  title: {
-    default: "Beatmemo | Museo y Pub Temático en Rosario",
-    template: "%s | Beatmemo",
-  },
-  description: "El punto de encuentro de los fans de The Beatles en Rosario.",
-    openGraph: {
-    type: "website",
-    siteName: "Beatmemo",
-    locale: "es_AR",
-    images: ["/og/default.jpg"],
-  },
-};
-
-// Marca "splash ya visto" antes de la hidratación, sin cookies() en server.
-const SPLASH_SCRIPT = `try{if(document.cookie.indexOf('loader_visto=true')>-1){document.documentElement.dataset.splash='seen'}}catch(e){}`;
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // Las variables de las fuentes van en <html>, no en <body>: globals.css las lee
-    // desde la raíz. En <body> no las encontraba y todo salía con la letra del sistema.
-    <html
-      lang="es"
-      className={`${barlow.variable} ${libreBaskerville.variable} scroll-smooth`}
-      data-scroll-behavior="smooth"
-      suppressHydrationWarning
-    >
-      <body className="font-sans bg-brand-black-100 text-brand-white-100 antialiased">
-        <Script id="splash-seen" strategy="beforeInteractive">
-          {SPLASH_SCRIPT}
-        </Script>
-        {children}
-      </body>
-    </html>
+    <>
+    <SkipToContent />      
+     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}/>
+      
+  <div style={{ "--chrome-h": mostrarBanner ? "116px" : "80px" } as React.CSSProperties}>
+      <div className="sticky top-0 z-50">
+        {mostrarBanner && <AvisoBanner mensaje={config.banner_mensaje!} />}
+        {config.en_construccion ? <CabeceraSimple /> : <Navbar rooftopUrl={config.rooftop_url} />}
+      </div>
+      <SplashLoader />
+      <main id="contenido-principal" className="flex-grow">{children}</main>
+      {/* En construcción la página termina en el Rooftop, sin pie. */}
+      {!config.en_construccion && (
+        <Footer
+          whatsappNumero={config.whatsapp_numero}
+          instagramUrl={config.instagram_url}
+          facebookUrl={config.facebook_url}
+          googleReviewUrl={config.google_review_url}
+          horarios={config.horarios}  
+          rooftopUrl={config.rooftop_url}
+        />
+      )}
+      <WhatsAppFAB whatsappNumero={config.whatsapp_numero} />
+    </div>
+    </>
   );
 }

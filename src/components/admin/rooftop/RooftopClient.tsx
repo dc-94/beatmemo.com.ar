@@ -1,5 +1,5 @@
-"use client";
 // src/components/admin/rooftop/RooftopClient.tsx
+"use client";
 // Pantalla del Rooftop: una pestaña por sección, en el orden de la página.
 // La pestaña vive en la URL (?seccion=marcas) y el server trae solo sus datos.
 // Son links: si hay cambios sin publicar, la GuardiaCambios pregunta antes.
@@ -28,7 +28,7 @@ export default function RooftopClient({ seccion, datos }: { seccion: SeccionRoof
               href={`${SITE_URL}/rooftop`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-white transition-colors"
+              className="toque inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-white transition-colors"
             >
               <ExternalLink size={13} aria-hidden="true" /> Ver la página
             </a>

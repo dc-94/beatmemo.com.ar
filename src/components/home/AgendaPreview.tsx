@@ -1,6 +1,7 @@
 // src/components/home/AgendaPreview.tsx
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -8,83 +9,67 @@ import { getOptimizedImageUrl } from "@/lib/utils";
 import { whatsappLink, WA_MESSAGES } from "@/lib/config";
 import EventoModal from "@/components/eventos/EventoModal";
 import type { PublicEvent } from "@/lib/shows-data";
-import { useState, useRef, useEffect } from "react";
 import { getTema, temaDeEvento } from "@/lib/evento-tema";
+import { nombreEvento, textoEntrada, tieneTitulo } from "@/lib/evento-texto";
 import { fechaEvento } from "@/utils/date";
 
 const TZ = "America/Argentina/Buenos_Aires";
-const HORA_FMT: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TZ };
 
 export type EventoConHoy = PublicEvent & { esHoy: boolean };
 
-function LiveTodayBadge() {
-  return (
-    <div className="flex items-center gap-1.5 bg-brand-red-100 text-brand-white-100 px-2.5 py-1 text-[10px] font-sans font-bold uppercase tracking-widest">
-      <span className="w-1.5 h-1.5 rounded-full bg-brand-white-100 animate-pulse" />
-      Live today
-    </div>
-  );
-}
+const temaDe = (ev: PublicEvent) => temaDeEvento(ev.tipo, ev.ciclos?.estilo_tema);
+const parte = (ev: PublicEvent, o: Intl.DateTimeFormatOptions) =>
+  fechaEvento(ev.fecha, ev.hora).toLocaleString("es-AR", { ...o, timeZone: TZ });
+const horaDe = (ev: PublicEvent) => parte(ev, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
 export default function AgendaPreview({
   shows, whatsappNumero,
 }: { shows: EventoConHoy[]; whatsappNumero: string }) {
-  const [hoveredIndex, setHoveredIndex] = useState(0);
-  const [openIndex, setOpenIndex] = useState(0);
+  const [expandido, setExpandido] = useState(0);
   const [abierto, setAbierto] = useState<EventoConHoy | null>(null);
 
   if (!shows || shows.length === 0) return null;
 
-  const temaDe = (ev: PublicEvent) => temaDeEvento(ev.tipo, ev.ciclos?.estilo_tema);
-
   return (
     <section className="bg-brand-black-100 py-16 sm:py-20 lg:py-28 overflow-hidden w-full">
-      <style>{`
-        @keyframes bmTitleMarq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        .bm-title-marq { animation: bmTitleMarq 12s linear infinite; }
-        @media (prefers-reduced-motion: reduce) { .bm-title-marq { animation: none; } }
-      `}</style>
-      <div className="max-w-7xl mx-auto px-4 mb-8 lg:mb-12 flex flex-col items-center lg:items-start">
-        <span className="flex items-center gap-2 font-sans font-bold text-brand-red-200 tracking-widest text-xs uppercase mb-2">
-          <span className="w-2 h-2 rounded-sm bg-brand-red-100 animate-pulse" />
-          Live this week
-        </span>
-        <h2 className="font-serif font-bold text-brand-white-100 text-4xl lg:text-7xl tracking-tight text-center lg:text-left">
-          Próximos eventos
-        </h2>
-      </div>
+      <h2 className="lg:max-w-[95vw] mx-auto px-4 mb-8 lg:mb-12 font-serif text-brand-white-100 text-4xl lg:text-7xl tracking-tight">
+        Próximos eventos
+      </h2>
 
-      {/* ══ DESKTOP: acordeón horizontal ══ */}
-      <div className="hidden lg:flex w-full max-w-[95vw] mx-auto h-[60vh] gap-2 px-4">
-        {shows.map((show, index) => (
-          <DesktopAccordionCard
+      {/* Escritorio: acordeón horizontal */}
+      <div className="hidden lg:flex w-full max-w-[95vw] mx-auto h-[60vh] min-h-[420px] gap-2 px-4">
+        {shows.map((show, i) => (
+          <TarjetaEscritorio
             key={show.id}
             show={show}
-            isExpanded={hoveredIndex === index}
-            onHover={() => setHoveredIndex(index)}
-            onOpen={() => setAbierto(show)}
+            expandida={expandido === i}
+            whatsappNumero={whatsappNumero}
+            onExpandir={() => setExpandido(i)}
+            onAbrir={() => setAbierto(show)}
           />
         ))}
       </div>
 
-      {/* ══ MÓVIL: acordeón vertical ══ */}
-      <div className="lg:hidden flex flex-col gap-2.5 px-4 max-w-xl mx-auto">
-        {shows.map((show, index) => (
-          <MobileAccordionRow
+      {/* Celular: acordeón vertical */}
+      <div className="lg:hidden flex flex-col mx-4 border-b border-brand-black-300 sm:mx-auto sm:max-w-xl">
+        {shows.map((show, i) => (
+          <FilaCelular
             key={show.id}
             show={show}
-            isOpen={openIndex === index}
-            onToggle={() => setOpenIndex(index)}
-            onOpenModal={() => setAbierto(show)}
+            abierta={expandido === i}
+            whatsappNumero={whatsappNumero}
+            onExpandir={() => setExpandido(i)}
+            onAbrir={() => setAbierto(show)}
           />
         ))}
       </div>
 
-      <div className="flex w-full justify-center mt-10 px-4">
+      <div className="lg:max-w-[95vw] mx-auto mt-10 px-4">
         <Link
           href="/agenda"
-          className="font-sans font-bold tracking-[0.2em] uppercase text-sm border-b-2 border-brand-red-100 pb-2 hover:text-brand-red-100 transition-colors"
+          className="toque inline-block font-sans text-lg text-brand-white-100 border-b-2 border-brand-red-100 pb-1 hover:border-brand-white-100 transition-colors"
         >
-          Ver agenda completa
+          Ver la agenda completa
         </Link>
       </div>
 
@@ -99,190 +84,129 @@ export default function AgendaPreview({
   );
 }
 
-/* ══════════ DESKTOP ══════════ */
-function DesktopAccordionCard({
-  show, isExpanded, onHover, onOpen,
-    }: { show: EventoConHoy; isExpanded: boolean; onHover: () => void; onOpen: () => void }) {
-    const tema = getTema(temaDeEvento(show.tipo, show.ciclos?.estilo_tema), "dark");
-    const wpUrl = whatsappLink(WA_MESSAGES.reservaShow(show.titulo, show.fecha));
-    const dateObj = fechaEvento(show.fecha, show.hora);
-    const fechaStr = dateObj.toLocaleDateString("es-AR", { day: "numeric", month: "long", timeZone: "America/Argentina/Buenos_Aires" });
-    const fechaCorta = dateObj.toLocaleDateString("es-AR", { day: "numeric", month: "short", timeZone: "America/Argentina/Buenos_Aires" });
-    const hoy = show.esHoy;
+interface ItemProps {
+  show: EventoConHoy;
+  whatsappNumero: string;
+  onExpandir: () => void;
+  onAbrir: () => void;
+}
 
+function Reservar({ show, whatsappNumero }: { show: EventoConHoy; whatsappNumero: string }) {
+  const nombre = nombreEvento(show);
   return (
-    <motion.div
-      onMouseEnter={onHover}
-      onClick={onOpen}
-      animate={{ flexGrow: isExpanded ? 4.2 : 1 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="relative h-full min-w-[112px] flex-1 basis-0 overflow-hidden bg-brand-black-200 border border-brand-black-300 cursor-pointer group"
+    <a
+      href={whatsappLink(WA_MESSAGES.reservaShow(nombre, show.fecha), whatsappNumero)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Reservar para ${nombre} por WhatsApp`}
+      className="relative z-10 bg-brand-red-100 text-brand-white-100 px-6 py-2.5 font-sans font-medium text-base hover:bg-[#A3182B] transition-colors"
     >
-      <Image
-        src={getOptimizedImageUrl(show.url_imagen)}
-        alt={show.titulo}
-        fill
-        sizes="(max-width: 1024px) 80vw, 40vw"
-        className={`object-cover transition-all duration-500 ${isExpanded ? "opacity-70" : "opacity-40 grayscale scale-105"}`}
-      />
-      <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/95 via-black/25 to-black/55" />
-
-      <div className="absolute top-6 left-6 right-6 z-20 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          {hoy && !isExpanded && (
-            <span className="w-2 h-2 rounded-full bg-brand-red-100 animate-pulse shrink-0" aria-label="En vivo hoy" />
-          )}
-          <span className="text-brand-white-100 font-bold text-[12px] uppercase tracking-widest border-b-2 border-brand-red-100 pb-1 whitespace-nowrap">
-            {isExpanded ? fechaStr : fechaCorta}
-          </span>
-        </div>
-        {isExpanded && hoy && <LiveTodayBadge />}
-        {isExpanded && !hoy && (
-          <span className="text-[10px] uppercase tracking-widest text-brand-white-300/50 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-            Click para ver detalle
-          </span>
-        )}
-      </div>
-
-      <div className="absolute inset-0 z-20 flex flex-col justify-end p-6">
-        <h3 className={`font-serif font-bold text-brand-white-100 transition-all duration-300 leading-tight mb-2 ${isExpanded ? "text-4xl" : "text-xl line-clamp-2"}`}>
-          {show.titulo}
-        </h3>
-
-        {isExpanded && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-end justify-between pt-4 border-t border-brand-white-300/20"
-          >
-            <span className={`text-sm font-bold uppercase tracking-widest max-w-[16ch] leading-tight ${tema.ciclo}`}>
-              {show.ciclos?.nombre || "Música en vivo"}
-            </span>
-            <div className="flex flex-col items-end gap-2">
-              <span className="text-brand-white-100 font-bold text-lg">
-                {show.es_gratuito || !show.precio ? "Entrada libre" : `$${show.precio}`}
-              </span>
-              
-                <a href={wpUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="bg-brand-red-100 text-brand-white-100 px-6 py-2.5 text-xs font-bold uppercase tracking-widest hover:bg-brand-red-200 transition-colors shadow-lg"
-              >
-                Reservar
-              </a>
-            </div>
-          </motion.div>
-        )}
-      </div>
-    </motion.div>
+      Reservar
+    </a>
   );
 }
 
-/* ══════════ MÓVIL ══════════ */
-function MobileAccordionRow({
-  show, isOpen, onToggle, onOpenModal,
-}: { show: EventoConHoy; isOpen: boolean; onToggle: () => void; onOpenModal: () => void }) {
-  const tema = getTema(temaDeEvento(show.tipo, show.ciclos?.estilo_tema), "dark");
-  const wpUrl = whatsappLink(WA_MESSAGES.reservaShow(show.titulo, show.fecha));
-  const f = fechaEvento(show.fecha, show.hora);
-  const dia = f.toLocaleDateString("es-AR", { day: "numeric", timeZone: TZ });
-  const diaSem = f.toLocaleDateString("es-AR", { weekday: "short", timeZone: TZ });
-  const hora = f.toLocaleTimeString("es-AR", HORA_FMT);
-  const hoy = show.esHoy;
-
-  // Mesa de idiomas u otros sin nombre propio: el ciclo pasa a ser el título.
-  const tieneTitulo = Boolean(show.titulo?.trim());
-  const eyebrow = tieneTitulo ? show.ciclos?.nombre : null;
-  const displayTitle = tieneTitulo ? show.titulo : (show.ciclos?.nombre ?? "Evento");
-
-  // Marquee solo si el título desborda (no anima los que entran).
-  const titleRef = useRef<HTMLSpanElement>(null);
-  const [scrollTitle, setScrollTitle] = useState(false);
-  useEffect(() => {
-    const el = titleRef.current;
-    if (el && el.scrollWidth > el.clientWidth + 1) setScrollTitle(true);
-  }, [displayTitle]);
-
-  const handleHeader = () => (isOpen ? onOpenModal() : onToggle());
+function TarjetaEscritorio({
+  show, expandida, whatsappNumero, onExpandir, onAbrir,
+}: ItemProps & { expandida: boolean }) {
+  const tema = getTema(temaDe(show), "dark");
+  const fecha = parte(show, { day: "numeric", month: expandida ? "long" : "short" });
 
   return (
-    <div className={`overflow-hidden border bg-brand-black-200 transition-colors ${isOpen ? "border-brand-gold/30" : "border-brand-black-300"}`}>
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={handleHeader}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleHeader(); } }}
-        className="w-full flex items-center gap-3 p-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
-      >
-        {/* IZQUIERDA: fecha, o LIVE TODAY + hora si es hoy */}
-        {hoy ? (
-          <span className="flex flex-col items-center justify-center min-w-[54px] leading-tight bg-brand-red-100/10 border border-brand-red-100/40 px-1.5 py-1.5">
-            <span className="flex items-center gap-1 text-brand-red-100 text-[8px] font-bold uppercase tracking-wider">
-              <span className="w-1 h-1 rounded-full bg-brand-red-100 animate-pulse" /> Live
-            </span>
-            <span className="text-[8px] font-bold uppercase tracking-widest text-brand-white-100/70">Today</span>
-            <span className="text-sm font-bold text-brand-white-100 mt-0.5">{hora}</span>
-          </span>
-        ) : (
-          <span className="flex flex-col items-center min-w-[54px] leading-none">
-            <span className="text-2xl font-bold text-brand-white-100 tabular-nums">{dia}</span>
-            <span className="text-[9px] uppercase tracking-widest text-brand-white-300/50 mt-0.5">{diaSem}</span>
-            <span className="text-[10px] font-bold text-brand-gold mt-0.5">{hora}</span>
-          </span>
-        )}
+    <motion.article
+      onMouseEnter={onExpandir}
+      animate={{ flexGrow: expandida ? 4.2 : 1 }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      className="relative h-full min-w-[112px] flex-1 basis-0 overflow-hidden bg-brand-black-200"
+    >
+      <Image
+        src={getOptimizedImageUrl(show.url_imagen)}
+        alt=""
+        fill
+        sizes="(max-width: 1024px) 80vw, 40vw"
+        className={`object-cover transition-all duration-500 ${expandida ? "opacity-70" : "opacity-40 grayscale"}`}
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-black/55" />
 
-        <span className="w-px self-stretch bg-brand-black-300 my-1" />
+      <p className="absolute top-6 left-6 right-6 font-sans text-lg text-brand-white-100">
+        {show.esHoy ? <strong className="font-medium bg-brand-red-100 px-2.5 py-1">Hoy</strong> : fecha}
+        {expandida && <span className="ml-3">{horaDe(show)} h</span>}
+      </p>
 
-        {/* CUERPO */}
-        <span className="flex-1 min-w-0">
-          {/* fila superior: ciclo + (+ / + info) — alineados y centrados */}
-          <span className="flex items-center justify-between gap-2">
-            <span className={`text-[10px] font-bold uppercase tracking-[0.16em] truncate ${tema.ciclo}`}>
-              {eyebrow ?? "\u00A0"}
-            </span>
-            <span className={`shrink-0 font-sans font-bold text-[10px] uppercase tracking-[0.14em] whitespace-nowrap ${isOpen ? "text-brand-gold" : "text-brand-white-300/40"}`}>
-              {isOpen ? "+ info" : "+"}
-            </span>
-          </span>
+      <div className="absolute inset-0 flex flex-col justify-end p-6">
+        {/* El botón cubre toda la tarjeta: se abre con el mouse, el dedo o el teclado. */}
+        <h3 className={`font-serif text-brand-white-100 leading-tight ${expandida ? "text-4xl" : "text-lg line-clamp-4 break-words hyphens-auto"}`}>
+          <button
+            type="button"
+            onClick={onAbrir}
+            onFocus={onExpandir}
+            className="text-left after:absolute after:inset-0 focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand-gold"
+          >
+            {nombreEvento(show)}
+          </button>
+        </h3>
 
-          {/* título: una línea, marquee si desborda */}
-          {scrollTitle ? (
-            <span className="block overflow-hidden mt-0.5">
-              <span className="inline-flex whitespace-nowrap bm-title-marq">
-                <span className="font-serif font-bold text-brand-white-100 text-[0.95rem] leading-tight pr-10">{displayTitle}</span>
-                <span aria-hidden="true" className="font-serif font-bold text-brand-white-100 text-[0.95rem] leading-tight pr-10">{displayTitle}</span>
-              </span>
-            </span>
-          ) : (
-            <span ref={titleRef} className="block truncate font-serif font-bold text-brand-white-100 text-[0.95rem] leading-tight mt-0.5">
-              {displayTitle}
-            </span>
-          )}
-        </span>
-      </div>
-
-      {/* PANEL: solo precio + reservar */}
-      <div className={`grid transition-all duration-300 ease-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-        <div className="overflow-hidden">
-          <div className="mx-3 border-t border-brand-white-300/15">
-            <div className="flex items-center justify-between gap-3 py-3">
-              <span className="font-sans font-bold text-brand-white-100 text-[0.95rem]">
-                {show.es_gratuito || !show.precio ? "Entrada libre" : `$${show.precio}`}
-              </span>
-              
-               <a href={wpUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="bg-brand-red-100 text-brand-white-100 px-5 py-2.5 text-[0.7rem] font-bold uppercase tracking-widest hover:bg-brand-red-200 transition-colors"
-              >
-                Reservar
-              </a>
+        {expandida && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="mt-4 flex items-end justify-between gap-6 border-t border-brand-white-300/30 pt-4"
+          >
+            <div className="font-sans text-lg leading-snug">
+              {tieneTitulo(show) && show.ciclos?.nombre && <p className={tema.ciclo}>{show.ciclos.nombre}</p>}
+              <p className="text-brand-white-100">{textoEntrada(show)}</p>
             </div>
+            <Reservar show={show} whatsappNumero={whatsappNumero} />
+          </motion.div>
+        )}
+      </div>
+    </motion.article>
+  );
+}
+
+function FilaCelular({
+  show, abierta, whatsappNumero, onExpandir, onAbrir,
+}: ItemProps & { abierta: boolean }) {
+  const tema = getTema(temaDe(show), "dark");
+  const ciclo = tieneTitulo(show) ? show.ciclos?.nombre : null;
+
+  return (
+    <article className="border-t border-brand-black-300">
+      <h3>
+        <button
+          type="button"
+          onClick={abierta ? onAbrir : onExpandir}
+          aria-expanded={abierta}
+          className="w-full grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-4 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+        >
+          <span className="font-sans text-sm text-brand-white-300">
+            <span className="block font-serif text-3xl leading-none text-brand-white-100">{parte(show, { day: "numeric" })}</span>
+            <span className="mt-1.5 block">
+              {show.esHoy ? <strong className="font-medium text-brand-red-300">Hoy</strong> : parte(show, { weekday: "short" })}
+            </span>
+          </span>
+          <span>
+            <span className="block font-serif text-lg leading-snug text-brand-white-100 line-clamp-2">{nombreEvento(show)}</span>
+            <span className="mt-1 block font-sans text-sm text-brand-white-300">
+              {horaDe(show)} h{ciclo && <span className={tema.ciclo}>, {ciclo}</span>}
+            </span>
+          </span>
+        </button>
+      </h3>
+
+      {abierta && (
+        <div className="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-4 pb-5">
+          <div className="col-start-2 flex flex-wrap items-center justify-between gap-3">
+            <p className="font-sans text-base text-brand-white-100">
+              {textoEntrada(show)}
+              <button type="button" onClick={onAbrir} className="toque block py-1 text-sm text-brand-white-300 underline underline-offset-4">
+                Más detalles
+              </button>
+            </p>
+            <Reservar show={show} whatsappNumero={whatsappNumero} />
           </div>
         </div>
-      </div>
-    </div>
+      )}
+    </article>
   );
 }

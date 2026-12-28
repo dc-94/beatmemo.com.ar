@@ -82,7 +82,7 @@ export default function Navbar({ rooftopUrl }: { rooftopUrl?: string }) {
       <header className=" z-50 w-full bg-[#1A1A1A] border-b border-brand-black-300">
         <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
           
-          <Link href="/" className="flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-sm">
+          <Link href="/" className="toque flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-sm">
             <Image
               src="/brand/logo_BLANCO.svg"
               alt="Beatmemo Logo"
@@ -155,7 +155,7 @@ export default function Navbar({ rooftopUrl }: { rooftopUrl?: string }) {
 
           {/* ================= MOBILE MENU TOGGLE ================= */}
           <button
-            className="lg:hidden text-brand-white-100 p-2 hover:text-brand-gold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-sm"
+            className="lg:hidden -mr-2 grid size-11 place-items-center text-brand-white-100 hover:text-brand-gold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold rounded-sm"
             onClick={toggleMenu}
             aria-expanded={isMobileMenuOpen}
             aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
@@ -191,9 +191,9 @@ export default function Navbar({ rooftopUrl }: { rooftopUrl?: string }) {
                     {hasSubLinks && (
                       <button 
                         onClick={() => toggleAccordion(link.label)}
-                        className="py-2 text-brand-white-200 hover:text-brand-gold transition-colors flex items-center gap-2"
+                        className="toque py-2 text-brand-white-200 hover:text-brand-gold transition-colors flex items-center gap-2"
                       >
-                        <span className="text-[10px] uppercase font-sans tracking-widest">Ver opciones</span>
+                        <span className="text-sm font-sans">Ver opciones</span>
                         <svg className={`w-4 h-4 transition-transform duration-300 ${isAccordionOpen ? "rotate-180 text-brand-gold" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                         </svg>
@@ -204,13 +204,13 @@ export default function Navbar({ rooftopUrl }: { rooftopUrl?: string }) {
                   {/* Sub-links (Accordion Body) */}
                   {hasSubLinks && (
                     <div className={`overflow-hidden transition-all duration-300 ${isAccordionOpen ? "max-h-96 px-8 pb-4 opacity-100" : "max-h-0 opacity-0"}`}>
-                      <div className="flex flex-col pl-4 gap-4 border-l border-brand-white-300/20 ml-2 mt-2">
+                      <div className="flex flex-col pl-4 border-l border-brand-white-300/20 ml-2 mt-2">
                         {link.subLinks?.map((subLink) => (
                           <Link
                             key={subLink.label}
                             href={subLink.href}
                             onClick={() => setIsMobileMenuOpen(false)}
-                            className="flex items-center justify-between text-brand-white-200 font-sans text-sm tracking-wide hover:text-brand-gold"
+                            className="flex min-h-11 items-center justify-between text-brand-white-200 font-sans text-base hover:text-brand-gold"
                           >
                             {subLink.label}
                           </Link>

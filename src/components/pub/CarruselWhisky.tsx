@@ -1,3 +1,4 @@
+// src/components/pub/CarruselWhisky.tsx
 // Carrusel automático de logos de whisky. Client: anima solo en loop.
 // Respeta prefers-reduced-motion (WCAG): si el usuario pidió menos animación,
 // se vuelve una grilla estática scrolleable a mano.
@@ -24,7 +25,7 @@ export default function CarruselWhisky({ whiskies }: { whiskies: Whisky[] }) {
         {loop.map((w, i) => (
           <div key={`${w.id}-${i}`} className="flex-none w-[150px] text-center relative" aria-hidden={i >= whiskies.length ? true : undefined}>
             {w.tiene_hh && (
-              <span className="absolute top-1 right-2 z-10 text-[9px] uppercase font-bold text-[#E6C987] border border-[#E6C987]/50 rounded-full px-1.5 py-0.5 bg-black/60">HH</span>
+              <span className="absolute top-1 right-2 z-10 text-sm text-[#E6C987] bg-black/70 px-1.5">Happy hour</span>
             )}
             {/* Cuadrado 1:1: el logo se ajusta adentro sin desbordar (contain) */}
             <div className="relative w-[120px] h-[120px] mx-auto mb-3 bg-white/[0.03] rounded-sm">
@@ -41,7 +42,7 @@ export default function CarruselWhisky({ whiskies }: { whiskies: Whisky[] }) {
               )}
             </div>
             <p className="text-white text-sm font-medium">{w.marca}</p>
-            {w.expresion && <p className="text-white/45 text-xs uppercase tracking-wide" style={{ fontFamily: "var(--font-barlow-condensed)" }}>{w.expresion}</p>}
+            {w.expresion && <p className="text-white/75 text-sm">{w.expresion}</p>}
           </div>
         ))}
       </div>

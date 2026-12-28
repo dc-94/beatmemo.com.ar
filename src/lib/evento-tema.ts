@@ -38,7 +38,7 @@ export function getTema(estiloTema: string | null | undefined, superficie: Super
     case "coral":
       return {
         flagbarColor: "#E27D5F",
-        ciclo: dark ? "text-[#E27D5F]" : "text-[#C25A3C]",  // más oscuro sobre claro
+        ciclo: dark ? "text-[#E27D5F]" : "text-[#B04A2D]",  // más oscuro sobre claro
         fondo: dark ? "bg-[#161616]" : "bg-white",
         bordeModal: "border-t-[#E27D5F]",
       };

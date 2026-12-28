@@ -1,5 +1,5 @@
-"use client";
 // src/components/rooftop/RooftopHero.tsx
+"use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -21,7 +21,7 @@ export default function RooftopHero({ subtitulo, titulo, cuerpo, cta_label, cta_
   }, [reduce, total]);
 
   return (
-    <header id="top" className="relative min-h-screen flex items-center justify-center text-center overflow-hidden bg-[#0c0c0b]">
+    <header id="top" className="relative min-h-svh flex items-center justify-center text-center overflow-hidden bg-[#0c0c0b]">
       <style>{`
         @keyframes rtKenburns{0%{transform:scale(1.03)}100%{transform:scale(1.15)}}
         .rt-kb{animation:rtKenburns 16s ease-in-out infinite alternate}
@@ -63,7 +63,7 @@ export default function RooftopHero({ subtitulo, titulo, cuerpo, cta_label, cta_
       </div>
 
       <div className="rt-cue absolute bottom-7 left-1/2 -translate-x-1/2 z-10 text-white/70 text-[0.64rem] tracking-[0.3em] uppercase flex flex-col items-center gap-2">
-        Scroll
+        <span className="sr-only">Hay más abajo</span>
       </div>
     </header>
   );

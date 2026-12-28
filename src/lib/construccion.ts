@@ -2,7 +2,7 @@
 // Modo "en construcción": qué páginas quedan cerradas y adónde mandan.
 //
 // Siguen abiertas: el inicio (muestra EnConstruccion), /agenda, /rooftop,
-// /terminos, la carta del QR y la audioguía. Una página cerrada se marca con UNA
+// /terminos, /privacidad, la carta del QR y la audioguía. Una página cerrada se marca con UNA
 // línea al principio de su componente: await exigirSitioAbierto();
 //
 // No va en proxy.ts a propósito: ahí habría que consultar la base en cada visita.

@@ -19,6 +19,7 @@ const RUTAS = [
   "/rooftop",
   "/nosotros",
   "/terminos",
+  "/privacidad",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

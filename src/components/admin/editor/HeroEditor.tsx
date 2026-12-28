@@ -1,5 +1,5 @@
-"use client";
 // src/components/admin/editor/HeroEditor.tsx
+"use client";
 // Editor del hero del home con espejo en vivo (opción B: campos + vista previa).
 // Nada se publica hasta "Publicar": el borrador vive en este estado y viaja
 // al espejo por postMessage. Las imágenes nuevas quedan locales (blob:) y se
@@ -124,9 +124,9 @@ export default function HeroEditor({ seccion }: { seccion: SiteContent }) {
         {borrador.slides.map((s, i) => (
           <div key={i} className="flex gap-3 items-start p-3 bg-neutral-950 border border-neutral-800 rounded-lg">
             <div className="flex flex-col gap-1 pt-1">
-              <button type="button" onClick={() => moverSlide(i, -1)} disabled={i === 0} className="text-neutral-500 hover:text-white disabled:opacity-20 p-0.5" aria-label={`Subir slide ${i + 1}`}><ArrowUp size={15} /></button>
+              <button type="button" onClick={() => moverSlide(i, -1)} disabled={i === 0} className="toque text-neutral-400 hover:text-white disabled:opacity-20 p-0.5" aria-label={`Subir slide ${i + 1}`}><ArrowUp size={15} /></button>
               <span className="text-[10px] text-center text-neutral-600 font-mono">{i + 1}</span>
-              <button type="button" onClick={() => moverSlide(i, 1)} disabled={i === borrador.slides.length - 1} className="text-neutral-500 hover:text-white disabled:opacity-20 p-0.5" aria-label={`Bajar slide ${i + 1}`}><ArrowDown size={15} /></button>
+              <button type="button" onClick={() => moverSlide(i, 1)} disabled={i === borrador.slides.length - 1} className="toque text-neutral-400 hover:text-white disabled:opacity-20 p-0.5" aria-label={`Bajar slide ${i + 1}`}><ArrowDown size={15} /></button>
             </div>
 
             <div className="w-24 shrink-0">
@@ -154,7 +154,7 @@ export default function HeroEditor({ seccion }: { seccion: SiteContent }) {
               />
             </div>
 
-            <button type="button" onClick={() => set("slides", borrador.slides.filter((_, idx) => idx !== i))} className="text-neutral-500 hover:text-red-400 p-1 mt-5" aria-label={`Eliminar slide ${i + 1}`}><Trash2 size={16} /></button>
+            <button type="button" onClick={() => set("slides", borrador.slides.filter((_, idx) => idx !== i))} className="toque text-neutral-400 hover:text-red-400 p-1 mt-5" aria-label={`Eliminar slide ${i + 1}`}><Trash2 size={16} /></button>
           </div>
         ))}
 

@@ -1,3 +1,4 @@
+// src/components/admin/LogsFiltersToggle.tsx
 "use client";
 
 import { useState } from "react";
@@ -11,7 +12,7 @@ export default function LogsFiltersToggle({ hayFiltro, children }: { hayFiltro: 
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`relative inline-flex items-center gap-2 px-3 py-2 rounded border text-sm transition-colors ${
+        className={`relative inline-flex min-h-11 items-center gap-2 px-3 rounded border text-sm transition-colors ${
           open ? "border-brand-red text-white" : "border-neutral-800 text-neutral-300 hover:border-neutral-700"
         }`}
       >

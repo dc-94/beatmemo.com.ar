@@ -1,150 +1,159 @@
 // src/app/(site)/terminos/page.tsx
+// Base legal de cada punto: Ley 24.240 (arts. 4, 7, 8, 10 bis, 37) y Código Civil
+// y Comercial (art. 1109). Si cambia un texto, cambiar también LEGAL.terminos en config.ts.
 import { metadataPagina } from "@/lib/metadata";
-import Link from "next/link";
 import { whatsappLink, LEGAL } from "@/lib/config";
+import PaginaLegal, { LinkLegal, type SeccionLegal } from "@/components/shared/PaginaLegal";
 
 export const metadata = metadataPagina({
   ruta: "/terminos",
-  titulo: "Términos y Condiciones",
-  descripcion:
-    "Términos y condiciones de uso del sitio web de Beatmemo, Rosario.",
+  titulo: "Términos y condiciones",
+  descripcion: "Cómo funcionan los precios, las promociones, los shows y las reservas que publica Beatmemo en su sitio.",
   imagen: "/og/default.jpg",
 });
 
-export default function TerminosPage() {
-  const wsp = whatsappLink();
-
-  return (
-    <main className="max-w-3xl mx-auto px-4 sm:px-6 py-16 lg:py-24">
-      <h1 className="font-serif text-3xl lg:text-4xl font-bold text-brand-black-100 mb-2">
-        Términos y Condiciones
-      </h1>
-      <p className="text-gray-500 text-sm mb-10">
-        Última actualización: {LEGAL.ultimaActualizacion}
+const SECCIONES: SeccionLegal[] = [
+  {
+    id: "quienes-somos",
+    titulo: "Quiénes somos",
+    texto: (
+      <p>
+        Este sitio es de {LEGAL.razonSocial}, CUIT {LEGAL.cuit}, con local en {LEGAL.direccion}, {LEGAL.ciudad}.
+        Cuando decimos {LEGAL.nombreFantasia}, hablamos del pub, el museo y el Rooftop.
       </p>
+    ),
+  },
+  {
+    id: "para-que-sirve",
+    titulo: "Para qué sirve el sitio",
+    texto: (
+      <>
+        <p>
+          Acá mostramos la carta, los shows, el museo, el Rooftop y las promociones, y te damos una forma rápida de
+          escribirnos. No vendemos ni cobramos nada a través del sitio.
+        </p>
+        <p>Podés usarlo libremente. Solo te pedimos que no intentes dañarlo, sobrecargarlo ni entrar a las partes privadas.</p>
+      </>
+    ),
+  },
+  {
+    id: "precios",
+    titulo: "Precios y promociones",
+    texto: (
+      <>
+        <p>
+          Lo que publicamos nos obliga mientras esté publicado, con las fechas, los días y las condiciones que se indican
+          en cada caso. Así lo establecen los artículos 7 y 8 de la{" "}
+          <LinkLegal href="https://www.argentina.gob.ar/normativa/nacional/norma-638/actualizacion">
+            Ley 24.240 de Defensa del Consumidor
+          </LinkLegal>
+          .
+        </p>
+        <p>
+          Los precios pueden cambiar hacia adelante. Si ves una diferencia entre el sitio y lo que te cobran, avisanos en
+          el momento y lo resolvemos.
+        </p>
+        <p>
+          En las promociones de bancos y billeteras, el reintegro, el tope y las fechas los define cada entidad. Conviene
+          revisar sus condiciones antes de pagar.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "shows",
+    titulo: "Shows y eventos",
+    texto: (
+      <p>
+        La programación puede cambiar por motivos ajenos a nosotros, como la salud de un artista o el clima. Si un show se
+        reprograma o se cancela, lo actualizamos en la agenda. Si ya habías pagado, conservás todos los derechos que te da
+        la ley, incluida la devolución.
+      </p>
+    ),
+  },
+  {
+    id: "reservas",
+    titulo: "Reservas",
+    texto: (
+      <>
+        <p>
+          Las mesas y los eventos del Rooftop se piden por WhatsApp. La reserva queda firme cuando te la confirmamos por
+          ese mismo medio.
+        </p>
+        <p>
+          Las visitas de escuelas se agendan con Calendly, que te manda la confirmación por correo. Si necesitás cambiar o
+          cancelar, escribinos.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "contenidos",
+    titulo: "Fotos, textos y marcas",
+    texto: (
+      <>
+        <p>
+          Los textos, las fotos, el logo y el diseño son de {LEGAL.nombreFantasia} o los usamos con permiso. Podés
+          compartirlos enlazando al sitio. Para usarlos de otra manera, pedinos autorización.
+        </p>
+        <p>Las marcas y los nombres de terceros que aparecen en el sitio son de sus titulares.</p>
+      </>
+    ),
+  },
+  {
+    id: "responsabilidad",
+    titulo: "Hasta dónde respondemos",
+    texto: (
+      <>
+        <p>
+          Revisamos lo que publicamos, pero el sitio puede tener errores o quedar un rato fuera de servicio. Tampoco
+          controlamos los servicios de otras empresas a los que enlazamos, como WhatsApp, Calendly, Instagram o Google.
+        </p>
+        <p>Nada de lo que dice esta página limita los derechos que tenés como consumidor.</p>
+      </>
+    ),
+  },
+  {
+    id: "reclamos",
+    titulo: "Reclamos y ley aplicable",
+    texto: (
+      <>
+        <p>
+          Si algo salió mal, escribinos por <LinkLegal href={whatsappLink()}>WhatsApp</LinkLegal> o a{" "}
+          <LinkLegal href={`mailto:${LEGAL.email}`}>{LEGAL.email}</LinkLegal>. También podés iniciar un reclamo gratuito
+          en{" "}
+          <LinkLegal href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario">
+            Defensa del Consumidor
+          </LinkLegal>
+          .
+        </p>
+        <p>
+          Se aplican las leyes argentinas. Si hay un conflicto, intervienen los tribunales que correspondan según la ley:
+          no te pedimos que renuncies a ninguno.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "cambios",
+    titulo: "Cambios en estos términos",
+    texto: <p>Si los modificamos, vas a ver la nueva fecha al principio de esta página. Los cambios valen desde ese día.</p>,
+  },
+];
 
-      <div className="max-w-none space-y-6 text-gray-700 leading-relaxed">
-        <section>
-          <h2 className="font-serif text-xl font-bold text-brand-black-100 mt-8 mb-3">1. Aceptación de los términos</h2>
-          <p>
-            Al acceder y utilizar el sitio web de {LEGAL.nombreFantasia}, operado por{" "}
-            {LEGAL.razonSocial} (CUIT {LEGAL.cuit}), con domicilio en {LEGAL.ciudad}, aceptás
-            los presentes términos y condiciones. Si no estás de acuerdo con ellos, te pedimos
-            que no utilices el sitio.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-serif text-xl font-bold text-brand-black-100 mt-8 mb-3">2. Uso del sitio</h2>
-          <p>
-            Este sitio tiene fines informativos: presentar nuestra propuesta gastronómica,
-            cartelera de espectáculos, museo, promociones vigentes e información de contacto.
-            El contenido puede actualizarse, modificarse o discontinuarse en cualquier momento
-            sin previo aviso.
-          </p>
-          <p>
-            Te comprometés a utilizar el sitio de manera lícita y a no realizar acciones que
-            puedan dañar, sobrecargar o afectar su funcionamiento o el de terceros.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-serif text-xl font-bold text-brand-black-100 mt-8 mb-3">3. Información de precios, promociones y disponibilidad</h2>
-          <p>
-            Los precios, promociones, eventos, cartas y disponibilidad de productos publicados
-            en el sitio son de carácter <strong>referencial</strong> y pueden variar sin previo
-            aviso. La información vigente y definitiva es siempre la disponible en el local.
-          </p>
-          <p>
-            Las promociones bancarias, de billeteras virtuales o de terceros están sujetas a
-            los términos, condiciones, topes y vigencias que establezca cada entidad emisora.
-            {" "}{LEGAL.nombreFantasia} no es responsable por cambios o cancelaciones dispuestos
-            por dichas entidades.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-serif text-xl font-bold text-brand-black-100 mt-8 mb-3">4. Reservas</h2>
-          <p>
-            En caso de que el sitio ofrezca la posibilidad de gestionar reservas a través de
-            servicios de terceros, dichas reservas están sujetas a disponibilidad y a las
-            condiciones informadas al momento de solicitarlas. Nos reservamos el derecho de
-            confirmar, reprogramar o cancelar reservas según la operatoria del local.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-serif text-xl font-bold text-brand-black-100 mt-8 mb-3">5. Propiedad intelectual</h2>
-          <p>
-            Los contenidos del sitio (textos, imágenes, logo, diseño, elementos gráficos) son
-            propiedad de {LEGAL.razonSocial} o se utilizan con la debida autorización. No está
-            permitida su reproducción, distribución o modificación sin consentimiento previo
-            por escrito.
-          </p>
-          <p>
-            Las marcas, logotipos y nombres comerciales de terceros que puedan aparecer en el
-            sitio (entidades bancarias, billeteras virtuales, etc.) pertenecen a sus
-            respectivos titulares y se muestran únicamente con fines informativos.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-serif text-xl font-bold text-brand-black-100 mt-8 mb-3">6. Enlaces y servicios de terceros</h2>
-          <p>
-            El sitio puede incluir enlaces o integraciones con servicios de terceros (por
-            ejemplo, agenda de reservas, redes sociales o mapas). No somos responsables por el
-            contenido, las políticas de privacidad ni las prácticas de esos sitios o servicios
-            externos.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-serif text-xl font-bold text-brand-black-100 mt-8 mb-3">7. Limitación de responsabilidad</h2>
-          <p>
-            Realizamos nuestro mejor esfuerzo para mantener la información actualizada y el
-            sitio disponible, pero no garantizamos que esté libre de errores, interrupciones o
-            inexactitudes. El uso del sitio se realiza bajo tu exclusiva responsabilidad.
-            {" "}{LEGAL.nombreFantasia} no será responsable por daños derivados del uso o la
-            imposibilidad de uso del sitio.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-serif text-xl font-bold text-brand-black-100 mt-8 mb-3">8. Privacidad</h2>
-          <p>
-            El tratamiento de datos se rige por nuestra{" "}
-            <Link href="/privacidad" className="text-brand-red underline">
-              Política de Privacidad
-            </Link>
-            , que forma parte de estos términos.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-serif text-xl font-bold text-brand-black-100 mt-8 mb-3">9. Contacto</h2>
-          <p>
-            Ante cualquier consulta sobre estos términos, escribinos por{" "}
-            <a href={wsp} target="_blank" rel="noopener noreferrer" className="text-brand-red underline">
-              WhatsApp
-            </a>.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-serif text-xl font-bold text-brand-black-100 mt-8 mb-3">10. Ley aplicable y jurisdicción</h2>
-          <p>
-            Estos términos se rigen por las leyes de la República Argentina. Ante cualquier
-            controversia, las partes se someten a la jurisdicción de los tribunales ordinarios
-            de {LEGAL.ciudad}, renunciando a cualquier otro fuero que pudiera corresponder.
-          </p>
-        </section>
-      </div>
-
-      <div className="mt-12 pt-6 border-t border-gray-200">
-        <Link href="/" className="text-brand-red text-sm font-semibold hover:underline">
-          ← Volver al inicio
-        </Link>
-      </div>
-    </main>
+export default function TerminosPage() {
+  return (
+    <PaginaLegal
+      titulo="Términos y condiciones"
+      resumen={
+        <p>
+          El sitio es para informarte y para que nos escribas. Los precios y las promociones valen como están publicados, y
+          las reservas quedan firmes cuando te las confirmamos.
+        </p>
+      }
+      actualizado={LEGAL.terminos}
+      secciones={SECCIONES}
+      otra={{ href: "/privacidad", texto: "Leer la política de privacidad" }}
+    />
   );
 }

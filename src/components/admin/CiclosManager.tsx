@@ -97,20 +97,20 @@ export default function CiclosManager({ ciclos, onCiclosChange }: Props) {
       <div className="flex items-center justify-between">
         <p className="text-neutral-400 text-xs">Los ciclos agrupan shows y eventos culturales por su tipo.</p>
         {editando === null && (
-          <button type="button" onClick={abrirNuevo} className="flex items-center gap-1 text-brand-gold text-xs font-semibold hover:text-brand-gold/80 shrink-0">
+          <button type="button" onClick={abrirNuevo} className="toque flex items-center gap-1 text-brand-gold text-sm font-semibold hover:text-brand-gold/80 shrink-0">
             <Plus size={14} /> Nuevo ciclo
           </button>
         )}
       </div>
 
       {editando !== null && (
-        <div className="flex gap-2 items-center p-3 bg-neutral-900 border border-brand-gold/30 rounded">
-          <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre del ciclo" className={`${inputCls} flex-1`} autoFocus />
+        <div className="flex flex-wrap gap-2 items-center p-3 bg-neutral-900 border border-brand-gold/30 rounded sm:flex-nowrap">
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre del ciclo" className={`${inputCls} w-full sm:w-auto sm:flex-1`} autoFocus />
           <select value={tipo} onChange={(e) => setTipo(e.target.value)} className={inputCls}>
             {TIPOS_CICLO.map((t) => <option key={t} value={t}>{TIPO_LABEL[t]}</option>)}
           </select>
-          <button type="button" onClick={guardar} disabled={guardando} className="text-green-500 hover:text-green-400 p-2 disabled:opacity-50"><Check size={18} /></button>
-          <button type="button" onClick={cancelar} className="text-neutral-500 hover:text-neutral-300 p-2"><X size={18} /></button>
+          <button type="button" onClick={guardar} disabled={guardando} aria-label="Guardar ciclo" className="grid size-11 shrink-0 place-items-center text-green-500 hover:text-green-400 disabled:opacity-50"><Check size={18} /></button>
+          <button type="button" onClick={cancelar} aria-label="Cancelar" className="grid size-11 shrink-0 place-items-center text-neutral-400 hover:text-white"><X size={18} /></button>
         </div>
       )}
 
@@ -122,10 +122,10 @@ export default function CiclosManager({ ciclos, onCiclosChange }: Props) {
           <p className="text-neutral-500 text-xs uppercase tracking-wider mb-1.5">{TIPO_LABEL[t] ?? t}</p>
           <div className="space-y-1.5">
             {lista.map((c) => (
-              <div key={c.id} className="flex items-center gap-2 p-2.5 bg-neutral-900/50 border border-neutral-800 rounded group">
+              <div key={c.id} className="flex min-h-11 items-center gap-2 pl-2.5 bg-neutral-900/50 border border-neutral-800 rounded group">
                 <span className="flex-1 text-white text-sm">{c.nombre}</span>
-                <button type="button" onClick={() => abrirEditar(c)} className="text-neutral-500 hover:text-white text-xs px-2 opacity-0 group-hover:opacity-100 transition">Editar</button>
-                <button type="button" onClick={() => setABorrar(c)} className="text-red-500/70 hover:text-red-500 p-1"><Trash2 size={15} /></button>
+                <button type="button" onClick={() => abrirEditar(c)} className="min-h-11 px-3 text-sm text-neutral-400 opacity-0 transition hover:text-white group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100">Editar</button>
+                <button type="button" onClick={() => setABorrar(c)} aria-label={`Borrar ${c.nombre}`} className="grid size-11 place-items-center text-red-500/70 hover:text-red-500"><Trash2 size={15} /></button>
               </div>
             ))}
           </div>

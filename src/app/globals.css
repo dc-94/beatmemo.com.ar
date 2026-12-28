@@ -1,3 +1,4 @@
+/* src/app/globals.css */
 @import "tailwindcss";
 html {
   scroll-behavior: smooth;
@@ -21,6 +22,8 @@ html {
   --color-accent-gold-accent: #F9DB15;
 
   /* 🟥 Brand Reds */
+  /* Sin número: el que usa el panel para campos activos y botones. */
+  --color-brand-red: #C41E34;
   --color-brand-red-100: #C41E34;
   --color-brand-red-200: #D04255;
   --color-brand-red-300: #FF5C5C;
@@ -59,6 +62,32 @@ html {
   font-weight: 400;
 }
 
+/* Zona táctil de 48 px (Apple pide 44 como mínimo) sin agrandar el dibujo:
+   en pantallas táctiles agrega un área invisible alrededor del link o botón. */
+@utility toque {
+  position: relative;
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 48px);
+      height: max(100%, 48px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+/* iPhone acerca la pantalla solo al tocar un campo con letra de menos de 16 px. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
 html[data-splash="seen"] #splash-overlay {
   display: none;
 }
@@ -93,6 +122,7 @@ html[data-splash="seen"] #splash-overlay {
   --color-neutral-300: #3a3a3a;
   --color-neutral-200: #262626;
   --color-brand-gold: #141211;
+  --color-brand-red: #141211;
   --color-amber-200: #ae4000;
   --color-amber-300: #92400e;
   --color-amber-400: #944203;

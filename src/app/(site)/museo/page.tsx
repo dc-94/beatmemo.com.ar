@@ -1,7 +1,8 @@
 // src/app/(site)/museo/page.tsx
+import type { ReactNode } from "react";
 import Link from "next/link";
-import MuseoTimeline from "@/components/museo/MuseoTimeline";
-import { whatsappLink } from "@/lib/config";
+import MuseoTimeline, { type Hito } from "@/components/museo/MuseoTimeline";
+import { whatsappLink, WA_MESSAGES } from "@/lib/config";
 import { metadataPagina } from "@/lib/metadata";
 import { exigirSitioAbierto } from "@/lib/construccion";
 import { getSiteContent } from "@/lib/site-content";
@@ -16,41 +17,41 @@ export const metadata = metadataPagina({
   ruta: "/museo",
   titulo: "Museo Beatle",
   descripcion:
-    "Explora nuestra colección privada y única con objetos históricos sobre la carrera de The Beatles. Una experiencia cultural imperdible en Rosario.",
+    "Una colección privada de objetos históricos sobre la carrera de The Beatles, en Rosario. Visitas libres todos los días y guiadas para grupos y escuelas.",
   imagen: "/og/museo.jpg",
-  social: { descripcion: "Explora nuestra colección privada y única sobre la historia de los Fab Four." },
+  social: { descripcion: "Una colección privada sobre la historia de los Fab Four, en Rosario." },
 });
 
 // Red de seguridad: si la base falla al regenerar, la página se recupera sola.
 export const revalidate = 600;
 
 /** Se ve mientras no haya suficientes fotos cargadas para la galería. */
-const LINEA_DE_TIEMPO = [
+const LINEA_DE_TIEMPO: Hito[] = [
   {
-    year: "1940s",
-    title: "Los Orígenes",
-    desc: "Liverpool bajo las sombras de la posguerra. Las infancias de John, Paul, George y Ringo se forjaron en calles obreras, donde el rock and roll americano llegó por el puerto para cambiar sus destinos para siempre.",
+    anio: "1940",
+    titulo: "Cuatro chicos de Liverpool",
+    texto: "Ese año nacen John y Ringo. Paul llega en 1942 y George en 1943. Crecen en una ciudad portuaria que sale de la guerra.",
   },
   {
-    year: "1957",
-    title: "La Formación",
-    desc: "El Big Bang ocurrió el 6 de julio en la fiesta de Woolton Parish Church. John Lennon conoció a Paul McCartney. Nacen The Quarrymen y se siembra el germen de la dupla de compositores más grande del siglo.",
+    anio: "1957",
+    titulo: "Una fiesta de parroquia",
+    texto: "El 6 de julio, en el barrio de Woolton, tocan los Quarrymen, la banda que John había armado el año anterior. Ese día le presentan a un chico de 15 que toca la guitarra: Paul.",
   },
   {
-    year: "1963",
-    title: "La Beatlemanía",
-    desc: "Estalla el fenómeno. Giras extenuantes, trajes a medida, gritos ensordecedores y discos que rompieron todos los récords. El mundo entero sucumbe ante el encanto de los cuatro de Liverpool.",
+    anio: "1963",
+    titulo: "Un disco en un día",
+    texto: "Graban la mayor parte de «Please Please Me» en una sola jornada en los estudios de EMI. Sale en marzo y antes de fin de año ya se habla de beatlemanía.",
   },
   {
-    year: "1966",
-    title: "La Era del Estudio",
-    desc: "Agotados de los gritos que no los dejaban escucharse, abandonan los escenarios para revolucionar la grabación. Llega «Sgt. Pepper's», la psicodelia y la cúspide creativa de la banda.",
+    anio: "1966",
+    titulo: "Se bajan del escenario",
+    texto: "El 29 de agosto dan su último concierto con entrada, en Candlestick Park, San Francisco. En noviembre se encierran a grabar lo que en 1967 va a ser «Sgt. Pepper's».",
   },
   {
-    year: "1970",
-    title: "Los Caminos Solistas",
-    desc: "El sueño terminó, pero la música no. La separación marcó el inicio de cuatro legados individuales inmortales que continuaron dando forma a la cultura pop mundial.",
-  }
+    anio: "1970",
+    titulo: "Cada uno por su lado",
+    texto: "La última vez que habían tocado juntos en público fue en una terraza, la de Apple, el 30 de enero de 1969. Un año después la separación es oficial.",
+  },
 ];
 
 export default async function MuseoPage() {
@@ -62,94 +63,72 @@ export default async function MuseoPage() {
 
   return (
     // overflow-x-clip y no overflow-hidden: con hidden el sticky de la galería no funciona.
-    <main className="min-h-screen bg-brand-black-200 text-brand-white-100 overflow-x-clip font-sans">
-    <MuseoHero c={contenido} />
-      {/* 3. BANNER SUTIL SUPERIOR */}
-      <section className="border-y border-[#8B6D3B]/20 bg-brand-black-100/50 backdrop-blur-sm py-4">
-        <div className="max-w-7xl mx-auto px-4 flex flex-wrap justify-center items-center gap-x-8 gap-y-2 text-[10px] tracking-[0.2em] uppercase font-bold text-brand-white-300">
-          <span className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-[#C5A059]"/> Visitas libres diarias</span>
-          <span className="hidden sm:block text-[#8B6D3B]">|</span>
-          <span className="text-[#E6C987]">Guía gratuita: {guia_gratuita.dia} {guia_gratuita.hora} hs</span>
-          <span className="hidden sm:block text-[#8B6D3B]">|</span>
-          <a href="#visitas" className="border-b border-[#C5A059]/50 pb-0.5 hover:text-[#E6C987] transition-colors">Opciones privadas y escuelas</a>
-        </div>
-      </section>
+    <div className="min-h-screen bg-brand-black-200 text-brand-white-100 overflow-x-clip font-sans">
+      <MuseoHero c={contenido} />
+
+      <p className="mx-auto max-w-7xl px-4 py-8 text-lg leading-relaxed text-brand-white-200 sm:px-6 lg:px-16 lg:text-xl">
+        Se puede visitar todos los días. Hay visita guiada gratuita: {guia_gratuita.dia.toLowerCase()} a las {guia_gratuita.hora}.{" "}
+        <a href="#visitas" className="text-brand-white-100 underline decoration-[#C5A059] underline-offset-4 hover:decoration-2">
+          Ver visitas privadas y para escuelas
+        </a>
+      </p>
 
       {!conGaleria && (
-        <section className="py-24 px-4 max-w-6xl mx-auto relative">
-          <div className="absolute left-8 lg:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-brand-black-200 via-[#C5A059]/40 to-brand-black-200 transform lg:-translate-x-1/2" />
-          <MuseoTimeline events={LINEA_DE_TIEMPO} />
+        <section className="mx-auto max-w-6xl px-4 py-12 lg:py-20" aria-label="Historia de The Beatles">
+          <MuseoTimeline hitos={LINEA_DE_TIEMPO} />
         </section>
       )}
-      {/* 5. AUDIOGUÍAS */}
-      <section className="w-full bg-[#111111] border-y border-[#8B6D3B]/20 py-16 lg:py-20 px-4">
-        <div className="max-w-2xl mx-auto flex flex-col items-center text-center gap-4">
-          <span className="text-[#C5A059] uppercase tracking-[0.34em] text-[10px] font-bold">A tu ritmo</span>
-          <h3 className="font-serif text-2xl lg:text-3xl text-[#E6C987]">Tu recorrido, con audioguía.</h3>
-          <p className="text-brand-white-300 leading-relaxed">
-            Escaneá el código QR en la entrada del museo y accedé a nuestra audioguía inmersiva, en tu idioma y a tu tiempo.
+
+      {/* AUDIOGUÍA */}
+      <section className="w-full bg-brand-black-100 px-4 py-16 lg:py-24">
+        <div className="mx-auto grid max-w-6xl gap-4 lg:grid-cols-2 lg:items-end lg:gap-16">
+          <h2 className="font-serif text-3xl leading-tight text-[#E6C987] lg:text-5xl">Llevate a alguien que te cuente</h2>
+          <p className="text-lg leading-relaxed text-brand-white-200 lg:text-xl">
+            Escaneá el código QR de la entrada y escuchá la audioguía en tu idioma, al ritmo que quieras.
           </p>
         </div>
       </section>
 
-      {/* 6. BANNER INFERIOR GRANDE (Opciones de Visita) */}
-      <section id="visitas" className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="w-full bg-brand-black-100 border border-[#8B6D3B]/20 p-8 lg:p-12 flex flex-col gap-10 shadow-2xl relative overflow-hidden">
-          {/* Brillo dorado sutil en el fondo del banner */}
-          <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#C5A059]/5 rounded-full blur-3xl pointer-events-none" />
+      {/* OPCIONES DE VISITA */}
+      <section id="visitas" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 lg:py-24">
+        <h2 className="font-serif text-3xl text-brand-white-100 lg:text-5xl">Planificá tu visita</h2>
 
-            <div className="flex flex-col gap-2 border-t border-[#8B6D3B]/20 pt-6 md:border-t-0 md:pt-0 border-l-0 md:border-l md:border-[#8B6D3B]/20 md:pl-8">
-            <h3 className="font-serif font-bold text-3xl text-brand-white-100 uppercase tracking-wide">
-              Planificá tu visita
-            </h3>
-            <p className="font-sans text-[#C5A059] text-sm tracking-widest uppercase">
-              Abierto todos los días para visitas libres
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 relative z-10">            {/* Col 1 */}
-            <div className="flex flex-col gap-2 border-l-0 md:border-l border-[#8B6D3B]/20 md:pl-8 first:border-0 first:pl-0">
-              <span className="text-[#C5A059] font-bold uppercase tracking-widest text-[10px]">Guía Gratuita</span>
-              <span className="font-sans text-[#E6C987] font-bold text-sm">{guia_gratuita.dia} {guia_gratuita.hora} hs</span>
-              <span className="text-brand-white-300 text-[11px]">{guia_gratuita.nota}</span>
-            </div>
-
-            {/* Col 2 */}
-            <div className="flex flex-col gap-2 border-l-0 md:border-l border-[#8B6D3B]/20 md:pl-8">
-              <span className="text-[#C5A059] font-bold uppercase tracking-widest text-[10px]">Guías Privadas</span>
-              <a href={whatsappLink("Hola, quisiera consultar por una visita guiada privada al museo.")}
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 group w-fit"
-              >
-                <svg className="w-4 h-4 text-brand-white-100 group-hover:text-green-400 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 0C5.385 0 0 5.385 0 12.031c0 2.12.553 4.195 1.604 6.015L.302 24l6.108-1.599A11.96 11.96 0 0012.031 24c6.646 0 12.031-5.385 12.031-12.031S18.677 0 12.031 0zm6.49 17.185c-.276.772-1.6 1.488-2.221 1.523-.591.033-1.353-.131-2.233-.398-.925-.28-2.296-.924-3.959-2.587-1.662-1.662-2.307-3.034-2.587-3.959-.266-.88-.431-1.642-.398-2.233.035-.621.751-1.945 1.523-2.221.246-.086.516-.104.764-.029.215.066.425.267.625.688.271.569.759 1.86.827 1.996.068.136.113.295.023.477-.091.182-.136.295-.273.454-.136.159-.286.341-.409.454-.136.136-.282.285-.125.556.159.273.705 1.163 1.514 1.884.922.822 1.803 1.096 2.075 1.232.273.136.432.114.591-.068.159-.182.682-.795.864-1.068.182-.273.364-.227.614-.136.25.091 1.59.75 1.863.886.273.136.454.204.522.318.068.114.068.659-.208 1.431z"/></svg>
-                <span className="font-sans text-brand-white-100 font-bold text-sm border-b border-transparent group-hover:border-brand-white-100 transition-colors">Solicitar información</span>
-              </a>
-            </div>
-
-         {/* Col 3 */}
-            <div className="flex flex-col gap-2 border-l-0 md:border-l border-[#8B6D3B]/20 md:pl-8">
-              <span className="text-[#C5A059] font-bold uppercase tracking-widest text-[10px]">Instituciones Educativas</span>
-              {config.museo_visitas.escuelas.reservas_modo === "mensaje" ? (
-                <EscuelasAviso escuelas={config.museo_visitas.escuelas} variant="inline" />
-              ) : (
-                <>
-                  <span className="text-brand-white-300 text-[11px]">{config.museo_visitas.escuelas.idiomas_nota}</span>
-                  <Link
-                    href="/museo/visitas-guiadas"
-                    className="font-sans text-[#E6C987] font-bold text-sm border-b border-[#E6C987] w-fit pb-0.5 hover:text-brand-white-100 hover:border-brand-white-100 transition-colors"
-                  >
-                    Reservar para escuelas
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+        <dl className="mt-8 border-b border-brand-black-300 lg:mt-12">
+          <Opcion titulo="Visita libre">Todos los días, por tu cuenta.</Opcion>
+          <Opcion titulo="Visita guiada gratuita">
+            {guia_gratuita.dia} a las {guia_gratuita.hora}. {guia_gratuita.nota}
+          </Opcion>
+          <Opcion titulo="Visita guiada privada">
+            <a href={whatsappLink(WA_MESSAGES.visitaGuiada, config.whatsapp_numero)} target="_blank" rel="noopener noreferrer" className={`toque inline-block ${ENLACE}`}>
+              Consultar por WhatsApp
+            </a>
+          </Opcion>
+          <Opcion titulo="Escuelas">
+            {config.museo_visitas.escuelas.reservas_modo === "mensaje" ? (
+              <EscuelasAviso escuelas={config.museo_visitas.escuelas} variant="inline" />
+            ) : (
+              <>
+                {config.museo_visitas.escuelas.idiomas_nota}{" "}
+                <Link href="/museo/visitas-guiadas#reservar" className={ENLACE}>Reservar para una escuela</Link>
+              </>
+            )}
+          </Opcion>
+        </dl>
       </section>
 
-      {/* 7. RECORRIDO EN FOTOS */}
+      {/* RECORRIDO EN FOTOS */}
       {conGaleria && <MuseoGaleria fotos={fotos} />}
-    </main>
+    </div>
+  );
+}
+
+const ENLACE = "text-brand-white-100 underline decoration-[#C5A059] underline-offset-4 hover:decoration-2";
+
+function Opcion({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-2 border-t border-brand-black-300 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-12">
+      <dt className="font-serif text-xl text-[#E6C987] lg:text-2xl">{titulo}</dt>
+      <dd className="text-lg leading-relaxed text-brand-white-200">{children}</dd>
+    </div>
   );
 }

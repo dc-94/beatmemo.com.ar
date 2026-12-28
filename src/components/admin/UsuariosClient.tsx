@@ -1,5 +1,5 @@
-"use client";
 // src/components/admin/UsuariosClient.tsx
+"use client";
 
 import { useState } from "react";
 import { toast } from "sonner";
@@ -151,11 +151,11 @@ export default function UsuariosClient({
       <section className="space-y-2">
         <h2 className="text-sm font-bold uppercase tracking-widest text-neutral-400">Con acceso ({admins.length})</h2>
         {admins.map((a) => (
-          <div key={a.user_id} className="flex items-center gap-3 bg-neutral-900 border border-white/10 rounded-lg p-3">
+          <div key={a.user_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-neutral-900 border border-white/10 rounded-lg p-3 sm:flex-nowrap">
             <span className={`w-8 h-8 rounded-full grid place-items-center flex-none ${a.role === "SUPERADMIN" ? "bg-amber-500/15 text-amber-400" : "bg-white/5 text-neutral-400"}`}>
               {a.role === "SUPERADMIN" ? <ShieldCheck size={16} /> : <User size={16} />}
             </span>
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-0">
               <p className="text-sm text-white truncate">
                 {a.email}{a.user_id === miUserId && <span className="text-neutral-500"> (vos)</span>}
               </p>
@@ -164,7 +164,7 @@ export default function UsuariosClient({
               value={a.role}
               onChange={(e) => handleCambiar(a, e.target.value)}
               disabled={saving || a.user_id === miUserId}
-              className="bg-neutral-950 border border-neutral-800 text-white p-1.5 rounded text-xs disabled:opacity-40"
+              className="bg-neutral-950 border border-neutral-800 text-white p-1.5 rounded text-xs disabled:opacity-40 ml-11 mr-auto sm:mx-0"
             >
               <option value="SUPERADMIN">Superadmin</option>
               <option value="CM">CM</option>
@@ -172,7 +172,7 @@ export default function UsuariosClient({
             <button
               onClick={() => handleRevocar(a)}
               disabled={saving || a.user_id === miUserId}
-              className="text-neutral-500 hover:text-red-400 disabled:opacity-30 p-1"
+              className="text-neutral-500 hover:text-red-400 disabled:opacity-30 grid size-11 shrink-0 place-items-center"
               aria-label="Revocar acceso"
             >
               <Trash2 size={16} />
@@ -190,28 +190,28 @@ export default function UsuariosClient({
           {invitados.map((i) => {
             const denegado = i.estado === "denegado";
             return (
-              <div key={i.email} className={`flex items-center gap-3 rounded-lg p-3 border ${denegado ? "bg-red-950/20 border-red-900/40" : "bg-neutral-900/50 border-dashed border-white/10"}`}>
+              <div key={i.email} className={`flex flex-wrap items-center gap-x-3 rounded-lg p-3 border sm:flex-nowrap ${denegado ? "bg-red-950/20 border-red-900/40" : "bg-neutral-900/50 border-dashed border-white/10"}`}>
                 <span className={`w-8 h-8 rounded-full grid place-items-center flex-none ${denegado ? "bg-red-500/15 text-red-400" : "bg-white/5 text-neutral-500"}`}>
                   {denegado ? <Ban size={15} /> : <Clock size={15} />}
                 </span>
-                <p className="flex-1 text-sm text-neutral-400 truncate">{i.email}</p>
-                <span className="text-[10px] uppercase tracking-widest text-neutral-500 flex-none">
+                <p className="min-w-0 flex-1 basis-[calc(100%-3rem)] text-sm text-neutral-400 truncate sm:basis-0">{i.email}</p>
+                <span className="mr-auto text-xs text-neutral-400 flex-none sm:mr-0">
                   {denegado ? "Bloqueado" : `${i.rol} · pendiente`}
                 </span>
                 {!denegado && (
                   <button onClick={() => handleReenviar(i.email)} disabled={saving}
-                    className="text-neutral-500 hover:text-white disabled:opacity-30 p-1" aria-label="Reenviar" title="Reenviar invitación por mail">
+                    className="text-neutral-500 hover:text-white disabled:opacity-30 grid size-11 shrink-0 place-items-center" aria-label="Reenviar" title="Reenviar invitación por mail">
                     <Send size={15} />
                   </button>
                 )}
                 {!denegado && (
                   <button onClick={() => handleDenegar(i.email)} disabled={saving}
-                    className="text-neutral-500 hover:text-red-400 disabled:opacity-30 p-1" aria-label="Denegar" title="Bloquear este email">
+                    className="text-neutral-500 hover:text-red-400 disabled:opacity-30 grid size-11 shrink-0 place-items-center" aria-label="Denegar" title="Bloquear este email">
                     <Ban size={15} />
                   </button>
                 )}
                 <button onClick={() => handleBorrar(i.email)} disabled={saving}
-                  className="text-neutral-500 hover:text-white disabled:opacity-30 p-1" aria-label="Borrar" title="Sacar de la lista">
+                  className="text-neutral-500 hover:text-white disabled:opacity-30 grid size-11 shrink-0 place-items-center" aria-label="Borrar" title="Sacar de la lista">
                   <Trash2 size={15} />
                 </button>
               </div>

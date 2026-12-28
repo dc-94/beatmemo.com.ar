@@ -28,6 +28,12 @@ export function whatsappLink(mensaje?: string, numero?: string): string {
   return `${base}?text=${encodeURIComponent(mensaje)}`;
 }
 
+/** "5493412023737" → "341 202-3737". Si el formato es otro, lo deja como está. */
+export function telefonoLegible(numero: string): string {
+  const m = numero.match(/^549(\d{3})(\d{3})(\d{4})$/);
+  return m ? `${m[1]} ${m[2]}-${m[3]}` : numero;
+}
+
 /**
  * Mensajes pre-cargados de WhatsApp — FUENTE ÚNICA.
  *
@@ -39,7 +45,7 @@ export function whatsappLink(mensaje?: string, numero?: string): string {
  */
 export const WA_MESSAGES = {
   reservaMesa: "Hola! Quiero reservar una mesa en Beatmemo.",
-  visitaGuiada: "Hola, quisiera consultar disponibilidad y precios para una guia privada al museo.",
+  visitaGuiada: "Hola, quisiera consultar disponibilidad y precios para una guía privada al museo.",
   consultaShows: "Hola! Quiero consultar por los próximos shows de Beatmemo.",
   cartaNoCarga: "Hola! No me carga la carta digital, ¿me la pasan?",
 
@@ -83,8 +89,13 @@ export const LEGAL = {
   razonSocial: "BEATMEMO S.R.L.",
   cuit: "30-71883910-2",
   nombreFantasia: "Beatmemo",
+  direccion: "Bv. Oroño 107 bis",
   ciudad: "Rosario, Santa Fe, Argentina",
-  ultimaActualizacion: "22 de enero de 2026",
+  /** Casilla para reclamos y pedidos sobre datos personales. Alguien la tiene que leer: la ley da 5 a 10 días. */
+  email: "beatlesmemo.adm@gmail.com",
+  /** Fecha de la última modificación de cada página legal. */
+  terminos: "26 de diciembre de 2026",
+  privacidad: "26 de diciembre de 2026",
 } as const;
 
 /**

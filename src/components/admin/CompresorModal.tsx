@@ -48,7 +48,7 @@ export default function CompresorModal({ open, onClose }: { open: boolean; onClo
       <div className="relative w-full max-w-lg h-[560px] bg-neutral-950 border border-neutral-800 rounded-lg shadow-2xl overflow-hidden flex flex-col">
         <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-800">
           <h3 className="text-sm font-bold text-white">Comprimir carta PDF</h3>
-          <button type="button" onClick={onClose} aria-label="Cerrar el compresor" className="text-neutral-400 hover:text-white"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Cerrar el compresor" className="toque text-neutral-400 hover:text-white"><X size={18} /></button>
         </div>
         {error ? (
           <div className="flex-1 grid place-items-center p-6 text-center text-sm text-red-400">{error}</div>

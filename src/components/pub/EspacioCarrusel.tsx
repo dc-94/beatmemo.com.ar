@@ -1,3 +1,4 @@
+// src/components/pub/EspacioCarrusel.tsx
 "use client";
 
 import { useRef, useEffect } from "react";
@@ -89,7 +90,7 @@ export default function EspacioCarrusel({ fotos }: { fotos: EspacioFoto[] }) {
               {(foto.titulo || foto.epigrafe) && (
                 <figcaption className="absolute inset-x-0 bottom-0 p-3 text-white">
                   {foto.titulo && <p className="font-serif font-bold text-sm leading-tight">{foto.titulo}</p>}
-                  {foto.epigrafe && <p className="text-white/70 text-[11px]">{foto.epigrafe}</p>}
+                  {foto.epigrafe && <p className="text-white/80 text-sm">{foto.epigrafe}</p>}
                 </figcaption>
               )}
             </figure>

@@ -1,11 +1,10 @@
+// src/components/home/MuseoEspacioSection.tsx
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { ArrowRight } from "lucide-react";
-import { getOptimizedImageUrl } from "@/lib/utils";
+import Volanta from "@/components/shared/Volanta";
 import EscuelasAviso from "@/components/museo/EscuelasAviso";
 import { GOOGLE_REVIEW_URL } from "@/lib/config";
 import EspacioCarrusel from "@/components/pub/EspacioCarrusel";
@@ -32,63 +31,49 @@ export default function MuseoEspacioSection({
         {/* 1 · INTRO: el bar es el museo + números */}
         <motion.div initial={{ opacity: 0, y: 30 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.8 }}
           className="max-w-3xl">
-          <span className="text-[#8A6D2F] uppercase tracking-[0.3em] text-[10px] font-bold block mb-4">
-            {contenido?.subtitulo ?? "Cultura & Legado"}
-          </span>
-          <h2 className="font-serif font-bold text-4xl lg:text-6xl leading-tight mb-5">
-            {contenido?.titulo ?? "El bar es el museo."}
+          <Volanta fondo="claro">{contenido?.subtitulo}</Volanta>
+          <h2 className="font-serif text-4xl lg:text-6xl leading-tight mb-5">
+            {contenido?.titulo ?? "El bar es el museo"}
           </h2>
-          <p className="text-[#5C5852] leading-relaxed mb-8">
+          <p className="text-lg text-[#5C5852] leading-relaxed lg:text-xl">
             {contenido?.cuerpo ??
-              "En Beatmemo no hay una línea entre comer y recorrer la historia: cada rincón es parte de una colección que celebra el legado de los cuatro grandes. Comés, tomás algo y viajás en el tiempo, todo a la vez."}
+              "Acá no hay una línea entre comer y recorrer la historia: la colección está en cada rincón, también al lado de tu mesa. Venís a comer algo y terminás mirando los cuadros."}
           </p>
-          <div className="flex gap-8 border-t border-[#1A1A1A]/10 pt-6">
-            <div>
-              <span className="block font-serif font-bold text-3xl lg:text-4xl text-[#8A6D2F]">13</span>
-              <span className="text-[#5C5852] text-xs uppercase tracking-wider">años de historia</span>
-            </div>
-            <div>
-              <span className="block font-serif font-bold text-3xl lg:text-4xl text-[#8A6D2F]">1/3</span>
-              <span className="text-[#5C5852] text-xs uppercase tracking-wider">de la colección privada, expuesta</span>
-            </div>
-          </div>
+          <p className="mt-4 text-lg text-[#5C5852] leading-relaxed lg:text-xl">
+            Llevamos 13 años de historia, y hoy hay a la vista un tercio de la colección privada.
+          </p>
         </motion.div>
 
         {/* 2 · BENTO ÚNICO: bar + museo mezclados (el título dice de dónde es) */}
         <EspacioCarrusel fotos={fotos} />
 
-        {/* 3 · VISITAS + RESEÑAS lado a lado (desktop) sobre fondo oscuro */}
-        <div className="grid lg:grid-cols-2 gap-4">
-          {/* Visitas */}
-          <div className="bg-brand-black-100 border border-[#8B6D3B]/25 rounded-sm p-8 lg:p-10 flex flex-col justify-center text-center lg:text-left">
-            <span className="text-[#C5A059] uppercase tracking-[0.34em] text-[10px] font-bold block mb-3">Viví el museo</span>
-            <h3 className="font-serif font-bold text-2xl lg:text-3xl text-brand-white-100 mb-2">Recorrelo con una visita guiada</h3>
-            <p className="text-brand-white-300 text-sm mb-6 max-w-md lg:mx-0 mx-auto">
-              Free Tour {g?.dia} {g?.hora} hs · Visitas privadas · Escuelas.
+        {/* 3 · Visitas y reseñas */}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="bg-brand-black-100 p-8 lg:p-12">
+            <h3 className="font-serif text-2xl lg:text-4xl text-brand-white-100">Recorrelo con una visita guiada</h3>
+            <p className="mt-3 text-lg text-brand-white-200">
+              {g?.dia && g?.hora && <>{g.dia} a las {g.hora}, gratis. </>}
+              También hay visitas privadas y para escuelas.
             </p>
             <Link href="/museo/visitas-guiadas"
-              className="inline-flex items-center justify-center lg:justify-start gap-2 bg-[#C5A059] text-black px-7 py-3.5 font-bold uppercase tracking-widest text-xs hover:bg-[#E6C987] transition-colors w-fit mx-auto lg:mx-0">
-              Ver las visitas guiadas <ArrowRight size={15} />
+              className="mt-8 inline-block bg-[#C5A059] px-7 py-3.5 text-lg font-medium text-black transition-colors hover:bg-[#E6C987]">
+              Ver las visitas guiadas
             </Link>
             {museoVisitas.escuelas.reservas_modo === "mensaje" && (
               <div className="mt-5"><EscuelasAviso escuelas={museoVisitas.escuelas} variant="inline" /></div>
             )}
           </div>
 
-          {/* Reseñas */}
-          <div className="bg-white border border-black/10 rounded-sm p-8 lg:p-10 flex flex-col justify-center items-center text-center ">
-
-            <p className="font-serif font-bold text-2xl lg:text-3xl text-[#202124] mb-3">¿Ya viviste Beatmemo?</p>
-
-            {/* Rating estilo Google */}
+          {/* Reseñas, al estilo de Google. Puntaje y cantidad cargados a mano: revisarlos cada tanto. */}
+          <div className="bg-white border border-black/10 rounded-sm p-8 lg:p-10 flex flex-col justify-center items-center text-center">
+            <h3 className="font-serif text-2xl lg:text-3xl text-[#202124] mb-3">¿Ya viviste Beatmemo?</h3>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-[#202124] font-bold text-3xl leading-none">4,4</span>
-              <span className="flex text-[#FBBC05] text-xl leading-none" aria-label="4,4 de 5 estrellas">★★★★<span className="text-[#FBBC05]/40">★</span></span>
+              <span className="flex text-[#FBBC05] text-xl leading-none" role="img" aria-label="4,4 de 5 estrellas">★★★★<span className="text-[#FBBC05]/40">★</span></span>
             </div>
             <span className="text-[#5F6368] text-sm mb-6">8.424 reseñas en Google</span>
-
             <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#1A73E8] text-white px-7 py-3 rounded-full font-bold text-sm hover:bg-[#1765cc] transition-colors">
+              className="inline-flex min-h-11 items-center gap-2 bg-[#1A73E8] text-white px-7 py-3 rounded-full font-bold text-sm hover:bg-[#1765cc] transition-colors">
               Dejanos tu reseña
             </a>
           </div>

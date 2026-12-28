@@ -5,8 +5,7 @@
 // mientras no haya nada visible cargado en /admin/rooftop (ver rooftop-vista.ts).
 
 /** Número de WhatsApp del Rooftop en formato wa.me (sin + ni espacios).
- *  TODO CONFIRMAR: el dossier dice "341 6 530 839". Si el rooftop usa el
- *  mismo número del pub, borrá esta constante y usá CONTACT.whatsappNumber. */
+ *  Es distinto al del pub. */
 export const ROOFTOP_WHATSAPP = "5493416530839";
 
 /** Datos de contacto propios del rooftop (distintos a los del pub). */

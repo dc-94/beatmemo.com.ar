@@ -95,7 +95,8 @@ const { count: erroresAbiertos } = await supabase
           {children}
         </div>
       </main>
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 border-t border-white/10 bg-black/90 backdrop-blur-md z-50">
+      {/* z-30: por debajo de los formularios (z-50) y su fondo (z-40). Con z-50 tapaba el botón Guardar en el celular. */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 border-t border-white/10 bg-black/90 backdrop-blur-md z-30">
         <BottomNav erroresAbiertos={erroresAbiertos ?? 0} role={role} />
       </nav>
     </div>

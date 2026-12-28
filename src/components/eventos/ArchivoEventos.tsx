@@ -8,6 +8,7 @@ import { ChevronDown } from "lucide-react";
 import { getOptimizedImageUrl } from "@/lib/utils";
 import { getTema, type Superficie } from "@/lib/evento-tema";
 import type { PublicEvent } from "@/lib/shows-data";
+import { nombreEvento, tieneTitulo } from "@/lib/evento-texto";
 import { fechaEvento, hoyAR } from "@/utils/date";
 
 interface EventoConTema extends PublicEvent {
@@ -49,7 +50,7 @@ export default function ArchivoEventos({ eventos, superficie = "dark", onEventoC
   const toggle = (clave: string) => {
     setAbiertos((prev) => {
       const next = new Set(prev);
-      next.has(clave) ? next.delete(clave) : next.add(clave);
+      if (!next.delete(clave)) next.add(clave);
       return next;
     });
   };
@@ -66,12 +67,14 @@ export default function ArchivoEventos({ eventos, superficie = "dark", onEventoC
           <div key={clave} className={`border ${dark ? "border-white/10" : "border-black/10"}`}>
             {/* Cabecera del mes: click para abrir/cerrar */}
             <button
+              type="button"
+              aria-expanded={abierto}
               onClick={() => toggle(clave)}
               className={`w-full flex items-center justify-between px-4 py-3 ${dark ? "hover:bg-white/5" : "hover:bg-black/5"} transition-colors`}
             >
               <span className="flex items-baseline gap-3">
-                <span className={`font-serif text-lg font-bold capitalize ${dark ? "text-white" : "text-neutral-900"}`}>{label}</span>
-                <span className="text-xs uppercase tracking-[0.2em] text-neutral-500" style={{ fontFamily: "var(--font-barlow-condensed)" }}>
+                <span className={`font-serif text-xl first-letter:uppercase ${dark ? "text-white" : "text-neutral-900"}`}>{label}</span>
+                <span className={`text-base ${dark ? "text-neutral-400" : "text-neutral-600"}`}>
                   {evs.length} evento{evs.length !== 1 ? "s" : ""}
                 </span>
               </span>
@@ -92,9 +95,9 @@ export default function ArchivoEventos({ eventos, superficie = "dark", onEventoC
                       onClick={() => onEventoClick(ev)}
                       className={`flex items-center gap-3 p-3 text-left ${dark ? "bg-[#141414] hover:bg-[#1c1c1c]" : "bg-white hover:bg-neutral-50"} transition-colors`}
                     >
-                      <div className="text-center shrink-0 w-11" style={{ fontFamily: "var(--font-barlow-condensed)" }}>
-                        <span className={`block text-xl font-bold ${dark ? "text-neutral-300" : "text-neutral-700"}`}>{dia}</span>
-                        <span className="text-[10px] uppercase text-neutral-500">{diaSem}</span>
+                      <div className="text-center shrink-0 w-11">
+                        <span className={`block text-2xl leading-none ${dark ? "text-neutral-300" : "text-neutral-700"}`}>{dia}</span>
+                        <span className={`text-sm ${dark ? "text-neutral-400" : "text-neutral-600"}`}>{diaSem}</span>
                       </div>
                       <div className="relative w-16 h-11 shrink-0 bg-neutral-800 rounded-sm overflow-hidden">
                         {ev.url_imagen && (
@@ -102,10 +105,8 @@ export default function ArchivoEventos({ eventos, superficie = "dark", onEventoC
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className={`text-[10px] uppercase tracking-[0.16em] font-semibold truncate ${tema.ciclo}`} style={{ fontFamily: "var(--font-barlow-condensed)" }}>
-                          {ev.ciclos?.nombre ?? ""}
-                        </p>
-                        <p className={`font-serif text-sm font-bold truncate ${dark ? "text-white" : "text-neutral-900"}`}>{ev.titulo}</p>
+                        <p className={`font-serif text-base leading-snug line-clamp-2 ${dark ? "text-white" : "text-neutral-900"}`}>{nombreEvento(ev)}</p>
+                        {tieneTitulo(ev) && ev.ciclos?.nombre && <p className={`text-sm truncate ${tema.ciclo}`}>{ev.ciclos.nombre}</p>}
                       </div>
                     </button>
                   );

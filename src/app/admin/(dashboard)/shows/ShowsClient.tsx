@@ -1,3 +1,4 @@
+// src/app/admin/(dashboard)/shows/ShowsClient.tsx
 "use client";
 
 import { useState, useMemo } from "react";
@@ -8,6 +9,7 @@ import CiclosDrawer from "@/components/admin/CiclosDrawer";
 import { getOptimizedImageUrl } from "@/lib/utils";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { nombreEvento } from "@/lib/evento-texto";
 import { archivarEventosDelMes } from "@/actions/eventos";
 
 // Agrupa por "YYYY-MM": mes en curso + futuros ascendente, pasados al final.
@@ -45,8 +47,12 @@ export default function ShowsClient({ shows, ciclos: ciclosIniciales, userRole }
   const [mesAEliminar, setMesAEliminar] = useState<{ clave: string; label: string; total: number } | null>(null);
   const [eliminandoMes, setEliminandoMes] = useState(false);
 
+  const nombreCiclo = (id: string | null): string | undefined => ciclos.find((c: any) => c.id === id)?.nombre;
+  /** Mismo nombre que ve el público: el título o, si no tiene, el ciclo. */
+  const nombreDe = (show: any) => nombreEvento({ titulo: show.titulo, ciclos: { nombre: nombreCiclo(show.ciclo_id) ?? "", estilo_tema: null } });
+
   const filteredShows = shows.filter((show: any) => {
-    const matchesSearch = show.titulo.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = nombreDe(show).toLowerCase().includes(searchTerm.trim().toLowerCase());
     const matchesTipo = filterTipo ? show.tipo === filterTipo : true;
     const matchesCiclo = filterCiclo ? show.ciclo_id === filterCiclo : true;
     return matchesSearch && matchesTipo && matchesCiclo;
@@ -76,12 +82,6 @@ export default function ShowsClient({ shows, ciclos: ciclosIniciales, userRole }
       next.has(clave) ? next.delete(clave) : next.add(clave);
       return next;
     });
-
-  const getNombreCiclo = (id: string | null) => {
-    if (!id) return "Sin ciclo";
-    const ciclo = ciclos.find((c: any) => c.id === id);
-    return ciclo ? ciclo.nombre : "Desconocido";
-  };
 
   const formatearFecha = (fechaDb: string) => {
     if (!fechaDb) return "";
@@ -184,8 +184,8 @@ export default function ShowsClient({ shows, ciclos: ciclosIniciales, userRole }
                 <button onClick={() => toggle(clave)}
                   className="w-full flex items-center justify-between px-4 py-3 bg-neutral-900 hover:bg-neutral-800/60 transition-colors">
                   <span className="flex items-baseline gap-2.5">
-                    <span className="font-bold text-white capitalize">{label}</span>
-                    <span className="text-xs text-neutral-500">{items.length} evento{items.length !== 1 ? "s" : ""}</span>
+                    <span className="font-bold text-white first-letter:uppercase">{label}</span>
+                    <span className="text-sm text-neutral-400">{items.length} evento{items.length !== 1 ? "s" : ""}</span>
                   </span>
                   <ChevronDown size={18} className={`text-neutral-400 transition-transform ${abierto ? "rotate-180" : ""}`} />
                 </button>
@@ -198,16 +198,11 @@ export default function ShowsClient({ shows, ciclos: ciclosIniciales, userRole }
                         <div className="w-14 h-14 rounded-md bg-neutral-800 bg-cover bg-center flex-none"
                           style={{ backgroundImage: `url(${getOptimizedImageUrl(show.url_imagen)})` }} />
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300 whitespace-nowrap">
-                              {show.tipo === "SHOW" ? "🎸 Show" : "🎭 Cultural"}
-                            </span>
-                            <span className="text-xs text-neutral-500">📅 {formatearFecha(show.fecha)}</span>
-                          </div>
-                          <p className="text-sm font-semibold text-white truncate mt-1">{show.titulo}</p>
-                          <p className="text-xs text-brand-red truncate">
-                            {getNombreCiclo(show.ciclo_id)} ·
+                          <p className="text-sm text-neutral-400">
+                            {formatearFecha(show.fecha)}, {show.tipo === "SHOW" ? "show" : "cultural"}
                           </p>
+                          <p className="text-base font-medium text-white truncate">{nombreDe(show)}</p>
+                          {show.titulo?.trim() && <p className="text-sm text-neutral-400 truncate">{nombreCiclo(show.ciclo_id) ?? "Sin ciclo"}</p>}
                         </div>
                       </button>
                     ))}

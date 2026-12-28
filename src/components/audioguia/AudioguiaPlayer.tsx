@@ -1,3 +1,4 @@
+// src/components/audioguia/AudioguiaPlayer.tsx
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -177,7 +178,7 @@ export default function AudioguiaPlayer({
       <div className="max-w-xl mx-auto px-4 pb-40">
         <header className="pt-8 pb-4 flex items-start justify-between gap-3">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-brand-gold">Museo Beatmemo</span>
+            <span className="text-sm text-brand-gold">Museo Beatmemo</span>
             <h1 className="font-serif font-bold text-2xl mt-1 leading-tight">La historia, año por año</h1>
             <p className="text-xs text-brand-white-300 mt-1">{tracks.length} momentos · a tu ritmo</p>
           </div>
@@ -185,11 +186,11 @@ export default function AudioguiaPlayer({
           <div className="shrink-0 flex flex-col gap-1.5 items-end">
             {visitas.map((v) => (
               <a key={v.label} href={v.href} target={v.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"
-                className="flex items-center gap-1.5 bg-brand-gold/10 border border-brand-gold/40 rounded-full pl-2 pr-3 py-1.5">
+                className="flex min-h-11 items-center gap-2 border border-brand-gold/40 px-3 py-1.5">
                 <Ticket size={14} className="text-brand-gold shrink-0" />
                 <span className="text-right leading-tight">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-gold">{v.label}</span>
-                  {v.detalle && <span className="block text-[9px] text-brand-white-300">{v.detalle}</span>}
+                  <span className="block text-sm text-brand-gold">{v.label}</span>
+                  {v.detalle && <span className="block text-xs text-brand-white-300">{v.detalle}</span>}
                 </span>
               </a>
             ))}
@@ -220,7 +221,7 @@ export default function AudioguiaPlayer({
                   </div>
                   <div className="px-3 py-2.5 flex items-center justify-between gap-2">
                     <h3 className="font-serif font-bold text-sm leading-tight">{t.titulo.split(" - ").slice(1).join(" - ") || t.titulo}</h3>
-                    <span className={`text-[10px] font-bold uppercase tracking-wide whitespace-nowrap ${active ? "text-brand-red-100" : "text-brand-gold"}`}>
+                    <span className={`text-xs whitespace-nowrap ${active ? "text-brand-red-100" : "text-brand-gold"}`}>
                       {active && playing ? "♪ Sonando" : "▶"}
                     </span>
                   </div>
@@ -231,8 +232,8 @@ export default function AudioguiaPlayer({
         </div>
 
         <a href={process.env.NEXT_PUBLIC_SITE_URL || "https://beatmemo.com.ar"}
-          className="mt-8 flex items-center justify-center gap-2 text-brand-gold font-sans font-bold uppercase tracking-[0.2em] text-xs border-b-2 border-brand-gold/40 pb-2 mx-auto w-fit hover:border-brand-gold transition-colors">
-          Descubrí Beatmemo →
+          className="mt-8 flex items-center justify-center gap-2 toque text-brand-gold font-sans text-base border-b-2 border-brand-gold/40 pb-2 mx-auto w-fit hover:border-brand-gold transition-colors">
+          Descubrí Beatmemo
         </a>
       </div>
 
@@ -245,10 +246,10 @@ export default function AudioguiaPlayer({
             {!track.imagen_url && <Music size={16} className="text-neutral-600" />}
           </div>
           <div className="flex-1 min-w-0 text-left">
-            <span className="block text-[10px] uppercase tracking-widest text-brand-gold">{playing ? "Reproduciendo" : "En pausa"}</span>
+            <span className="block text-xs text-brand-gold">{playing ? "Reproduciendo" : "En pausa"}</span>
             <span className="block font-serif font-bold text-sm truncate">{track.titulo}</span>
           </div>
-          <span onClick={(e) => { e.stopPropagation(); togglePlay(); }} className="w-10 h-10 rounded-full bg-brand-red-100 flex items-center justify-center flex-none">
+          <span onClick={(e) => { e.stopPropagation(); togglePlay(); }} className="size-11 rounded-full bg-brand-red-100 flex items-center justify-center flex-none">
             {playing ? <Pause size={18} className="fill-white text-white" /> : <Play size={18} className="fill-white text-white" />}
           </span>
         </button>
@@ -259,7 +260,7 @@ export default function AudioguiaPlayer({
 
       {/* ══ FULL PLAYER ══ (ancho limitado en desktop, alto anclado al viewport visible) */}
 {/* ══ FULL PLAYER ══ (header sobre la foto, ancho limitado en desktop, alto 90% del viewport visible) */}
-<div className={`fixed left-0 right-0 max-w-xl mx-auto z-40 bg-brand-black-200 border-t border-brand-black-300 rounded-t-3xl flex flex-col overflow-hidden transition-transform duration-[420ms] ${fullOpen ? "translate-y-0" : "translate-y-full"}`}
+<div inert={!fullOpen} className={`fixed left-0 right-0 max-w-xl mx-auto z-40 bg-brand-black-200 border-t border-brand-black-300 rounded-t-3xl flex flex-col overflow-hidden transition-transform duration-[420ms] ${fullOpen ? "translate-y-0" : "translate-y-full"}`}
   style={{
     bottom: "var(--ag-bottom, 0px)",
     height: "min(90dvh, calc(var(--ag-vh, 100dvh) * 0.90))",
@@ -281,7 +282,7 @@ export default function AudioguiaPlayer({
       <div className="absolute inset-0 bg-gradient-to-t from-brand-black-200 via-transparent to-transparent pointer-events-none" />
       {/* HEADER sobre la foto */}
       <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 pt-4">
-        <span className="text-[11px] uppercase tracking-[0.2em] text-brand-gold font-bold" style={{ textShadow: "0 1px 8px rgba(0,0,0,.9)" }}>
+        <span className="text-sm text-brand-gold" style={{ textShadow: "0 1px 8px rgba(0,0,0,.9)" }}>
           Audioguía · {cur + 1}/{tracks.length}
         </span>
         <button onClick={() => setFullOpen(false)} className="w-11 h-11 rounded-full bg-black/45 backdrop-blur border border-white/15 flex items-center justify-center text-white" aria-label="Minimizar">
@@ -296,7 +297,7 @@ export default function AudioguiaPlayer({
 
     {/* Título */}
     <div className="px-5 pt-3 pb-1 flex-none">
-      <span className="text-[11px] uppercase tracking-[0.2em] text-brand-gold font-bold">El recorrido</span>
+      <span className="text-sm text-brand-gold">El recorrido</span>
       <h2 className="font-serif font-bold text-lg leading-tight mt-1">{track.titulo.split(" - ").slice(1).join(" - ") || track.titulo}</h2>
     </div>
 
@@ -309,22 +310,25 @@ export default function AudioguiaPlayer({
 
     {/* controles */}
     <div className="px-5 pt-2 flex-none bg-gradient-to-t from-brand-black-200 to-transparent" style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}>
-      <div className="h-1 bg-brand-black-300 rounded-full overflow-hidden cursor-pointer mb-1" onClick={seek}>
-        <div className="h-full bg-brand-red-100" style={{ width: `${dur ? (time / dur) * 100 : 0}%` }} />
+      {/* La línea mide 4 px, pero el dedo tiene 44 para adelantar. */}
+      <div className="-my-3 flex h-11 cursor-pointer items-center" onClick={seek}>
+        <div className="h-1 w-full overflow-hidden rounded-full bg-brand-black-300">
+          <div className="h-full bg-brand-red-100" style={{ width: `${dur ? (time / dur) * 100 : 0}%` }} />
+        </div>
       </div>
-      <div className="flex justify-between text-[11px] text-brand-white-300 mb-3">
+      <div className="flex justify-between text-xs text-brand-white-300 mb-3">
         <span>{fmt(time)}</span><span>{fmt(dur)}</span>
       </div>
       <div className="flex items-center justify-between">
-        <button onClick={() => setQueueOpen(true)} className="w-11 flex justify-center text-brand-white-300" aria-label="Lista"><ListMusic size={22} /></button>
-        <div className="flex items-center gap-8">
-          <button onClick={prev} disabled={cur === 0} className="disabled:opacity-30"><SkipBack size={26} className="fill-white text-white" /></button>
+        <button onClick={() => setQueueOpen(true)} className="grid size-11 place-items-center text-brand-white-300" aria-label="Lista"><ListMusic size={22} /></button>
+        <div className="flex items-center gap-5">
+          <button onClick={prev} disabled={cur === 0} aria-label="Anterior" className="grid size-11 place-items-center disabled:opacity-30"><SkipBack size={26} className="fill-white text-white" /></button>
           <button onClick={togglePlay}
             className={`w-16 h-16 rounded-full bg-brand-red-100 flex items-center justify-center shadow-lg transition ${deepPrimed && !playing ? "ring-4 ring-brand-red-100/40 motion-safe:animate-pulse" : ""}`}
             aria-label={playing ? "Pausar" : "Reproducir"}>
             {cargando ? <span className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" /> : playing ? <Pause size={26} className="fill-white text-white" /> : <Play size={26} className="fill-white text-white ml-1" />}
           </button>
-          <button onClick={next} disabled={cur === tracks.length - 1} className="disabled:opacity-30"><SkipForward size={26} className="fill-white text-white" /></button>
+          <button onClick={next} disabled={cur === tracks.length - 1} aria-label="Siguiente" className="grid size-11 place-items-center disabled:opacity-30"><SkipForward size={26} className="fill-white text-white" /></button>
         </div>
         <span className="w-11" />
       </div>
@@ -334,7 +338,7 @@ export default function AudioguiaPlayer({
 
       {/* ══ COLA ══ */}
       {queueOpen && <div className="fixed inset-0 bg-black/50 z-40" onClick={() => setQueueOpen(false)} />}
-      <div className={`fixed left-0 right-0 max-w-xl mx-auto z-50 bg-brand-black-200 border-t border-brand-black-300 rounded-t-3xl flex flex-col overflow-hidden transition-transform duration-[380ms] ${queueOpen ? "translate-y-0" : "translate-y-full"}`}
+      <div inert={!queueOpen} className={`fixed left-0 right-0 max-w-xl mx-auto z-50 bg-brand-black-200 border-t border-brand-black-300 rounded-t-3xl flex flex-col overflow-hidden transition-transform duration-[380ms] ${queueOpen ? "translate-y-0" : "translate-y-full"}`}
         style={{
           bottom: "var(--ag-bottom, 0px)",
           height: "min(88dvh, calc(var(--ag-vh, 100dvh) * 0.88))",
@@ -343,7 +347,7 @@ export default function AudioguiaPlayer({
         <div className="w-9 h-1 bg-brand-black-300 rounded-full mx-auto mt-3 mb-1 flex-none" />
         <div className="flex items-center justify-between px-5 py-2 flex-none">
           <h3 className="font-serif font-bold text-lg">A continuación</h3>
-          <button onClick={() => setQueueOpen(false)} className="text-brand-gold text-xs font-bold uppercase tracking-widest">Cerrar</button>
+          <button onClick={() => setQueueOpen(false)} className="-mr-2 min-h-11 px-2 text-base text-brand-gold">Cerrar</button>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto px-3"
           style={{ scrollbarWidth: "thin", scrollbarColor: "#C5A059 transparent", paddingBottom: "max(2rem, env(safe-area-inset-bottom))" }}>
@@ -352,7 +356,7 @@ export default function AudioguiaPlayer({
               <span className={`w-6 text-center font-bold text-lg ${i === cur ? "text-brand-red-100" : "text-brand-gold"}`} style={{ fontFamily: "var(--font-barlow-condensed)" }}>{String(i + 1).padStart(2, "0")}</span>
               <div className="w-11 h-11 rounded-md bg-brand-black-300 bg-cover bg-center flex-none" style={t.imagen_url ? { backgroundImage: `url(${getOptimizedImageUrl(t.imagen_url, 100, 100)})` } : undefined} />
               <div className="flex-1 min-w-0">
-                <span className="block text-[10px] uppercase tracking-widest text-brand-gold font-bold">{t.titulo.split(" - ")[0]}</span>
+                <span className="block text-xs text-brand-gold">{t.titulo.split(" - ")[0]}</span>
                 <span className="block font-serif font-bold text-sm truncate">{t.titulo.split(" - ").slice(1).join(" - ") || t.titulo}</span>
               </div>
               <span className="text-xs text-brand-white-300">{t.duracion_seg ? fmt(t.duracion_seg) : "—"}</span>

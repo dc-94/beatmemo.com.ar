@@ -81,7 +81,7 @@ export default function ConfigClient({ config }: { config: any }) {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm uppercase tracking-widest text-brand-gold font-bold">Horarios</h2>
-          <button type="button" onClick={addHorario} className="flex items-center gap-1 text-brand-gold text-xs font-semibold hover:text-brand-gold/80">
+          <button type="button" onClick={addHorario} className="toque flex items-center gap-1 text-brand-gold text-sm font-semibold hover:text-brand-gold/80">
             <Plus size={14} /> Agregar franja
           </button>
         </div>
@@ -91,7 +91,7 @@ export default function ConfigClient({ config }: { config: any }) {
             <div key={i} className="flex gap-2 items-center">
               <input value={h.dias} onChange={e => setHorario(i, "dias", e.target.value)} placeholder="Lunes a jueves" className={`${inputCls} flex-1`} />
               <input value={h.horario} onChange={e => setHorario(i, "horario", e.target.value)} placeholder="8:30 a 00:30" className={`${inputCls} flex-1`} />
-              <button type="button" onClick={() => rmHorario(i)} className="text-red-500 hover:text-red-400 p-2 shrink-0"><Trash2 size={16} /></button>
+              <button type="button" onClick={() => rmHorario(i)} aria-label={`Quitar ${h.dias || "la franja"}`} className="grid size-11 shrink-0 place-items-center text-red-500 hover:text-red-400"><Trash2 size={16} /></button>
             </div>
           ))}
         </div>

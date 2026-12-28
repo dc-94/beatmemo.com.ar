@@ -114,8 +114,8 @@ export default function CalendlyVisitas() {
         <button
           type="button"
           onClick={() => setIdioma(otro)}
-          className="font-sans font-bold uppercase tracking-widest text-[11px] text-black
-                     border-2 border-black/70 px-3 py-1.5
+          className="font-sans font-bold text-sm text-black
+                     min-h-11 border-2 border-black/70 px-3
                      hover:bg-black hover:text-[#C5A059] transition-colors"
         >
           Cambiar a {CALENDLY_VISITAS[otro].label}

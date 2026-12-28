@@ -1,3 +1,4 @@
+// src/components/admin/BottomNav.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -63,7 +64,7 @@ export default function BottomNav({ erroresAbiertos = 0, role = "CM" }: { errore
                 key={sub.href + sub.name}
                 href={sub.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex-none flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition-colors ${
+                className={`flex-none flex min-h-11 items-center gap-1.5 px-3.5 rounded-full text-sm whitespace-nowrap transition-colors ${
                   active ? "bg-white/15 text-white" : "text-neutral-400"
                 }`}
               >
@@ -126,7 +127,7 @@ export default function BottomNav({ erroresAbiertos = 0, role = "CM" }: { errore
           <div className="absolute bottom-0 left-0 right-0 max-h-[80dvh] overflow-y-auto rounded-t-2xl border-t border-white/10 bg-neutral-950 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <div className="sticky top-0 flex items-center justify-between px-5 py-4 bg-neutral-950 border-b border-white/5">
               <p className="text-sm font-semibold text-white">Más secciones</p>
-              <button type="button" onClick={() => setMasOpen(false)} aria-label="Cerrar" className="p-1 text-neutral-400">
+              <button type="button" onClick={() => setMasOpen(false)} aria-label="Cerrar" className="toque p-1 text-neutral-400">
                 <X size={18} />
               </button>
             </div>

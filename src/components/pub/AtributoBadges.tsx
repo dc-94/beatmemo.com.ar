@@ -42,15 +42,15 @@ export default function AtributoBadges({ item, max, variant = "light", compact =
         <span
           key={key}
           title={label}
-          className={`inline-flex items-center gap-1 uppercase tracking-widest font-bold border ${estilo} rounded-none text-[9px] p-1 sm:px-2 sm:py-1`}
+          className={`inline-flex items-center gap-1 border ${estilo} text-sm p-1 sm:px-2 sm:py-0.5`}
         >
-          <Icon size={11} strokeWidth={2.2} aria-hidden="true" />
-          {/* Móvil: solo ícono. Desktop (sm+): ícono + texto. Salvo compact. */}
-          {!compact && <span className="hidden sm:inline">{label}</span>}
+          <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
+          {/* En el celular se ve solo el ícono; el texto queda para lectores de pantalla. */}
+          <span className={compact ? "sr-only" : "sr-only sm:not-sr-only"}>{label}</span>
         </span>
       ))}
       {ocultos > 0 && (
-        <span className={`inline-flex items-center text-[9px] uppercase font-bold ${extra} px-1.5 py-1`}>
+        <span className={`inline-flex items-center text-sm ${extra} px-1.5 py-1`}>
           +{ocultos}
         </span>
       )}

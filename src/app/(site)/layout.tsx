@@ -40,7 +40,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           rooftopUrl={config.rooftop_url}
         />
       )}
-      <WhatsAppFAB />
+      <WhatsAppFAB whatsappNumero={config.whatsapp_numero} />
     </div>
     </>
   );

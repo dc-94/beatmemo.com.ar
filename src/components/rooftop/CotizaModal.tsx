@@ -1,3 +1,4 @@
+// src/components/rooftop/CotizaModal.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -81,7 +82,7 @@ export default function CotizaModal() {
             <button onClick={close} aria-label="Cerrar" className="absolute top-4 right-4 text-[#6d685f] hover:text-[#141211] transition">
               <X size={22} />
             </button>
-            <p className="font-extrabold text-[0.72rem] tracking-[0.26em] uppercase text-[#b4ac9c] mb-1">Reservá tu fecha</p>
+            <p className="font-extrabold text-[0.72rem] tracking-[0.26em] uppercase text-[#7a7263] mb-1">Reservá tu fecha</p>
             <h2 className="font-black text-[1.9rem] uppercase tracking-tight leading-none text-[#141211] mb-5">
               Cotizá tu <span className="font-extralight">evento</span>
             </h2>

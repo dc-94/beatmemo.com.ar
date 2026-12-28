@@ -8,7 +8,7 @@ export const metadata = metadataPagina({
   ruta: "/museo/visitas-guiadas",
   titulo: "Visitas Guiadas",
   descripcion:
-    "Visitas guiadas al museo Beatmemo: free tour dominical y recorridos para instituciones educativas en español e inglés.",
+    "Visitas guiadas al museo Beatmemo: una gratuita todas las semanas y recorridos para instituciones educativas en español e inglés.",
   imagen: "/og/visitas.jpg",
   social: { descripcion: "Elegí cómo recorrer nuestro museo." },
 });
@@ -19,5 +19,5 @@ export default async function VisitasGuiadasPage() {
   await exigirSitioAbierto();
 
   const config = await getSiteConfig();
-  return <VisitasGuiadasView escuelas={config.museo_visitas.escuelas} />;
+  return <VisitasGuiadasView visitas={config.museo_visitas} whatsappNumero={config.whatsapp_numero} />;
 }

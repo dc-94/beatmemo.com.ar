@@ -1,21 +1,17 @@
 // src/components/home/PromoSection.tsx
 import { publicClient } from "@/lib/supabase/public";
 import { registrarError } from "@/lib/system-log";
+import { hoyAR } from "@/utils/date";
 import PromoCard from "./PromoCard";
 import { isPromoVigente, resolveVencimiento, proximaVigencia , type PromoData} from "@/lib/promo-helpers";
 
 export default async function PromoSection() {
-  const hoyAr = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Argentina/Buenos_Aires",
-    year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(new Date());
-
   const { data, error } = await publicClient
     .from("promociones")
     .select("id, tipo, titulo, descripcion, entidad, imagen_url, logo_url, alt_texto, dias_semana, fecha_desde, fecha_hasta, activo, prioridad")
     .eq("is_deleted", false)
     .eq("activo", true)
-    .or(`fecha_hasta.is.null,fecha_hasta.gte.${hoyAr}`)
+    .or(`fecha_hasta.is.null,fecha_hasta.gte.${hoyAR()}`)
     .order("prioridad", { ascending: false });
 
   if (error) {
@@ -42,47 +38,27 @@ export default async function PromoSection() {
   const promos = ordenadas.slice(0, 6); // tope: vigentes + algunas próximas
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-16" aria-label="Promociones">
-      <div className="flex items-center gap-2 mb-6">
-        <span className="w-2 h-2 rounded-full bg-accent-gold-vibrant animate-pulse" />
-        <h2 className="font-sans font-bold text-accent-gold-vibrant tracking-widest text-xs uppercase">
-          Promos de la semana
-        </h2>
-      </div>
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20" aria-labelledby="promos">
+      <h2 id="promos" className="mb-6 font-serif text-3xl lg:text-4xl text-brand-white-100">
+        Promos de la semana
+      </h2>
 
-      <div className="hidden sm:grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Una sola lista: en el celular se desliza de costado, desde tablet es una grilla. */}
+      <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-3">
         {promos.map((p) => {
           const vigente = isPromoVigente(p);
           return (
-            <PromoCard
-              key={`${p.titulo}-${p.entidad}`}
-              promo={p}
-              vigente={vigente}
-              vencimiento={vigente ? resolveVencimiento(p) : null}
-              cuandoVuelve={vigente ? null : proximaVigencia(p)}
-            />
-          );
-        })}
-      </div>
-
-      <div className="sm:hidden flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          {promos.map((p) => {
-            const vigente = isPromoVigente(p);
-            return (
+            <li key={`${p.titulo}-${p.entidad}`} className="w-[85%] shrink-0 snap-start sm:w-auto">
               <PromoCard
-                key={`${p.titulo}-${p.entidad}`}
                 promo={p}
                 vigente={vigente}
                 vencimiento={vigente ? resolveVencimiento(p) : null}
                 cuandoVuelve={vigente ? null : proximaVigencia(p)}
               />
-            );
-          })}
-        {/* Spacer: sin esto, la última card queda pegada al borde derecho
-            (el padding-right no se respeta en flex scroll). */}
-        <div className="shrink-0 w-px" aria-hidden="true" />
-      </div>
-
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

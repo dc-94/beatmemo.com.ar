@@ -1,8 +1,10 @@
+// src/components/pub/FacetaCocina.tsx
 // La cocina: mosaico asimétrico + texto a la derecha (Z) + fila de variedades 1:1.
 import Image from "next/image";
 import { getOptimizedImageUrl } from "@/lib/utils";
 import CTALink from "@/components/shared/CTALink";
 import type { PubItem } from "@/lib/pub-data";
+import Volanta from "@/components/shared/Volanta";
 import type { SiteContent } from "@/lib/site-content";
 import AtributoBadges from "@/components/pub/AtributoBadges";
 export default function FacetaCocina({
@@ -23,10 +25,8 @@ export default function FacetaCocina({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-end mb-8">
           <div />
           <div className="lg:text-right">
-            <p className="text-[#C5A059] uppercase tracking-[0.34em] text-[11px] font-bold mb-2">
-              {contenido?.subtitulo || "Mediodía y noche"}
-            </p>
-            <h2 className="font-serif text-3xl lg:text-4xl font-bold text-[#2C2924]">
+            <Volanta fondo="claro">{contenido?.subtitulo}</Volanta>
+            <h2 className="font-serif text-3xl lg:text-4xl text-[#2C2924]">
               {contenido?.titulo || "La cocina"}
             </h2>
             {contenido?.cuerpo && <p className="text-[#5C5852] leading-relaxed mt-3 lg:ml-auto max-w-md">{contenido.cuerpo}</p>}
@@ -42,8 +42,8 @@ export default function FacetaCocina({
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
-                <h3 className="font-serif text-xl lg:text-2xl font-bold leading-tight">{mosaico[0].nombre}</h3>
-                {mosaico[0].descripcion && <p className="text-white/75 text-sm mt-1 line-clamp-2">{mosaico[0].descripcion}</p>}
+                <h3 className="font-serif text-xl lg:text-2xl leading-tight">{mosaico[0].nombre}</h3>
+                {mosaico[0].descripcion && <p className="text-white/85 text-base mt-1 line-clamp-2">{mosaico[0].descripcion}</p>}
                 <AtributoBadges item={mosaico[0]} variant="dark" max={4} />
               </div>
             </div>
@@ -54,8 +54,8 @@ export default function FacetaCocina({
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
-                  <h4 className="font-serif text-base font-bold leading-tight">{item.nombre}</h4>
-                  {item.descripcion && <p className="text-white/70 text-xs mt-0.5 line-clamp-1">{item.descripcion}</p>}
+                  <h4 className="font-serif text-base leading-tight">{item.nombre}</h4>
+                  {item.descripcion && <p className="text-white/85 text-sm mt-0.5 line-clamp-1">{item.descripcion}</p>}
                   <AtributoBadges item={item} variant="dark" max={3} />
                 </div>
               </div>
@@ -66,10 +66,9 @@ export default function FacetaCocina({
         {/* Fila de variedades 1:1 con divisor central */}
         {variedades.length > 0 && (
           <>
-            <p className="text-center uppercase tracking-[0.28em] text-[13px] font-bold text-[#C5A059] my-10 relative">
-              <span className="bg-[#FAF7F2] px-4 relative z-10">{contenidoVariedad?.titulo || "Elegí tu variedad"}</span>
-              <span className="absolute left-0 right-0 top-1/2 h-px bg-[#D1CCC0] -z-0" />
-            </p>
+            <h3 className="mb-6 mt-12 border-t border-[#D1CCC0] pt-6 font-serif text-2xl text-[#2C2924]">
+              {contenidoVariedad?.titulo || "Elegí tu variedad"}
+            </h3>
             <div className="grid grid-cols-3 gap-4">
               {variedades.slice(0, 3).map((v) => (
                 <article key={v.id} className="text-center">
@@ -78,8 +77,8 @@ export default function FacetaCocina({
                       <Image src={getOptimizedImageUrl(v.url_imagen, 300, 300)} alt={v.nombre} fill className="object-cover" sizes="33vw" />
                     )}
                   </div>
-                  <h4 className="font-serif text-sm lg:text-base font-bold text-[#2C2924]">{v.nombre}</h4>
-                   <p className="text-white/70 text-xs mt-0.5 line-clamp-1">{v.descripcion}</p>
+                  <h4 className="font-serif text-sm lg:text-base text-[#2C2924]">{v.nombre}</h4>
+                  {v.descripcion && <p className="text-[#5C5852] text-sm mt-0.5 line-clamp-2">{v.descripcion}</p>}
                   <div className="flex justify-center">
                     <AtributoBadges item={v} compact max={3} />
                   </div>

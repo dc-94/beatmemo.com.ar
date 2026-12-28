@@ -40,7 +40,7 @@ export default function TiposEvento({ tipos }: { tipos: TipoEventoRooftop[] }) {
       `}</style>
 
       <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-10 mb-6 sm:mb-10">
-        <p className="font-extrabold text-[0.72rem] tracking-[0.26em] uppercase text-[#b4ac9c] mb-2">
+        <p className="font-extrabold text-[0.72rem] tracking-[0.26em] uppercase text-[#7a7263] mb-2">
           Tu idea, en nuestro espacio
         </p>
         <h2 className="font-extrabold text-[clamp(1.9rem,5.5vw,3.1rem)] tracking-tight uppercase leading-[0.95] text-[#141211]">
@@ -95,7 +95,7 @@ function TipoRow({ tipo, numero, rev }: { tipo: TipoEventoRooftop; numero: numbe
           rev ? "min-[900px]:order-2 min-[900px]:text-right" : ""
         }`}
       >
-        <span className="text-[0.78rem] tracking-[0.1em] text-[#b4ac9c]">{String(numero).padStart(2, "0")}</span>
+        <span className="text-[0.78rem] tracking-[0.1em] text-[#7a7263]">{String(numero).padStart(2, "0")}</span>
         <h3 className="text-[clamp(1.8rem,7vw,2.7rem)] uppercase tracking-tight leading-[0.95] my-1.5 text-[#141211]">
           <span className="font-extrabold">{tipo.titulo_strong}</span>
           <span className="font-light">{tipo.titulo_light}</span>

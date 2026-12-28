@@ -6,7 +6,7 @@ import Link from "next/link";
 export default function CTALink({ href, texto }: { href: string; texto: string }) {
   const esExterno = href.startsWith("https://");
   const cls =
-    "bg-[#C5A059] text-black px-8 py-3 font-bold uppercase tracking-widest text-xs hover:bg-[#E6C987] transition-colors inline-block";
+    "bg-[#C5A059] text-black px-7 py-3 font-medium text-lg hover:bg-[#E6C987] transition-colors inline-block";
 
   if (esExterno) {
     return (

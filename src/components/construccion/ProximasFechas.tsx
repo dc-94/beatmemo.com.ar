@@ -4,18 +4,19 @@
 import Link from "next/link";
 import { getUpcomingShows, type PublicEvent } from "@/lib/shows-data";
 import { whatsappLink, WA_MESSAGES } from "@/lib/config";
-import { fechaEvento, hoyAR } from "@/utils/date";
+import { esHoy, nombreEvento, textoEntrada } from "@/lib/evento-texto";
+import { fechaEvento } from "@/utils/date";
 
 const TZ = "America/Argentina/Buenos_Aires";
 const CANTIDAD = 3;
 const LINK_ROJO =
-  "font-sans font-bold text-brand-white-100 border-b-2 border-brand-red-100 pb-1 transition-colors duration-300 hover:border-brand-white-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold";
+  "toque inline-block font-sans font-bold text-brand-white-100 border-b-2 border-brand-red-100 pb-1 transition-colors duration-300 hover:border-brand-white-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold";
 
 function Fecha({ show, whatsappNumero }: { show: PublicEvent; whatsappNumero: string }) {
   const momento = fechaEvento(show.fecha, show.hora);
   const parte = (o: Intl.DateTimeFormatOptions) => momento.toLocaleString("es-AR", { ...o, timeZone: TZ });
-  const titulo = show.titulo?.trim() || show.ciclos?.nombre || "Evento";
-  const entrada = show.es_gratuito || !show.precio ? "Entrada libre" : `$${show.precio.toLocaleString("es-AR")}`;
+  const titulo = nombreEvento(show);
+  const entrada = textoEntrada(show);
 
   return (
     <li className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 border-t border-brand-black-300 py-5 sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-6 lg:py-6">
@@ -24,7 +25,7 @@ function Fecha({ show, whatsappNumero }: { show: PublicEvent; whatsappNumero: st
           {parte({ day: "numeric" })}
         </span>
         <span className="mt-2 block">
-          {show.fecha === hoyAR() ? (
+          {esHoy(show.fecha) ? (
             <strong className="text-brand-white-100">Hoy</strong>
           ) : (
             parte({ month: "short" })

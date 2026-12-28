@@ -92,7 +92,7 @@ export default function MuseoGaleria({ fotos }: { fotos: FotoRecorrido[] }) {
         style={{ top: "var(--chrome-h, 80px)", height: "calc(100svh - var(--chrome-h, 80px))" }}
       >
         <div className="sticky left-0 z-10 flex shrink-0 items-end justify-between px-4 pb-6 pt-5 md:px-20 md:pt-8">
-          <h2 className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#C5A059]">El recorrido</h2>
+          <h2 className="font-serif text-3xl text-[#E6C987] lg:text-4xl">El recorrido</h2>
           {!sinMovimiento && (
             <p aria-hidden="true" className="font-serif text-sm text-brand-white-100">
               <span className="text-[22px] font-bold text-[#E6C987]">{dos(actual)}</span> / {dos(fotos.length)}
@@ -122,7 +122,7 @@ function GrupoFotos({ grupo: { tipo, fotos, desde } }: { grupo: Grupo }) {
   if (tipo !== "par") {
     return (
       <div className={`h-full shrink-0 ${FORMA[tipo].ancho}`}>
-        <Foto foto={fotos[0]} num={desde + 1} tipo={tipo} />
+        <Foto foto={fotos[0]} tipo={tipo} />
       </div>
     );
   }
@@ -131,14 +131,14 @@ function GrupoFotos({ grupo: { tipo, fotos, desde } }: { grupo: Grupo }) {
     <div className={`flex h-full shrink-0 gap-3 md:flex-col md:gap-5 ${FORMA.par.ancho}`}>
       {fotos.map((f, i) => (
         <div key={f.id} className="h-full w-[86vw] md:h-auto md:min-h-0 md:w-full md:flex-1">
-          <Foto foto={f} num={desde + i + 1} tipo="par" />
+          <Foto foto={f} tipo="par" />
         </div>
       ))}
     </div>
   );
 }
 
-function Foto({ foto, num, tipo }: { foto: FotoRecorrido; num: number; tipo: Tipo }) {
+function Foto({ foto, tipo }: { foto: FotoRecorrido; tipo: Tipo }) {
   const { w, h, sizes } = FORMA[tipo];
   return (
     <figure className="group relative h-full w-full overflow-hidden bg-brand-black-100">
@@ -152,9 +152,8 @@ function Foto({ foto, num, tipo }: { foto: FotoRecorrido; num: number; tipo: Tip
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-black-200 via-brand-black-200/20 to-transparent" />
       {/* pb-20 en móvil: el botón flotante de WhatsApp no tapa el texto. */}
       <figcaption className="absolute inset-x-0 bottom-0 p-4 pb-20 md:p-6">
-        <span aria-hidden="true" className="block font-serif text-[11px] tracking-[0.2em] text-[#C5A059]">{dos(num)}</span>
-        <h3 className="mt-1 font-serif text-xl font-bold leading-tight text-brand-white-100 md:text-2xl">{foto.titulo}</h3>
-        {foto.epoca && <p className="mt-1 text-[10px] uppercase tracking-[0.24em] text-[#E6C987]">{foto.epoca}</p>}
+        <h3 className="font-serif text-xl leading-tight text-brand-white-100 md:text-2xl">{foto.titulo}</h3>
+        {foto.epoca && <p className="mt-1 text-base text-[#E6C987]">{foto.epoca}</p>}
         {/* Con mouse aparece al pasar por encima; en pantallas táctiles está siempre. */}
         {foto.descripcion && (
           <p className="mt-2 max-w-[48ch] text-sm leading-snug text-brand-white-300 md:pointer-fine:mt-0 md:pointer-fine:max-h-0 md:pointer-fine:overflow-hidden md:pointer-fine:opacity-0 md:pointer-fine:transition-all md:pointer-fine:duration-500 md:pointer-fine:group-hover:mt-2 md:pointer-fine:group-hover:max-h-40 md:pointer-fine:group-hover:opacity-100">

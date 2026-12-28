@@ -5,7 +5,6 @@ import { getSiteConfig } from "@/lib/site-config";
 import CulturalGrid from "@/components/eventos/CulturalGrid";
 import { metadataPagina } from "@/lib/metadata";
 import { exigirSitioAbierto } from "@/lib/construccion";
-import SellosAccesibilidad from "@/components/shared/SellosAccesibilidad";
 
 // Los eventos se filtran por "desde hoy": sin esto la página queda fija desde el
 // último deploy y sigue mostrando eventos que ya pasaron. Igual que la agenda.
@@ -27,42 +26,29 @@ export default async function NosotrosPage() {
   const eventos = result.ok ? result.data : [];
 
   return (
-    <main className="min-h-screen bg-[#F5F4F0] text-brand-black-100 font-sans pb-32">
-      {/* HERO — igual que ahora */}
-      <section className="relative h-[50vh] lg:h-[60vh] w-full">
-        <Image src="/placeholders/hero/fachada.jpeg" alt="Fachada Cultural Beatmemo" fill className="object-cover" priority sizes="100vw" />
-        <div className="absolute inset-0 bg-gradient-to-b from-brand-black-100/90 via-brand-black-100/60 to-[#F5F4F0]" />
-        <div className="absolute inset-0 flex flex-col justify-center items-center text-center p-6 max-w-7xl mx-auto">
-          <span className="text-[#f1f1f1] uppercase tracking-[0.4em] text-[14px] font-bold mb-4 drop-shadow-[0_4px_6px_rgba(0,0,0,0.6)]">
-            Comunidad y Encuentro
-          </span>
-          <h1 className="font-serif text-5xl lg:text-7xl font-bold leading-tight text-[#fafafa] drop-shadow-[0_4px_6px_rgba(0,0,0,0.6)]">
-            Cultura Viva.
-          </h1>
-        </div>
+    <div className="min-h-screen bg-[#F5F4F0] text-brand-black-100 font-sans pb-24">
+      <section className="relative flex min-h-[50vh] w-full items-end lg:min-h-[60vh]">
+        <Image src="/placeholders/hero/fachada.jpeg" alt="La fachada de Beatmemo sobre Bv. Oroño" fill className="object-cover" priority sizes="100vw" />
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-black-100/85 via-brand-black-100/30 to-brand-black-100/20" />
+        <h1 className="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-24 font-serif text-5xl leading-tight text-brand-white-100 lg:pb-16 lg:text-7xl">
+          Cultura viva
+        </h1>
       </section>
-      <SellosAccesibilidad variant="strip" surface="light" />
-      {/* INTRO EDITORIAL — igual */}
-      <section className="py-16 px-4 max-w-3xl mx-auto text-center lg:text-left">
-        <p className="text-lg lg:text-xl text-gray-700 leading-relaxed font-light">
-          Más allá de la música, Beatmemo es un núcleo de intercambio cultural en Rosario. Declarado sitio de interés por la Municipalidad, abrimos nuestras puertas semanalmente para fusionar gastronomía, idiomas y el amor por el formato físico. Sumate a nuestras mesas.
+
+      <section className="mx-auto max-w-7xl px-4 py-14 lg:py-24">
+        <p className="max-w-3xl text-xl leading-relaxed text-[#3A3A3A] lg:text-2xl">
+          Acá se viene a escuchar música, pero también a practicar idiomas, a hablar de discos y a comer algo con gente
+          nueva. La Municipalidad de Rosario nos declaró sitio de interés, y todas las semanas hay una mesa abierta para
+          sumarse.
         </p>
       </section>
 
-      {/* EVENTOS CULTURALES — ahora con EventoCard superficie light */}
-      <section className="py-12 px-4 max-w-7xl mx-auto">
-        <div className="flex flex-col items-center mb-16 text-center">
-          <span className="text-[#C5A059] uppercase tracking-[0.3em] text-[14px] font-bold mb-4 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E6C987] animate-pulse" />
-            Agenda Abierta
-          </span>
-          <h2 className="font-serif font-bold text-4xl lg:text-5xl text-brand-black-100 tracking-tight">
-            Próximos eventos culturales
-          </h2>
-        </div>
-
+      <section className="mx-auto max-w-7xl px-4">
+        <h2 className="mb-8 border-t border-brand-black-100/20 pt-8 font-serif text-3xl lg:mb-12 lg:text-5xl">
+          Próximos eventos culturales
+        </h2>
         <CulturalGrid eventos={eventos} whatsappNumero={config.whatsapp_numero} />
       </section>
-    </main>
+    </div>
   );
 }

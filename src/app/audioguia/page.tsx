@@ -1,3 +1,4 @@
+// src/app/audioguia/page.tsx
 import { publicClient } from "@/lib/supabase/public";
 import AudioguiaPlayer from "@/components/audioguia/AudioguiaPlayer";
 import { getSiteConfig } from "@/lib/site-config";
@@ -34,7 +35,7 @@ export default async function AudioguiaPage() {
   const mv = config?.museo_visitas;
   if (mv?.guia_gratuita) {
     visitas.push({
-      label: "Free Tour",
+      label: "Visita guiada gratuita",
       detalle: `${mv.guia_gratuita.dia ?? ""} ${mv.guia_gratuita.hora ?? ""}`.trim(),
       href: "/museo/visitas-guiadas",
     });

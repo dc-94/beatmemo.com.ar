@@ -13,7 +13,7 @@ export default function Servicios({ subtitulo, titulo, imagen_url, items }: Cont
     <section id="servicios" className="bg-[#F5F1E9] py-14 sm:py-20 lg:py-28">
       <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-10">
         <RevealSection>
-          <p className="font-extrabold text-[0.72rem] tracking-[0.26em] uppercase text-[#b4ac9c] mb-2">
+          <p className="font-extrabold text-[0.72rem] tracking-[0.26em] uppercase text-[#7a7263] mb-2">
             {subtitulo}
           </p>
           <h2 className="font-extrabold text-[clamp(1.9rem,5.5vw,3.1rem)] tracking-tight uppercase leading-[0.95] text-[#141211]">
