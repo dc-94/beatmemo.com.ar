@@ -1,3 +1,4 @@
+// next.config.ts
 import type { NextConfig } from "next";
 // Dominios externos que el sitio realmente usa. Si agregás un servicio nuevo,
 // esta lista es el primer lugar donde mirar cuando algo "no carga".
@@ -74,16 +75,20 @@ const securityHeaders = [
     value: "camera=(), microphone=(), geolocation=()",
   },
 
-  // HSTS: fuerza HTTPS por 2 años. OJO — solo tiene efecto sobre HTTPS, así
+  // HSTS: obliga a usar HTTPS. OJO — solo tiene efecto sobre HTTPS, así
   // que en local (http://localhost) es inofensivo. Se activa de verdad cuando
   // Vercel emita los certificados el día del deploy.
   // Sin includeSubDomains a propósito: el panel de Ferozo y el webmail viven en
   // subdominios que no son de Vercel, y el navegador los bloquearía si su
   // certificado no es válido. qr., vault. y audioguia. ya mandan este encabezado
   // por su cuenta, así que siguen protegidos.
+  // TEMPORAL por el cambio de dominio: 1 día en lugar de 2 años. Si hubiera que
+  // volver al hosting anterior, que no tiene un certificado válido, los navegadores
+  // que ya entraron no quedan bloqueados. Con el sitio estable una semana, volver a
+  // "max-age=63072000".
   {
     key: "Strict-Transport-Security",
-    value: "max-age=63072000",
+    value: "max-age=86400",
   },
 ];
 
