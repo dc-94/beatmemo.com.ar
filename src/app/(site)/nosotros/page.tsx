@@ -2,6 +2,8 @@
 import Image from "next/image";
 import { getCulturalEvents } from "@/lib/shows-data";
 import { getSiteConfig } from "@/lib/site-config";
+import { getSiteContent } from "@/lib/site-content";
+import Capitulos, { CLAVES_CAPITULOS } from "@/components/nosotros/Capitulos";
 import CulturalGrid from "@/components/eventos/CulturalGrid";
 import { metadataPagina } from "@/lib/metadata";
 import { exigirSitioAbierto } from "@/lib/construccion";
@@ -22,31 +24,34 @@ export const metadata = metadataPagina({
 export default async function NosotrosPage() {
   await exigirSitioAbierto();
 
-  const [result, config] = await Promise.all([getCulturalEvents(), getSiteConfig()]);
+  const [result, config, capitulos] = await Promise.all([
+    getCulturalEvents(),
+    getSiteConfig(),
+    Promise.all(CLAVES_CAPITULOS.map((clave) => getSiteContent(clave))),
+  ]);
   const eventos = result.ok ? result.data : [];
 
   return (
     <div className="min-h-screen bg-[#F5F4F0] text-brand-black-100 font-sans pb-24">
       <section className="relative flex min-h-[50vh] w-full items-end lg:min-h-[60vh]">
-        <Image src="/placeholders/hero/fachada.jpeg" alt="La fachada de Beatmemo sobre Bv. Oroño" fill className="object-cover" priority sizes="100vw" />
+        <Image src="/placeholders/show.JPG" alt="Un guitarrista en el escenario de Beatmemo" fill className="object-cover" priority sizes="100vw" />
         <div className="absolute inset-0 bg-gradient-to-t from-brand-black-100/85 via-brand-black-100/30 to-brand-black-100/20" />
         <h1 className="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-24 font-serif text-5xl leading-tight text-brand-white-100 lg:pb-16 lg:text-7xl">
           Cultura viva
         </h1>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 lg:py-24">
-        <p className="max-w-3xl text-xl leading-relaxed text-[#3A3A3A] lg:text-2xl">
-          Acá se viene a escuchar música, pero también a practicar idiomas, a hablar de discos y a comer algo con gente
-          nueva. La Municipalidad de Rosario nos declaró sitio de interés, y todas las semanas hay una mesa abierta para
-          sumarse.
-        </p>
-      </section>
+      <Capitulos contenidos={capitulos} />
 
       <section className="mx-auto max-w-7xl px-4">
-        <h2 className="mb-8 border-t border-brand-black-100/20 pt-8 font-serif text-3xl lg:mb-12 lg:text-5xl">
+        <h2 className="border-t border-brand-black-100/20 pt-8 font-serif text-3xl lg:text-5xl">
           Próximos eventos culturales
         </h2>
+        <p className="mb-8 mt-4 max-w-3xl text-lg leading-relaxed text-[#3A3A3A] lg:mb-12 lg:mt-6 lg:text-xl">
+          Acá se viene a escuchar música, pero también a practicar idiomas, a hablar de discos y a comer algo con gente
+          nueva. La Municipalidad de Rosario nos declaró sitio de interés, y todos los meses hay encuentros abiertos para
+          sumarse.
+        </p>
         <CulturalGrid eventos={eventos} whatsappNumero={config.whatsapp_numero} />
       </section>
     </div>

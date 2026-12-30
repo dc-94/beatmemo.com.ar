@@ -5,7 +5,7 @@ import { WheatOff, Dog, Bike, Landmark, Leaf } from "lucide-react";
 const SELLOS = [
   { Icon: Dog, label: "Pet Friendly" },
   { Icon: Bike, label: "Bike Friendly" },
-  { Icon: WheatOff, label: "Opciones sin TACC" },
+  { Icon: WheatOff, label: "Opciones libres de gluten" },
   { Icon: Leaf, label: "Opciones vegetarianas" },
   { Icon: Landmark, label: "Espacio Cultural" },
 ] as const;

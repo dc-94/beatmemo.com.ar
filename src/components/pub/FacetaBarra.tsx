@@ -17,7 +17,7 @@ export default function FacetaBarra({ contenido, items }: { contenido: SiteConte
         <div className="text-center mb-12">
           <Volanta>{contenido?.subtitulo}</Volanta>
           <h2 className="font-serif text-3xl lg:text-4xl mb-3">
-            {contenido?.titulo || "Tragos con nombre de canción"}
+            {contenido?.titulo || "Tragos inspirados en temas de The Beatles"}
           </h2>
           {contenido?.cuerpo && <p className="text-white/75 max-w-xl mx-auto">{contenido.cuerpo}</p>}
         </div>

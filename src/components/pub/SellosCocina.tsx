@@ -1,5 +1,5 @@
 // src/components/pub/SellosCocina.tsx
-// Sin TACC + Meat Free Monday, pegados a cocina.
+// Libre de gluten y cocina casera, pegados a cocina. Los textos salen del panel.
 import type { SiteContent } from "@/lib/site-content";
 
 export default function SellosCocina({ sello1, sello2 }: { sello1: SiteContent | null; sello2: SiteContent | null }) {

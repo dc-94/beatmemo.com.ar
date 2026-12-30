@@ -9,7 +9,7 @@
 // Módulo plano (sin "use server" ni imports de servidor): lo usan tanto
 // Server Actions como componentes cliente.
 
-export type GrupoContenido = "Home" | "Pub" | "Museo" | "Agenda";
+export type GrupoContenido = "Home" | "Pub" | "Museo" | "Agenda" | "Nosotros";
 
 import type { Faceta } from "@/lib/validations/pub";
 
@@ -65,6 +65,7 @@ interface EntradaContenido {
 
 const TEXTOS = ["subtitulo", "titulo", "cuerpo"] as const;
 const TEXTOS_CTA = ["subtitulo", "titulo", "cuerpo", "cta"] as const;
+const CAPITULO = ["imagen", "titulo", "cuerpo"] as const;
 const HORARIO = { subtitulo: "Horario (línea superior)" } as const;
 
 export const CONTENIDO = {
@@ -89,6 +90,11 @@ export const CONTENIDO = {
   // ── Museo / Agenda ──
   museo: { grupo: "Museo", nombre: "Portada y recorrido", donde: "La portada de /museo y las fotos del recorrido histórico", ruta: "/museo", editor: "bloque", campos: ["imagen", "subtitulo", "titulo", "cta", "cuerpo"], etiquetas: { cuerpo: "Introducción (debajo de la foto, con letra capital)" }, relacionado: { tipo: "recorrido", nombre: "Fotos del recorrido" }, fotoBN: true, tono: "oscuro" },
   agenda: { grupo: "Agenda", nombre: "Encabezado de la página", donde: "El título de la cartelera", ruta: "/agenda", editor: "bloque", campos: ["imagen", "subtitulo", "titulo"], tono: "oscuro" },
+
+  // ── Nosotros ── (un campo vacío muestra el respaldo de nosotros/Capitulos.tsx)
+  nosotros_idea: { grupo: "Nosotros", nombre: "Capítulo 1", donde: "El primer capítulo de la historia (La idea)", ruta: "/nosotros#idea", editor: "bloque", campos: CAPITULO, etiquetas: { imagen: "Foto" }, tono: "crema" },
+  nosotros_inicios: { grupo: "Nosotros", nombre: "Capítulo 2", donde: "El segundo capítulo de la historia (Los inicios)", ruta: "/nosotros#inicios", editor: "bloque", campos: CAPITULO, etiquetas: { imagen: "Foto" }, tono: "crema" },
+  nosotros_hoy: { grupo: "Nosotros", nombre: "Capítulo 3", donde: "El tercer capítulo de la historia (Hoy)", ruta: "/nosotros#hoy", editor: "bloque", campos: CAPITULO, etiquetas: { imagen: "Foto" }, tono: "crema" },
 } as const satisfies Record<string, EntradaContenido>;
 
 export type ContenidoClave = keyof typeof CONTENIDO;
@@ -100,7 +106,7 @@ export const CONTENIDO_CLAVES = Object.keys(CONTENIDO) as [ContenidoClave, ...Co
 export const CLAVES_EN_CONTENIDO = CONTENIDO_CLAVES.filter((c) => CONTENIDO[c].grupo !== null);
 
 /** Orden de los grupos en /contenido. */
-export const GRUPOS_CONTENIDO: readonly GrupoContenido[] = ["Home", "Pub", "Museo", "Agenda"];
+export const GRUPOS_CONTENIDO: readonly GrupoContenido[] = ["Home", "Pub", "Museo", "Agenda", "Nosotros"];
 
 /**
  * Guard para valores que llegan de afuera (FormData, args de una action).

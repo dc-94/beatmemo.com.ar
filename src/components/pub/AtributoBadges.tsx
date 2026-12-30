@@ -20,7 +20,7 @@ interface Props {
 const BADGES = [
   { key: "es_vegano", label: "Vegano", Icon: Sprout },
   { key: "es_vegetariano", label: "Vegetariano", Icon: Leaf },
-  { key: "es_sin_tacc", label: "Sin TACC", Icon: WheatOff },
+  { key: "es_sin_tacc", label: "Libre de gluten", Icon: WheatOff },
   { key: "es_nuevo", label: "Nuevo", Icon: Sparkles },
   { key: "es_recomendado", label: "Recomendado", Icon: Star },
 ] as const;

@@ -38,7 +38,7 @@ export function buildBeatmemoSchema(config: SiteConfig, siteUrl: string) {
       "Pub y museo temático de The Beatles en Rosario. Cocina de autor, hamburguesas, pizzas, cócteles de autor y espacio cultural.",
     url: siteUrl,
     telephone: config.telefono_intl || undefined,
-    servesCuisine: ["Pub food", "Hamburguesas", "Pizza", "Cócteles de autor", "Cocina sin TACC", "Vegetariana"],
+    servesCuisine: ["Pub food", "Hamburguesas", "Pizza", "Cócteles de autor", "Cocina libre de gluten (sin TACC)", "Vegetariana"],
     priceRange: "$$",
     acceptsReservations: "True",
     address: {

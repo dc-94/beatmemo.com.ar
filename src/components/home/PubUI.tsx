@@ -83,8 +83,8 @@ export default function PubUI({
             </p>
             <blockquote className="mt-10 max-w-lg border-l-2 border-accent-gold-vibrant px-6">
               <p className="font-sans text-sm font-medium leading-relaxed text-[#5C5852] lg:text-lg">
-                Cocinamos en cantidad justa: menos desperdicio, más frescura.
-                Y si algo te sobra, pedilo para llevar — que no quede nada en el camino.
+                Cocinamos la cantidad justa: menos desperdicio, alimentos frescos.
+                Lo que no consumas, pedilo para llevar: que no quede nada en el camino.
               </p>
             </blockquote>
           </motion.div>
@@ -100,7 +100,7 @@ export default function PubUI({
             <h2 className="font-serif text-3xl lg:text-4xl text-brand-black-100">
               {contenido?.subtitulo ?? "Nuestra cocina"}
             </h2>
-            <p className="font-sans text-base text-[#5C5852]">Hay platos sin TACC y vegetarianos</p>
+            <p className="font-sans text-base text-[#5C5852]">Hay platos libres de gluten y vegetarianos</p>
           </div>
           {/* ZONA SUPERIOR: hero grande (izq) + 2 horizontales apilados (der) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

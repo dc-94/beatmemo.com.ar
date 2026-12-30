@@ -67,7 +67,7 @@ export default async function MuseoPage() {
       <MuseoHero c={contenido} />
 
       <p className="mx-auto max-w-7xl px-4 py-8 text-lg leading-relaxed text-brand-white-200 sm:px-6 lg:px-16 lg:text-xl">
-        Se puede visitar todos los días. Hay visita guiada gratuita: {guia_gratuita.dia.toLowerCase()} a las {guia_gratuita.hora}.{" "}
+        La visita libre es gratuita, con audioguía, todos los días desde la apertura hasta el cierre. También hay visita guiada gratuita: {guia_gratuita.dia.toLowerCase()} a las {guia_gratuita.hora}.{" "}
         <a href="#visitas" className="text-brand-white-100 underline decoration-brand-gold underline-offset-4 hover:decoration-2">
           Ver visitas privadas y para escuelas
         </a>
@@ -94,7 +94,7 @@ export default async function MuseoPage() {
         <h2 className="font-serif text-3xl text-brand-white-100 lg:text-5xl">Planificá tu visita</h2>
 
         <dl className="mt-8 border-b border-brand-black-300 lg:mt-12">
-          <Opcion titulo="Visita libre">Todos los días, por tu cuenta.</Opcion>
+          <Opcion titulo="Visita libre">Gratuita, con audioguía. Todos los días, desde la apertura hasta el cierre.</Opcion>
           <Opcion titulo="Visita guiada gratuita">
             {guia_gratuita.dia} a las {guia_gratuita.hora}. {guia_gratuita.nota}
           </Opcion>

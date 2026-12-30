@@ -29,7 +29,7 @@ interface Props {
 const ATRIBUTOS = [
   { key: "es_vegetariano", label: "Vegetariano" },
   { key: "es_vegano", label: "Vegano" },
-  { key: "es_sin_tacc", label: "Sin TACC" },
+  { key: "es_sin_tacc", label: "Libre de gluten" },
   { key: "es_nuevo", label: "Nuevo" },
   { key: "es_recomendado", label: "Recomendado" },
 ];
@@ -197,7 +197,7 @@ export default function PubDrawer({ categorias, isOpen, onClose, itemToEdit, ini
               <div className="grid grid-cols-2 gap-x-3">
                 {ATRIBUTOS.map((a) => <Casilla key={a.key} etiqueta={a.label} {...register(a.key as any)} />)}
               </div>
-              <p className="mt-1 text-xs text-neutral-400">Marcá «Sin TACC» solo si el plato está incluido en la certificación.</p>
+              <p className="mt-1 text-xs text-neutral-400">Marcá «Libre de gluten» solo si el plato está incluido en la certificación.</p>
             </fieldset>
 
             <fieldset className="rounded border border-neutral-800 bg-neutral-950 px-4 py-3">

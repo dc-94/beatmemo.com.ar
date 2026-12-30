@@ -97,7 +97,7 @@ export const LEGAL = {
   /** Casilla para reclamos y pedidos sobre datos personales. Alguien la tiene que leer: la ley da 5 a 10 días. */
   email: "info@beatmemo.com",
   /** Fecha de la última modificación de cada página legal. */
-  terminos: "27 de diciembre de 2026",
+  terminos: "30 de diciembre de 2026",
   privacidad: "27 de diciembre de 2026",
 } as const;
 

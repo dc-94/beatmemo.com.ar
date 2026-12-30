@@ -145,12 +145,12 @@ const SECCIONES: SeccionLegal[] = [
   },
   {
     id: "sin-tacc",
-    titulo: "Alimentos sin TACC y alérgenos",
+    titulo: "Alimentos libres de gluten y alérgenos",
     texto: (
       <>
         <p>
-          Los productos identificados en el Sitio o en la carta como «Sin TACC» son los alcanzados por la certificación con la
-          que cuenta {LEGAL.nombreFantasia}, en el marco de la{" "}
+          Los productos identificados en el Sitio o en la carta como «Libre de gluten» o «Sin TACC» son los alcanzados por la
+          certificación con la que cuenta {LEGAL.nombreFantasia}, en el marco de la{" "}
           <LinkLegal href="https://www.argentina.gob.ar/normativa/nacional/ley-26588-162428/actualizacion">
             Ley N°&nbsp;26.588
           </LinkLegal>{" "}

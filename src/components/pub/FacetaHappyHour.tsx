@@ -31,7 +31,7 @@ export default function FacetaHappyHour({ contenido }: { contenido: SiteContent 
         <div>
           <Volanta>{contenido?.subtitulo || "Todos los días, 18:30 a 21"}</Volanta>
           <h2 className="font-serif text-4xl lg:text-5xl text-white leading-tight mb-5">
-            {contenido?.titulo || "Casi toda la barra, más barata"}
+            {contenido?.titulo || "Un momento para encontrarse"}
           </h2>
           {contenido?.cuerpo && <p className="text-white/75 leading-relaxed mb-6 max-w-md">{contenido.cuerpo}</p>}
 

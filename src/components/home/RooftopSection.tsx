@@ -74,10 +74,10 @@ export default function RooftopSection() {
         />
         <div className="mt-8 grid gap-6 lg:mt-12 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-16">
           <h2 id="rooftop-home" className="font-serif text-4xl lg:text-6xl leading-[1.05] tracking-tight text-balance">
-            La terraza, para tu evento
+            Un salón con terraza que se adapta a tus ideas
           </h2>
           <p className="text-lg lg:text-xl leading-relaxed text-[#111111]/75">
-            Cumpleaños, casamientos, eventos corporativos, lanzamientos de marca, cenas privadas y after office.
+            Encuentros corporativos o artísticos, festejos familiares, presentaciones especiales y cenas privadas.
           </p>
         </div>
       </div>
